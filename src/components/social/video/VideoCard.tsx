@@ -17,6 +17,8 @@ import {
   Music,
   Volume2,
   VolumeX,
+  Captions,
+  CaptionsOff,
 } from "lucide-react";
 
 interface VideoCardProps {
@@ -61,6 +63,12 @@ function resolveMediaUrl(url: string, isAudioType: boolean): string {
 // posts alike, until they turn it off again. Kept for the page session only.
 let feedSoundOn = false;
 
+// Karl, 28 Nov 2026: a text button beside the sound button. Off hides the
+// title / description block entirely so burned-in captions are never covered;
+// on, the block fades out a few seconds after a card starts and returns on
+// touch. Like sound, the choice carries through the feed for the page session.
+let feedTextOn = true;
+
 // Commands for YouTube's iframe player (enablejsapi=1). A command sent before
 // the player is ready is dropped silently, so callers repeat it shortly after.
 function youtubeCommand(
@@ -73,6 +81,9 @@ function youtubeCommand(
     "https://www.youtube-nocookie.com",
   );
 }
+
+// How long the text overlay stays up after the card activates or is touched.
+const OVERLAY_IDLE_MS = 3500;
 
 function VideoCardBase({
   video,
@@ -130,6 +141,34 @@ function VideoCardBase({
   >([]);
   const burstIdRef = useRef(0);
   const lastTapRef = useRef<{ t: number; x: number; y: number } | null>(null);
+
+  // Caption-friendly overlay (Karl, 28 Nov 2026). The title / description /
+  // author block sat on top of videos whose words are burned into the picture.
+  // It now shows when a card becomes active, fades out after a few seconds, and
+  // comes back for a few seconds whenever the viewer touches the card.
+  const [overlayAwake, setOverlayAwake] = useState(true);
+  const [textOn, setTextOn] = useState(feedTextOn);
+  const showText = textOn && overlayAwake;
+  const overlayTimerRef = useRef<number | null>(null);
+  const wakeOverlay = () => {
+    setOverlayAwake(true);
+    if (overlayTimerRef.current !== null) window.clearTimeout(overlayTimerRef.current);
+    overlayTimerRef.current = window.setTimeout(() => {
+      overlayTimerRef.current = null;
+      setOverlayAwake(false);
+    }, OVERLAY_IDLE_MS);
+  };
+  useEffect(() => {
+    if (isActive) {
+      setTextOn(feedTextOn);
+      wakeOverlay();
+    } else setOverlayAwake(true);
+    return () => {
+      if (overlayTimerRef.current !== null) window.clearTimeout(overlayTimerRef.current);
+    };
+    // wakeOverlay only touches refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActive, video.id]);
 
   // Share button state — shows a brief "Copied!" confirmation when we fall
   // back to the clipboard on desktops without navigator.share.
@@ -549,7 +588,10 @@ function VideoCardBase({
   return (
     <div
       className="relative h-full w-full bg-melori-void"
-      onPointerDown={handleTapSurface}
+      onPointerDown={(e) => {
+        wakeOverlay();
+        handleTapSurface(e);
+      }}
     >
       {youtubeId ? (
         // The player is mounted ONLY while the card is active. Unmounting on
@@ -685,7 +727,11 @@ function VideoCardBase({
         </div>
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60 pointer-events-none" />
+      <div
+        className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60 pointer-events-none transition-opacity duration-700 ${
+          showText ? "opacity-100" : "opacity-0"
+        }`}
+      />
 
       {!isAudio && (
         <button
@@ -703,7 +749,35 @@ function VideoCardBase({
         </button>
       )}
 
-      <div className="absolute bottom-28 md:bottom-20 left-4 right-20 text-white">
+      <button
+        type="button"
+        // Don't let this tap also count as "touch the card", which would wake
+        // the text right after the viewer turned it off.
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          const next = !textOn;
+          feedTextOn = next;
+          setTextOn(next);
+          if (next) wakeOverlay();
+        }}
+        aria-label={textOn ? "Hide text" : "Show text"}
+        aria-pressed={textOn}
+        data-testid="card-text-toggle"
+        className={`absolute ${isAudio ? "top-4" : "top-16"} right-4 z-30 p-2 bg-black/30 backdrop-blur rounded-full text-white`}
+      >
+        {textOn ? <Captions className="w-5 h-5" /> : <CaptionsOff className="w-5 h-5" />}
+      </button>
+
+      <div
+        data-testid="card-text-overlay"
+        // A YouTube iframe swallows touches, so the faded block itself stays
+        // tappable: touching where the text was brings it back. While faded,
+        // its links are inert so a stray tap can't open one blind.
+        onPointerDown={wakeOverlay}
+        className={`absolute bottom-28 md:bottom-20 left-4 right-20 text-white transition-opacity duration-700 ${
+          showText ? "opacity-100" : "opacity-0 [&_a]:pointer-events-none"
+        }`}
+      >
         <div className="flex items-center gap-2 mb-2">
           {video.user?.username ? (
             <Link

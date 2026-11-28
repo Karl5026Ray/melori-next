@@ -11,4 +11,6 @@ assert.match(src, /showText \? "opacity-100" : "opacity-0 \[&_a\]:pointer-events
 assert.match(src, /data-testid="card-text-toggle"/, "text button exists");
 assert.match(src, /let feedTextOn = true;/, "text choice carries through the feed");
 assert.match(src, /onPointerDown=\{\(e\) => \{\s*wakeOverlay\(\);\s*handleTapSurface\(e\);/, "touching the card wakes the text");
+assert.match(src, /aria-hidden=\{!showText\}/, "hidden overlay is hidden from screen readers");
+assert.equal((src.match(/tabIndex=\{showText \? undefined : -1\}/g) || []).length, 3, "hidden overlay links can't be tabbed to");
 console.log("mirror-text-overlay: all assertions passed");

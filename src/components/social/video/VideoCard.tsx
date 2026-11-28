@@ -774,6 +774,7 @@ function VideoCardBase({
         // tappable: touching where the text was brings it back. While faded,
         // its links are inert so a stray tap can't open one blind.
         onPointerDown={wakeOverlay}
+        aria-hidden={!showText}
         className={`absolute bottom-28 md:bottom-20 left-4 right-20 text-white transition-opacity duration-700 ${
           showText ? "opacity-100" : "opacity-0 [&_a]:pointer-events-none"
         }`}
@@ -782,6 +783,7 @@ function VideoCardBase({
           {video.user?.username ? (
             <Link
               href={`/social/profile/${video.user.username}`}
+              tabIndex={showText ? undefined : -1}
               className="flex items-center gap-2 transition-opacity hover:opacity-80"
             >
               <img
@@ -820,6 +822,7 @@ function VideoCardBase({
               <Link
                 key={i}
                 href={seg.href}
+                tabIndex={showText ? undefined : -1}
                 onClick={(e) => e.stopPropagation()}
                 className="font-semibold text-brand-primary underline underline-offset-2"
               >
@@ -829,6 +832,7 @@ function VideoCardBase({
               <a
                 key={i}
                 href={seg.href}
+                tabIndex={showText ? undefined : -1}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 onClick={(e) => e.stopPropagation()}

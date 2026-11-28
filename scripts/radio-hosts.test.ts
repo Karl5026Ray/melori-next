@@ -84,7 +84,7 @@ async function main() {
 
   const grid = fs.readFileSync(path.join(root, "src/components/MusicCatalog.tsx"), "utf8");
   check(/key: "show" as const, label: "Shows"/.test(grid), "Music catalog has a Shows pill beside Albums / Singles");
-  check(/!r\.isShow && \(typeFilter === "all"/.test(grid), "shows stay out of All Releases / Albums / Singles");
+  check(/!r\.isShow\s*&&\s*!kids\s*&&\s*\(typeFilter === "all" \|\| r\.release_type === typeFilter\)/.test(grid), "shows stay out of All Releases / Albums / Singles");
 
   console.log(`\n${checks - failures}/${checks} checks passed`);
   if (failures) process.exit(1);

@@ -26,10 +26,12 @@ export async function GET(req: NextRequest) {
     .select(
       `id, user_id, title, description, video_url, thumbnail_url, media_type,
        source, youtube_id, likes_count, comments_count, created_at, expires_at,
+       pinned_at,
        user:profiles!social_videos_user_id_fkey(
          id, display_name, username, avatar_url, verified, role
        )`,
     )
+    .order("pinned_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
     .limit(MAX_LIMIT);
 

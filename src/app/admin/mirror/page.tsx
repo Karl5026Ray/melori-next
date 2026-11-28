@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { authFetch } from "@/lib/authClient";
-import { ArrowLeft, Film, RefreshCw, Trash2, Youtube } from "lucide-react";
+import { ArrowLeft, Film, Pin, PinOff, RefreshCw, Trash2, Youtube } from "lucide-react";
 
 type Author = {
   id: string;
@@ -28,6 +28,7 @@ type MirrorPost = {
   comments_count: number | null;
   created_at: string | null;
   expires_at: string | null;
+  pinned_at: string | null;
   user: Author | Author[] | null;
 };
 
@@ -42,6 +43,7 @@ function authorOf(p: MirrorPost): Author | null {
 // "in 3h 40m" / "expired" — how long a post has left in the 24h rotation.
 function expiryLabel(iso: string | null): string {
   if (!iso) return "—";
+  if (iso === "infinity") return "never (pinned)";
   const ms = new Date(iso).getTime() - Date.now();
   if (Number.isNaN(ms)) return "—";
   if (ms <= 0) return "expired";
@@ -88,6 +90,38 @@ export default function AdminMirrorPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const togglePin = useCallback(
+    async (p: MirrorPost) => {
+      const pinned = !p.pinned_at;
+      setBusyId(p.id);
+      setNotice(null);
+      setError(null);
+      try {
+        const res = await authFetch(`/api/admin/mirror/${p.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pinned }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setError(data?.error || "Failed to update the pin.");
+          return;
+        }
+        setNotice(
+          pinned
+            ? `"${p.title || "Post"}" is pinned to the top of Mirror and won't rotate out.`
+            : `"${p.title || "Post"}" is unpinned and will rotate out in 21 days.`,
+        );
+        await load();
+      } catch {
+        setError("Failed to update the pin.");
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [load],
+  );
 
   const remove = useCallback(async (p: MirrorPost) => {
     const label = p.title || p.id.slice(0, 8);
@@ -247,6 +281,19 @@ export default function AdminMirrorPage() {
                     </a>
                   )}
                 </div>
+
+                <button
+                  onClick={() => void togglePin(p)}
+                  disabled={busyId === p.id}
+                  className={`inline-flex h-9 shrink-0 items-center gap-1 self-center rounded-lg px-3 text-sm font-semibold disabled:opacity-50 ${
+                    p.pinned_at
+                      ? "bg-melori-teal text-white hover:opacity-90"
+                      : "border border-melori-border text-melori-text hover:bg-white/5"
+                  }`}
+                >
+                  {p.pinned_at ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                  {p.pinned_at ? "Unpin" : "Pin"}
+                </button>
 
                 <button
                   onClick={() => void remove(p)}

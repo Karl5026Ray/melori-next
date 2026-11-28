@@ -60,7 +60,9 @@ export type AdminAction =
   | "suspend"
   | "reactivate"
   | "delete"
-  | "end_room";
+  | "end_room"
+  | "pin"
+  | "unpin";
 
 // Write an audit row with the service-role client (bypasses RLS). Best-effort:
 // a logging failure must never fail the underlying admin action, so we swallow

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { requireAuth, isGuardFailure } from "@/lib/membership-server";
+import { fetchPinnedMirrorPosts } from "@/lib/mirrorPinned";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +23,12 @@ export const dynamic = "force-dynamic";
 // never shown here.
 //
 // Sign-in required: anonymous callers get a 401.
+const MIRROR_SELECT = `id, user_id, title, description, video_url, thumbnail_url,
+         likes_count, comments_count, created_at, media_type,
+         source, youtube_id, is_vertical,
+         user:profiles!social_videos_user_id_fkey(
+           id, display_name, username, avatar_url, verified, role
+         )`;
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 30;
 
@@ -56,15 +63,10 @@ export async function GET(req: NextRequest) {
 
     let query = supabase
       .from("social_videos")
-      .select(
-        `id, user_id, title, description, video_url, thumbnail_url,
-         likes_count, comments_count, created_at, media_type,
-         source, youtube_id, is_vertical,
-         user:profiles!social_videos_user_id_fkey(
-           id, display_name, username, avatar_url, verified, role
-         )`,
-      )
+      .select(MIRROR_SELECT)
       .gt("expires_at", new Date().toISOString()) // 24h rotation filter
+      // Pinned posts (migration 106) come only at the head of the first page.
+      .is("pinned_at", null)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(limit + 1); // fetch one extra to know if another page exists
@@ -88,8 +90,16 @@ export async function GET(req: NextRequest) {
     const nextCursor =
       hasMore && last ? `${last.created_at}_${last.id}` : null;
 
+    // First page only: pinned posts are locked at the top of the feed.
+    const pinned = rawCursor
+      ? []
+      : await fetchPinnedMirrorPosts<(typeof items)[number]>(
+          supabase,
+          MIRROR_SELECT,
+        );
+
     return NextResponse.json(
-      { items, nextCursor },
+      { items: [...pinned, ...items], nextCursor },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (err) {

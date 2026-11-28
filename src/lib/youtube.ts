@@ -57,6 +57,10 @@ export function youtubeEmbedUrl(
     rel: "0",
     modestbranding: "1",
     loop: opts.loop === false ? "0" : "1",
+    // Captions off by default: Melori videos carry burned-in text, and YouTube
+    // otherwise turns captions on for muted autoplay. VideoCard also unloads
+    // the captions module through the iframe API, since this is only a hint.
+    cc_load_policy: "0",
     });
   if (opts.loop !== false) params.set("playlist", id);
   if (opts.enableJsApi) params.set("enablejsapi", "1");

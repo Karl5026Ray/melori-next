@@ -63,9 +63,13 @@ let feedSoundOn = false;
 
 // Commands for YouTube's iframe player (enablejsapi=1). A command sent before
 // the player is ready is dropped silently, so callers repeat it shortly after.
-function youtubeCommand(frame: HTMLIFrameElement | null, func: string) {
+function youtubeCommand(
+  frame: HTMLIFrameElement | null,
+  func: string,
+  args: unknown[] = [],
+) {
   frame?.contentWindow?.postMessage(
-    JSON.stringify({ event: "command", func, args: [] }),
+    JSON.stringify({ event: "command", func, args }),
     "https://www.youtube-nocookie.com",
   );
 }
@@ -330,6 +334,26 @@ function VideoCardBase({
       frame.removeEventListener("load", subscribe);
     };
   }, [youtubeId, isActive, onPlaybackEnded, video.id]);
+
+  // Closed captions off (Karl, 28 Nov 2026). Our videos burn their words into
+  // the picture, and YouTube switches captions on by itself for muted
+  // autoplay, so viewers saw the same text twice. cc_load_policy=0 in the URL
+  // is only a hint YouTube may ignore, so also unload the captions module once
+  // the player is up. Commands sent before it is ready are dropped: retry.
+  useEffect(() => {
+    if (!youtubeId || !isActive) return;
+    const frame = youtubeFrameRef.current;
+    const captionsOff = () =>
+      youtubeCommand(youtubeFrameRef.current, "unloadModule", ["captions"]);
+    frame?.addEventListener("load", captionsOff);
+    const timers = [300, 1000, 2500, 5000].map((ms) =>
+      window.setTimeout(captionsOff, ms),
+    );
+    return () => {
+      frame?.removeEventListener("load", captionsOff);
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [youtubeId, isActive, video.id]);
 
   // A YouTube card starts muted (the only autoplay browsers allow). If the
   // viewer already turned sound on in this feed, unmute once the player is up.

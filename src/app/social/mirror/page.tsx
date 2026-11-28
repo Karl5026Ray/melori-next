@@ -1,3 +1,4 @@
+import { fetchPinnedMirrorPosts } from "@/lib/mirrorPinned";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import MirrorFeed from "@/components/social/mirror/MirrorFeed";
 import CreatePostButton from "@/components/social/video/CreatePostButton";
@@ -14,20 +15,21 @@ export const metadata: Metadata = {
 
 // First page of the Mirror feed, server-rendered for a fast first paint. The
 // client component then handles keyset infinite scroll + the live ring row.
+const MIRROR_SELECT = `id, user_id, title, description, video_url, thumbnail_url,
+       likes_count, comments_count, created_at, media_type,
+       source, youtube_id, is_vertical,
+       user:profiles!social_videos_user_id_fkey(
+         id, display_name, username, avatar_url, verified, role
+       )`;
+
 async function getInitialFeed() {
   const supabase = getSupabaseAdmin();
   const limit = 10;
   const { data, error } = await supabase
     .from("social_videos")
-    .select(
-      `id, user_id, title, description, video_url, thumbnail_url,
-       likes_count, comments_count, created_at, media_type,
-       source, youtube_id, is_vertical,
-       user:profiles!social_videos_user_id_fkey(
-         id, display_name, username, avatar_url, verified, role
-       )`,
-    )
+    .select(MIRROR_SELECT)
     .gt("expires_at", new Date().toISOString()) // 24h rotation (migration 020)
+    .is("pinned_at", null) // pinned posts are prepended below (migration 106)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(limit + 1);
@@ -46,7 +48,13 @@ async function getInitialFeed() {
   const nextCursor =
     hasMore && last ? `${last.created_at}_${last.id}` : null;
 
-  return { items, nextCursor };
+  // Pinned posts are locked at the top. The keyset cursor still comes from the
+  // last unpinned row, so pagination is unaffected.
+  const pinned = await fetchPinnedMirrorPosts<(typeof items)[number]>(
+    supabase,
+    MIRROR_SELECT,
+  );
+  return { items: [...pinned, ...items], nextCursor };
 }
 
 export default async function MirrorPage() {

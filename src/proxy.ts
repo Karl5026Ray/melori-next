@@ -156,6 +156,10 @@ const PUBLIC_PREFIXES = [
   "/music/album/",
   "/artists/",
   "/auth/",
+  // Per-collection book share links and their cover previews (2026-11-29):
+  // posted in Facebook groups, so strangers and Facebook's link-preview reader
+  // must reach them signed out, or the post shows no cover.
+  "/books/",
   "/gallery/",
   "/reset-password/",
   "/shows/",

@@ -32,3 +32,12 @@ assert.doesNotMatch(seriesPage, /redirect\(/, "renders, never redirects (Faceboo
 assert.match(og, /coverUrlFor/, "preview built from the real covers");
 assert.ok(fs.existsSync(path.join(__dirname, "../public/images/books-og.jpg")), "all-ten artwork exists");
 console.log("books-groups: share links ok");
+
+// Share links must open signed out, or Facebook's preview reader gets the door.
+void (async () => {
+  const { isPublicPath } = await import("../src/proxy");
+  for (const p of ["/books", "/books/melori-band", "/books/say-it-out-loud/opengraph-image"]) {
+    assert.ok(isPublicPath(p), `${p} is public`);
+  }
+  console.log("books-groups: share links are public");
+})();

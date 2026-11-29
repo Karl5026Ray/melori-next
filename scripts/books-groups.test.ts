@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { BOOK_GROUPS, BOOK_SERIES, seriesInGroup } from "../src/lib/books";
+
+// /books is laid out by reader group (Karl, 29 Nov 2026). Every series must sit
+// in exactly one group, or it silently drops off the page.
+const placed = BOOK_GROUPS.flatMap((g) => g.seriesIds);
+for (const s of BOOK_SERIES) {
+  assert.equal(placed.filter((id) => id === s.id).length, 1, `${s.id} is in exactly one group`);
+}
+for (const id of placed) assert.ok(BOOK_SERIES.some((s) => s.id === id), `group points at a real series: ${id}`);
+for (const g of BOOK_GROUPS) assert.ok(seriesInGroup(g).length > 0, `${g.id} is not empty`);
+
+// YouTube links on Pip and The Table (Karl, 29 Nov 2026).
+const all = BOOK_SERIES.flatMap((s) => s.books);
+const pip = all.find((b) => b.title === "Pip Speaks Up");
+const table = all.find((b) => b.title === "The Table");
+assert.match(pip?.watch?.href ?? "", /^https:\/\/youtu\.be\//, "Pip links to YouTube");
+assert.match(table?.watch?.href ?? "", /^https:\/\/youtu\.be\//, "The Table links to YouTube");
+
+const page = fs.readFileSync(path.join(__dirname, "../src/app/books/page.tsx"), "utf8");
+assert.match(page, /BOOK_GROUPS\.map/, "page renders the groups");
+assert.match(page, /data-testid="book-watch"/, "page shows the watch link");
+console.log("books-groups: all assertions passed");

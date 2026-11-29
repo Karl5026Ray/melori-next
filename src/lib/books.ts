@@ -35,6 +35,8 @@ export type Book = {
    */
   coverSrc?: string;
   live?: boolean;
+  /** A video of the book (read-along or animated story), linked under the cover. */
+  watch?: { label: string; href: string };
 };
 
 export type BookSeries = {
@@ -74,6 +76,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Pip Speaks Up",
+        watch: { label: "Watch the animated story", href: "https://youtu.be/ioXJya4Thwc" },
         badge: "Book 1",
         blurb:
           "Pip carries the microphone but never sings. When the school's instruments break, he finds his voice.",
@@ -214,6 +217,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "The Table",
+        watch: { label: "Watch the read-along", href: "https://youtu.be/C7IEljl-KjE" },
         badge: "Book 1",
         blurb: "Tobi and Dae, and a family that doesn't approve.",
         asin: "B0HK89YRGN",
@@ -349,6 +353,52 @@ export const BOOK_SERIES: BookSeries[] = [
     ],
   },
 ];
+
+// The groups /books is laid out in (Karl, 2026-11-29: "list my books in a few
+// groups"). Grouped by who the book is for, not by series, so a parent, a
+// teen or a history reader finds their shelf in one tap. Every series belongs
+// to exactly one group (scripts/books-groups.test.ts holds this).
+export type BookGroup = { id: string; name: string; tagline: string; seriesIds: string[] };
+
+export const BOOK_GROUPS: BookGroup[] = [
+  {
+    id: "kids",
+    name: "Kids & Family",
+    tagline: "Picture books and activity books for ages 3–8.",
+    seriesIds: ["melori-band", "hikari-discovers"],
+  },
+  {
+    id: "teens",
+    name: "Teens & Young Adults",
+    tagline: "Real relationship problems, talked through out loud.",
+    seriesIds: ["say-it-out-loud"],
+  },
+  {
+    id: "history",
+    name: "History",
+    tagline: "True history for teens, adults and schools.",
+    seriesIds: ["without-the-blacks", "was-it-just-business"],
+  },
+  {
+    id: "fiction",
+    name: "Fiction",
+    tagline: "Stories for grown readers.",
+    seriesIds: ["woe"],
+  },
+  {
+    id: "life",
+    name: "Life & Memoir",
+    tagline: "Stress, self-care, and a life worth finishing.",
+    seriesIds: ["right-before-my-song", "denny"],
+  },
+];
+
+/** The series in a group, in the group's order. */
+export function seriesInGroup(group: BookGroup): BookSeries[] {
+  return group.seriesIds
+    .map((id) => BOOK_SERIES.find((s) => s.id === id))
+    .filter((s): s is BookSeries => !!s);
+}
 
 /** The book's cover image (Melori-hosted first, then Amazon's), or null. */
 export function coverUrlFor(book: Book): string | null {

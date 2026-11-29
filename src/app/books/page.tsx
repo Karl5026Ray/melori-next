@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import BookCover from "@/components/books/BookCover";
-import { BOOK_SERIES, bookUrlFor, coverUrlFor, type Book, type BookSeries } from "@/lib/books";
+import { BOOK_GROUPS, BOOK_SERIES, bookUrlFor, coverUrlFor, seriesInGroup, type Book, type BookSeries } from "@/lib/books";
 
 const description =
   "The Melori Band picture books, the Without The Blacks history series, the Say It Out Loud teen series, Right Before My Song, Denny: Never Give Up, Hikari Discovers, and WOE.";
@@ -58,14 +58,34 @@ function BookCard({ book, series }: { book: Book; series: BookSeries }) {
   );
   if (!live || !href) return <div className="opacity-60">{inner}</div>;
   return (
+    <div>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${book.title} (opens the book's store page)`}
+        className="group block"
+      >
+        {inner}
+      </a>
+      <WatchLink book={book} />
+    </div>
+  );
+}
+
+// A video of the book (Karl, 2026-11-29: "add a link to Pip and The Table on
+// YouTube"). A plain link under the card, so the cover still goes to the book.
+function WatchLink({ book }: { book: Book }) {
+  if (!book.watch) return null;
+  return (
     <a
-      href={href}
+      href={book.watch.href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${book.title} (opens the book's store page)`}
-      className="group block"
+      data-testid="book-watch"
+      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-primary hover:underline sm:text-xs"
     >
-      {inner}
+      <span aria-hidden>▶</span> {book.watch.label}
     </a>
   );
 }
@@ -102,44 +122,54 @@ function StandaloneCard({ book, series }: { book: Book; series: BookSeries }) {
           )}
         </h3>
         <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{series.description}</p>
+        <WatchLink book={book} />
       </div>
     </div>
   );
 }
 
-type Shelf = {
-  id: string;
-  name: string;
-  audience?: string;
-  description?: string;
-  listen?: BookSeries["listen"];
-  seasonal?: BookSeries["seasonal"];
-  standalone?: boolean;
-  items: { book: Book; series: BookSeries }[];
-};
-
-// Several one-book series would each get a near-empty shelf, so they share one.
-const SHELVES: Shelf[] = [
-  ...BOOK_SERIES.filter((s) => s.books.length > 1).map((s) => ({
-    id: s.id,
-    name: s.name,
-    audience: s.audience,
-    description: s.description,
-    listen: s.listen,
-    seasonal: s.seasonal,
-    items: s.books.map((book) => ({ book, series: s })),
-  })),
-  {
-    id: "more",
-    name: "More Titles",
-    standalone: true,
-    items: BOOK_SERIES.filter((s) => s.books.length === 1).flatMap((s) =>
-      s.books.map((book) => ({ book, series: s })),
-    ),
-  },
-];
-
 const liveCount = BOOK_SERIES.flatMap((s) => s.books).filter(isLive).length;
+
+// One series' shelf inside a group. A one-book series gets a card with room
+// for its pitch instead of a near-empty row of covers.
+function SeriesShelf({ series, today }: { series: BookSeries; today: string }) {
+  const out = series.books.filter(isLive);
+  const next = series.books.filter((b) => !isLive(b));
+  if (series.books.length === 1) {
+    return <StandaloneCard book={series.books[0]!} series={series} />;
+  }
+  return (
+    <div id={series.id} className="scroll-mt-24">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h3 className="text-lg font-bold sm:text-xl">{series.name}</h3>
+        <span className="text-xs font-semibold uppercase tracking-widest text-text-secondary">{series.audience}</span>
+        {next.length > 0 && (
+          <span className="text-sm text-text-secondary">
+            {out.length} of {series.books.length} out now
+          </span>
+        )}
+      </div>
+      <p className="mt-1 max-w-2xl text-sm text-text-secondary">{series.description}</p>
+      {series.seasonal && today < series.seasonal.until && (
+        <p className="mt-3 inline-block rounded-full bg-brand-primary/15 px-3 py-1.5 text-sm font-semibold text-brand-primary" data-testid="books-seasonal">
+          {series.seasonal.line}
+        </p>
+      )}
+      {series.listen && (
+        <p className="mt-3 max-w-2xl text-sm">
+          <a href={series.listen.href} className="font-medium text-brand-primary hover:underline" data-testid="books-listen">
+            {series.listen.line} &rarr;
+          </a>
+        </p>
+      )}
+      <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-5 lg:grid-cols-6">
+        {[...out, ...next].map((book) => (
+          <BookCard key={book.title} book={book} series={series} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function BooksPage() {
   const today = new Date().toISOString().slice(0, 10);
@@ -147,72 +177,46 @@ export default function BooksPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <h1 className="text-3xl font-bold md:text-4xl">Books</h1>
       <p className="mt-2 max-w-2xl text-text-secondary">
-        {liveCount} books and counting: picture books from The Melori Band,
-        history, teen stories, and more. Tap any cover to get the book.
+        {liveCount} books and counting, for kids, teens and grown readers. Tap any cover to get the book.
       </p>
 
-      <nav aria-label="Shelves" className="mt-5 flex flex-wrap gap-2">
-        {SHELVES.map((s) => (
+      <nav aria-label="Book groups" className="mt-5 flex flex-wrap gap-2">
+        {BOOK_GROUPS.map((g) => (
           <a
-            key={s.id}
-            href={`#${s.id}`}
+            key={g.id}
+            href={`#${g.id}`}
             className="rounded-full border border-brand-border px-3 py-1.5 text-sm text-text-secondary transition-colors hover:text-brand-primary"
           >
-            {s.name}
+            {g.name}
           </a>
         ))}
       </nav>
 
-      {SHELVES.map((shelf, i) => {
-        const out = shelf.items.filter((x) => isLive(x.book));
-        const next = shelf.items.filter((x) => !isLive(x.book));
+      {BOOK_GROUPS.map((group, i) => {
+        const series = seriesInGroup(group);
+        const shelves = series.filter((s) => s.books.length > 1);
+        const singles = series.filter((s) => s.books.length === 1);
         return (
           <section
-            key={shelf.id}
-            id={shelf.id}
+            key={group.id}
+            id={group.id}
+            data-testid="book-group"
             className={`scroll-mt-24 ${i === 0 ? "mt-8" : "mt-12 border-t border-brand-border pt-8"}`}
           >
-            <div className="flex flex-wrap items-baseline gap-x-3">
-              <h2 className="text-xl font-bold sm:text-2xl">{shelf.name}</h2>
-              {shelf.audience && (
-                <span className="text-xs font-semibold uppercase tracking-widest text-text-secondary">
-                  {shelf.audience}
-                </span>
-              )}
-              {next.length > 0 && (
-                <span className="text-sm text-text-secondary">
-                  {out.length} of {shelf.items.length} out now
-                </span>
+            <h2 className="text-2xl font-bold sm:text-3xl">{group.name}</h2>
+            <p className="mt-1 text-sm text-text-secondary">{group.tagline}</p>
+            <div className="mt-6 space-y-10">
+              {shelves.map((s) => (
+                <SeriesShelf key={s.id} series={s} today={today} />
+              ))}
+              {singles.length > 0 && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {singles.map((s) => (
+                    <SeriesShelf key={s.id} series={s} today={today} />
+                  ))}
+                </div>
               )}
             </div>
-            {shelf.description && (
-              <p className="mt-1 max-w-2xl text-sm text-text-secondary">{shelf.description}</p>
-            )}
-            {shelf.seasonal && today < shelf.seasonal.until && (
-              <p className="mt-3 inline-block rounded-full bg-brand-primary/15 px-3 py-1.5 text-sm font-semibold text-brand-primary" data-testid="books-seasonal">
-                {shelf.seasonal.line}
-              </p>
-            )}
-            {shelf.listen && (
-              <p className="mt-3 max-w-2xl text-sm">
-                <a href={shelf.listen.href} className="font-medium text-brand-primary hover:underline" data-testid="books-listen">
-                  {shelf.listen.line} &rarr;
-                </a>
-              </p>
-            )}
-            {shelf.standalone ? (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                {[...out, ...next].map(({ book, series }) => (
-                  <StandaloneCard key={book.title} book={book} series={series} />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-5 lg:grid-cols-6">
-                {[...out, ...next].map(({ book, series }) => (
-                  <BookCard key={book.title} book={book} series={series} />
-                ))}
-              </div>
-            )}
           </section>
         );
       })}

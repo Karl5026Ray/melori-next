@@ -393,6 +393,11 @@ export const BOOK_GROUPS: BookGroup[] = [
   },
 ];
 
+/** A series by its id (also its share link: /books/<id>). */
+export function seriesById(id: string): BookSeries | undefined {
+  return BOOK_SERIES.find((s) => s.id === id);
+}
+
 /** The series in a group, in the group's order. */
 export function seriesInGroup(group: BookGroup): BookSeries[] {
   return group.seriesIds

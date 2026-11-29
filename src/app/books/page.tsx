@@ -105,7 +105,7 @@ function StandaloneCard({ book, series }: { book: Book; series: BookSeries }) {
     </div>
   );
   return (
-    <div className={`flex gap-4 rounded-2xl border border-brand-border p-3 sm:p-4 ${live ? "" : "opacity-60"}`}>
+    <div id={series.id} className={`scroll-mt-24 flex gap-4 rounded-2xl border border-brand-border p-3 sm:p-4 ${live ? "" : "opacity-60"}`}>
       {live && href ? (
         <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${book.title} (opens the book's store page)`} className="transition-transform hover:-translate-y-0.5">
           {cover}

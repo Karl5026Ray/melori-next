@@ -23,3 +23,12 @@ const page = fs.readFileSync(path.join(__dirname, "../src/app/books/page.tsx"), 
 assert.match(page, /BOOK_GROUPS\.map/, "page renders the groups");
 assert.match(page, /data-testid="book-watch"/, "page shows the watch link");
 console.log("books-groups: all assertions passed");
+
+// One share link per collection with its own cover preview (Karl, 29 Nov 2026).
+const seriesPage = fs.readFileSync(path.join(__dirname, "../src/app/books/[series]/page.tsx"), "utf8");
+const og = fs.readFileSync(path.join(__dirname, "../src/app/books/[series]/opengraph-image.tsx"), "utf8");
+assert.match(seriesPage, /generateStaticParams/, "a share page per series");
+assert.doesNotMatch(seriesPage, /redirect\(/, "renders, never redirects (Facebook would lose the preview)");
+assert.match(og, /coverUrlFor/, "preview built from the real covers");
+assert.ok(fs.existsSync(path.join(__dirname, "../public/images/books-og.jpg")), "all-ten artwork exists");
+console.log("books-groups: share links ok");

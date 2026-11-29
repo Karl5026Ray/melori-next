@@ -8,7 +8,10 @@ const description =
 export const metadata: Metadata = {
   title: "Books",
   description,
-  openGraph: { title: "Books", description, images: ["/images/og-image.png"] },
+  // Link preview shows all ten Melori Band covers (Karl, 29 Nov 2026), so every
+  // share of melorimusic.org/books sells the books instead of showing the logo.
+  openGraph: { title: "Books by Karl Ray", description, images: [{ url: "/images/books-og.jpg", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", images: ["/images/books-og.jpg"] },
 };
 
 // Hourly ISR so the seasonal note drops off on its date without a deploy.

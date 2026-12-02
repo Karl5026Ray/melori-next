@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { safeNextPath } from "@/lib/mediaSetupMarker";
 import { START_PATH } from "@/lib/profileSetup";
 import { NATIVE_AUTH_CALLBACK, isNative } from "@/lib/nativeAuth";
+import { enterSignedIn } from "@/lib/enterSignedIn";
 
 // Receives the OAuth deep link in the Capacitor app.
 //
@@ -51,6 +52,19 @@ export default function NativeAuthListener() {
       const code = params.get("code");
       if (!code) return;
 
+      // A code is single-use. After a successful sign-in we do a full page
+      // load (enterSignedIn), which remounts this listener; on a cold start
+      // App.getLaunchUrl() still returns the same deep link, and exchanging
+      // the spent code again would fail and send a signed-in member to the
+      // error page. Remember every code we've handled for this app session.
+      const seenKey = `melori:oauth-code:${code}`;
+      try {
+        if (window.sessionStorage.getItem(seenKey)) return;
+        window.sessionStorage.setItem(seenKey, "1");
+      } catch {
+        /* storage blocked: fall through, worst case is the old behaviour */
+      }
+
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) {
         router.replace(`${failurePath}?error=${encodeURIComponent(error.message)}`);
@@ -62,11 +76,12 @@ export default function NativeAuthListener() {
       // else, now that there is no `code` left to exchange), so reuse it rather
       // than duplicating the POST.
       if (isAdmin) {
-        router.replace("/auth/callback?admin=1");
+        enterSignedIn("/auth/callback?admin=1");
         return;
       }
 
-      router.replace(safeNextPath(params.get("next"), START_PATH));
+      // Full page load, not router.replace: see src/lib/enterSignedIn.ts.
+      enterSignedIn(safeNextPath(params.get("next"), START_PATH));
     }
 
     (async () => {

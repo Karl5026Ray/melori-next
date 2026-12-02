@@ -52,6 +52,19 @@ export default function NativeAuthListener() {
       const code = params.get("code");
       if (!code) return;
 
+      // A code is single-use. After a successful sign-in we do a full page
+      // load (enterSignedIn), which remounts this listener; on a cold start
+      // App.getLaunchUrl() still returns the same deep link, and exchanging
+      // the spent code again would fail and send a signed-in member to the
+      // error page. Remember every code we've handled for this app session.
+      const seenKey = `melori:oauth-code:${code}`;
+      try {
+        if (window.sessionStorage.getItem(seenKey)) return;
+        window.sessionStorage.setItem(seenKey, "1");
+      } catch {
+        /* storage blocked: fall through, worst case is the old behaviour */
+      }
+
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) {
         router.replace(`${failurePath}?error=${encodeURIComponent(error.message)}`);

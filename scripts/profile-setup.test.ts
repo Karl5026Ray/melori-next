@@ -59,7 +59,8 @@ const callback = read("src/app/auth/callback/page.tsx");
 const authForm = read("src/components/AuthForm.tsx");
 const nativeAuth = read("src/components/NativeAuthListener.tsx");
 const register = read("src/app/register/page.tsx");
-const door = read("src/app/platform/page.tsx");
+// The door's form moved into its own component when the homepage was rebuilt (2 Dec 2026).
+const door = read("src/components/door/DoorSignup.tsx");
 assertEq("OAuth / email callback", callback.includes("safeNextPath(next, START_PATH)"), true);
 assertEq("email/password form", authForm.includes("safeNextPath(next, START_PATH)"), true);
 assertEq("native app deep link", nativeAuth.includes('safeNextPath(params.get("next"), START_PATH)'), true);

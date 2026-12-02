@@ -1,521 +1,536 @@
-"use client";
-
-// The door — the first thing a signed-out visitor sees.
+// The homepage for a signed-out visitor (Karl's build list, 2 Dec 2026).
 //
 // Served at melorimusic.org/ (signed out) and melori.org/ via the rewrites in
-// src/proxy.ts. A signed-in visitor never reaches it: the proxy sends them
-// straight to the app, and the session check below catches the one case the
-// proxy cannot see.
+// src/proxy.ts. A signed-in member never sees it: the proxy sends them to the
+// app, and <DoorSessionForward> catches the iOS case the proxy cannot see.
 //
-// WHY THE HAND-OFF EXISTS
-// -----------------------
-// Supabase session cookies are host-scoped, so a session created on melori.org
-// does NOT carry over to melorimusic.org. The account is created here — a
-// Supabase API call, which is host-independent — and then the user is handed
-// off to the app domain, where the session actually gets established:
-//   • email confirmation ON  → the confirmation link lands on
-//                              melorimusic.org/auth/callback and signs them in
-//   • email confirmation OFF → a "Continue to Melori" button to the app's login
+// WHAT CHANGED
+// The door used to be a sign-up form with four small cards under it. Visitors
+// read it as "a music sign-up page" and never found the books, radio, cinema,
+// photography or live rooms. Now the page shows what's inside first and asks
+// for the account last:
+//   hero + free radio show → six doors → this week → start here (Pip) →
+//   Karl also wrote the book → creators → sign-up form.
 //
-// EMAIL AND PASSWORD ONLY (Karl, 2026-09-10)
-// -------------------------------------------
-// "Hold off on the phone number addition until a person wants to go live."
-// The phone check and the one-time camera/microphone question move to the
-// moment someone goes live. Signing up is email + password, nothing else.
-//
-// Signed up on melorimusic.org itself, the session is already on the right
-// host, so the new member goes straight in. Only melori.org still needs the
-// "Continue to Melori" hand-off described above.
-//
-// Nothing here may link into the native app's world — melori.org is not in
-// mobile/capacitor.config.json allowNavigation.
+// RULES THIS PAGE KEEPS
+// • Cached, not dynamic: `revalidate`, never force-dynamic, and no sign-in
+//   check in the server render. force-dynamic stamps no-store, which the iOS
+//   app treats as "page couldn't load" (issue #280, tasks/lessons.md).
+// • No typed-in counts. Books come from src/lib/books.ts, tracks from the
+//   catalog (src/lib/homeDoor.server.ts).
+// • Free listening is the Melori Radio show only. Songs need an account, so
+//   nothing here promises song previews (Karl, 2 Dec).
+// • Books are Melori's only revenue: every taste leads to a cover you can tap.
+// • Absolute APP_ORIGIN links: the door is also served on melori.org, and
+//   those pages live on melorimusic.org. Nothing links into the native app's
+//   world (melori.org is not in capacitor allowNavigation).
 
-import { safeNextPath } from "@/lib/mediaSetupMarker";
-import { START_PATH } from "@/lib/profileSetup";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
-import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
-import AgeAttestation, {
-  AGE_ATTESTATION_REQUIRED,
-  ageAttestationMetadata,
-} from "@/components/auth/AgeAttestation";
-import { doorReason } from "@/lib/doorReason";
-import DoorShowsStrip from "@/components/auth/DoorShowsStrip";
-import { BookOpen, ChevronRight, Clapperboard, Mic2, RadioTower } from "lucide-react";
+import type { Metadata } from "next";
+import { ArrowRight, BookOpen, Camera, Clapperboard, Music2, Play, RadioTower, Mic2 } from "lucide-react";
+import ShowPlayer from "@/components/shows/ShowPlayer";
+import DoorSignup from "@/components/door/DoorSignup";
+import { DoorHeroPhoto, DoorReason, DoorSessionForward } from "@/components/door/DoorClientBits";
+import { getHomeData } from "@/lib/homeDoor.server";
+import {
+  formatCount,
+  homeBook,
+  HOME_PLACEHOLDERS,
+  liveBookCount,
+  pipVideoUrl,
+  RADIO_COVER,
+  type HomeBook,
+} from "@/lib/homeDoor";
+import { parseYouTubeUrl, youtubeThumbnailUrl } from "@/lib/youtube";
+import { PORTFOLIO_URL, KARL_PROFILE_PATH } from "@/lib/karlray";
 
-// What a stranger can look at before joining (outside review, 2 Oct 2026: the
-// door was "Create your account" and a form, with no proof anything was behind
-// it). Each card goes to a PUBLIC page that already exists — the FeatureTeaser
-// pages and the artist index — so nothing here exposes member data.
-//
-// Spaces leads: it is the daily-habit product. Karl, 2 Oct: no live-room count
-// on the card (an empty-room signal hurts more than none).
-//
-// Absolute APP_ORIGIN links, like every other link on this page: the door is
-// also served on melori.org, and these pages live on melorimusic.org.
-const DOOR_CARDS = [
-  {
-    href: "/spaces",
-    icon: RadioTower,
-    title: "MM Spaces",
-    line: "Live audio rooms. Drop in and listen, or ask for the mic.",
-  },
-  // Books second (Karl, 11 Oct 2026): the books are Melori's only revenue and
-  // /books is public, so the door is the one place every stranger can find them.
-  {
-    href: "/books",
-    icon: BookOpen,
-    title: "Books",
-    line: "Picture books, teen stories and history from The Melori Band and Karl Ray.",
-  },
-  {
-    href: "/cinema",
-    icon: Clapperboard,
-    title: "MM Cinema",
-    line: "Premieres and screenings with a live room around them.",
-  },
-  {
-    href: "/artists",
-    icon: Mic2,
-    title: "The artists",
-    line: "KAIEL R, Gloria Joy Rivers, Karl Ray and the creators on Melori.",
-  },
-] as const;
-
-export const dynamic = "force-dynamic";
+// ISR: rebuilt at most every 5 minutes, served from cache in between.
+export const revalidate = 300;
 
 const APP_ORIGIN = "https://melorimusic.org";
+const app = (path: string) => `${APP_ORIGIN}${path}`;
 
-// The hero lives in Supabase Storage, not /public.
-//
-// It used to be two files under /public that were never actually committed, so
-// `/melori-header.jpg` and `/melori-header-mobile.jpg` had always 404'd and the
-// door rendered its alt text as broken-image text. Since the proxy started
-// sending every signed-out visitor here, that was the first thing anyone saw of
-// Melori.
-//
-// Storage rather than /public so the hero can be swapped from the Supabase
-// dashboard without a commit and a redeploy — this page is the front of the
-// funnel, and changing its photo should not require shipping code. The `images`
-// bucket is public and already holds the release covers; site chrome goes under
-// a `site/` prefix so it never collides with an artist slug.
+const TITLE = "Melori — music, radio, books, live rooms and cinema";
+const DESCRIPTION =
+  "Independent creators share their work and go live. Free Melori Radio shows, books for kids, teens and grown readers, live audio rooms, cinema nights and photography. Free to join.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/",
+    siteName: "Melori",
+    type: "website",
+    images: [{ url: "/images/og-image.png", alt: "Melori" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/images/og-image.png"],
+  },
+};
+
+// The hero lives in Supabase Storage (images/site/) so Karl can swap it from
+// the dashboard without a deploy.
 const SITE_ASSET_BASE = `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/storage/v1/object/public/images/site`;
-const hasSupabaseUrl = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const HAS_SUPABASE = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const HERO = HAS_SUPABASE ? `${SITE_ASSET_BASE}/melori-header.jpg` : "";
+const HERO_MOBILE = HAS_SUPABASE ? `${SITE_ASSET_BASE}/melori-header-mobile.jpg` : "";
 
-const HEADER_IMAGE = hasSupabaseUrl ? `${SITE_ASSET_BASE}/melori-header.jpg` : "";
-const HEADER_IMAGE_MOBILE = hasSupabaseUrl
-  ? `${SITE_ASSET_BASE}/melori-header-mobile.jpg`
-  : "";
-const LOGO = "/logo/logo.png";
-
-/** The people in the header photo, left to right. Update when the photo changes. */
-const HEADER_CAST: { name: string; href?: string; note?: string }[] = [
+/** The people in the hero photo, left to right. Update when the photo changes. */
+const HERO_CAST: { name: string; href?: string; note?: string }[] = [
   { name: "SHADAI", href: "/artists/shadai" },
   { name: "Gloria Joy Rivers", href: "/artists/gloria-joy-rivers" },
   { name: "Kaiel R", href: "/artists/kaiel-r" },
-  { name: "Jade", note: "YARN" },
-  { name: "Missy", href: "/books#woe", note: "WOE" },
+  { name: "Jade", note: "Melori Radio" },
+  { name: "Missy", href: "/books/woe", note: "WOE" },
 ];
 
-type Phase = "form" | "confirm" | "ready";
+const SECTION_LABEL = "text-xs font-semibold uppercase tracking-[0.2em] text-melori-teal";
+const H2 = "mt-2 text-2xl font-bold leading-tight sm:text-3xl";
+const CARD =
+  "group block overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition hover:border-[#c9a96e]/60 hover:bg-white/[0.05]";
 
-/** True on melori.org, where a session made here cannot carry over. */
-function onDoorOnlyHost(): boolean {
-  if (typeof window === "undefined") return false;
-  const host = window.location.hostname.toLowerCase();
-  return host === "melori.org" || host === "www.melori.org";
+function Img({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  // Plain <img>: covers come from Amazon, Supabase and Higgsfield; none of them
+  // need the image optimizer, and lazy loading keeps the first paint light.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />;
 }
 
-export default function MeloriDoorPage() {
-  const router = useRouter();
-  // Where a door sign-up goes next: the shared link that brought them here
-  // (?next=, set by the proxy) if there is one, otherwise /auth/start, which
-  // shows a new member their own page first (Karl, 20 Oct 2026). This used to
-  // be a fixed /social/discover that dropped the shared link.
-  const [afterSignup, setAfterSignup] = useState(START_PATH);
-  useEffect(() => {
-    setAfterSignup(
-      safeNextPath(new URLSearchParams(window.location.search).get("next"), START_PATH),
-    );
-  }, []);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  // Required "I am 16 or older" attestation (platform minimum age is 16).
-  const [ageAttested, setAgeAttested] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [phase, setPhase] = useState<Phase>("form");
-  const [resending, setResending] = useState(false);
-  // A missing or slow-to-upload hero must never render as broken alt text
-  // again; it falls back to the brand gradient below.
-  const [heroFailed, setHeroFailed] = useState(false);
-  // "Sign in to see your messages." when the proxy sent them here from Chat.
-  // Read after mount so the server render and the first client render match.
-  const [reason, setReason] = useState<string | null>(null);
-  useEffect(() => {
-    setReason(doorReason(window.location.search));
-  }, []);
+function BookCover({ book, className }: { book: HomeBook; className?: string }) {
+  return (
+    <a href={book.href} target="_blank" rel="noopener noreferrer" className={`block ${className ?? ""}`}>
+      <Img
+        src={book.cover}
+        alt={`${book.title} — book cover`}
+        className="aspect-[2/3] w-full rounded-lg object-cover shadow-lg shadow-black/40 transition group-hover:scale-[1.02]"
+      />
+    </a>
+  );
+}
 
-  // A member who is already signed in has no business on the door.
-  //
-  // The proxy decides who lands here from an `sb-*-auth-token` COOKIE. WebKit's
-  // ITP caps script-written cookies at 7 days regardless of the Max-Age we ask
-  // for (see supabaseCookieStorage.ts), so an iOS member can hold a perfectly
-  // live session in the localStorage mirror with no cookie left — and the proxy
-  // would send them here. getSession() reads the mirror too, so this catches
-  // exactly that case and forwards them on. Cost of an evicted cookie: one
-  // redirect, not a login.
-  useEffect(() => {
-    let active = true;
-    // Back to the page the wall stopped them on (?next=, set by the proxy),
-    // not always /music: a shared link should still lead where it pointed.
-    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) router.replace(next);
-    });
-    return () => {
-      active = false;
-    };
-  }, [router]);
+export default async function MeloriHomePage() {
+  const { latestShow, trackCount, creators, portfolioPhoto, featuredSingle, karlPhoto } =
+    await getHomeData();
+  const bookCount = liveBookCount();
 
-  const emailRedirectTo = `${APP_ORIGIN}/auth/callback?next=${encodeURIComponent(afterSignup)}`;
-
-  const handleResend = async () => {
-    setResending(true);
-    setError("");
-    try {
-      const { error: resendError } = await supabase.auth.resend({
-        type: "signup",
-        email,
-        options: { emailRedirectTo },
-      });
-      if (resendError) throw resendError;
-    } catch (err: any) {
-      setError(err?.message ?? "Could not resend the confirmation email.");
-    } finally {
-      setResending(false);
-    }
+  const books = {
+    pip: homeBook("melori-band", "Pip Speaks Up"),
+    wtb: homeBook("without-the-blacks", "The Beginning"),
+    wijb: homeBook("was-it-just-business", "Was It Just Business?"),
+    table: homeBook("say-it-out-loud", "The Table"),
+    woe: homeBook("woe", "WOE"),
+    wtbComplete: homeBook("without-the-blacks", "The Complete Edition"),
   };
+  const doorCovers = [books.pip, books.wtb, books.wijb, books.table].filter(
+    (b): b is HomeBook => b !== null,
+  );
+  const authorBooks = [books.woe, books.wtbComplete, books.wijb].filter(
+    (b): b is HomeBook => b !== null,
+  );
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
+  const pipUrl = pipVideoUrl();
+  const pipVideo = pipUrl ? parseYouTubeUrl(pipUrl) : null;
 
-    // 8 matches Settings → Change password and the reset-password page.
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-    if (!ageAttested) {
-      setError(AGE_ATTESTATION_REQUIRED);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { role: "free", ...ageAttestationMetadata() },
-          emailRedirectTo,
-        },
-      });
-      if (signUpError) throw signUpError;
-
-      const session = data.session;
-
-      // No session means email confirmation is required.
-      if (!session) {
-        setPhase("confirm");
-        setLoading(false);
-        return;
-      }
-
-      // Seed the profile row while a token is in hand. /api/* is excluded from
-      // the proxy matcher, so this resolves against the same deployment on
-      // either host.
-      try {
-        await fetch("/api/social/profile/init", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ role: "free" }),
-        });
-      } catch {
-        /* seeded on the next authed request */
-      }
-
-      // On melorimusic.org the session is already live on this host: go in.
-      // On melori.org it cannot carry over, so show the hand-off button.
-      if (!onDoorOnlyHost()) {
-        router.replace(afterSignup);
-        return;
-      }
-      setPhase("ready");
-      setLoading(false);
-    } catch (err: any) {
-      setError(err?.message ?? "Could not create your account.");
-      setLoading(false);
-    }
-  };
-
-  const inputClass =
-    "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm transition focus:border-[#c9a96e] focus:outline-none";
-  const ctaClass =
-    "w-full rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] py-3 text-sm font-semibold text-[#0a0a0a] transition disabled:opacity-50";
+  const doors: {
+    key: string;
+    href: string;
+    icon: typeof Music2;
+    name: string;
+    brand: string;
+    line: string;
+    image?: string;
+  }[] = [
+    {
+      key: "music",
+      href: app("/listen"),
+      icon: Music2,
+      name: "Music",
+      brand: trackCount ? `${formatCount(trackCount)} tracks` : "The catalog",
+      line: "Browse the catalog, join free to listen.",
+      image: HOME_PLACEHOLDERS.music,
+    },
+    {
+      key: "books",
+      href: app("/books"),
+      icon: BookOpen,
+      name: "Books",
+      brand: `${formatCount(bookCount)} books`,
+      line: "Picture books, teen stories and history: The Melori Band, Without The Blacks, Was It Just Business? and more.",
+    },
+    {
+      key: "radio",
+      href: app("/shows"),
+      icon: RadioTower,
+      name: "Radio",
+      brand: "Melori Radio",
+      line: "Free radio shows with Karl Ray & Jade. Press play, no account needed.",
+      image: RADIO_COVER,
+    },
+    {
+      key: "cinema",
+      href: app("/cinema"),
+      icon: Clapperboard,
+      name: "Cinema",
+      brand: "MM Cinema",
+      line: "Premieres and screenings with a live room around them.",
+      image: HOME_PLACEHOLDERS.cinema,
+    },
+    {
+      key: "photography",
+      href: app(PORTFOLIO_URL),
+      icon: Camera,
+      name: "Photography",
+      brand: "See Karl's work",
+      line: "Portraits, events and behind-the-scenes shots from Chicago.",
+      image: portfolioPhoto ?? undefined,
+    },
+    {
+      key: "live",
+      href: app("/spaces"),
+      icon: Mic2,
+      name: "Live Rooms",
+      brand: "MM Spaces",
+      line: "Live audio rooms. Drop in and listen, or ask for the mic.",
+      image: HOME_PLACEHOLDERS.liveRooms,
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      {/* Header image — full bleed, faded into the page */}
-      <div className="relative w-full overflow-hidden">
-        {HEADER_IMAGE && !heroFailed ? (
-          <picture>
-            <source media="(max-width: 639px)" srcSet={HEADER_IMAGE_MOBILE} />
-            <img
-              src={HEADER_IMAGE}
-              alt="Melori creators in a studio session"
-              /* Faces sit high in the frame — bias the crop upward so a short
-                 viewport never cuts them off at the chin. */
-              style={{ objectPosition: "center 34%" }}
-              /* Two paths, because one is not enough. `onError` catches a
-                 failure that happens after React is listening. But this page is
-                 server-rendered, so the browser starts fetching the hero long
-                 before hydration — a 404 usually lands in that gap and its
-                 error event is gone by the time React attaches. The ref catches
-                 exactly that case: an <img> that has finished ("complete") with
-                 nothing decoded (naturalWidth 0) has already failed. */
-              ref={(el) => {
-                if (el && el.complete && el.naturalWidth === 0) setHeroFailed(true);
-              }}
-              onError={() => setHeroFailed(true)}
-              className="h-[40vh] max-h-[440px] min-h-[240px] w-full object-cover"
-            />
-          </picture>
-        ) : (
-          /* No photo yet, or it failed to load. Hold the exact same box so the
-             masthead below stays put, and fill it with the brand gradient
-             rather than a broken-image icon. */
-          <div
-            aria-hidden="true"
-            className="h-[40vh] max-h-[440px] min-h-[240px] w-full bg-[radial-gradient(ellipse_at_50%_20%,#2a2113_0%,#141210_45%,#0a0a0a_100%)]"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-[#0a0a0a]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/70 to-transparent" />
+    <div className="min-h-screen bg-[#0a0a0a] text-white" data-testid="home-door">
+      <DoorSessionForward />
 
-        {/* Brand lockup — straddles the photo and the fade, so it never fights
-            the image for contrast and reads as the page's masthead. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-center gap-3 sm:bottom-6 sm:gap-4">
-          <img
-            src={LOGO}
-            alt=""
-            aria-hidden="true"
-            className="h-11 w-11 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:h-14 sm:w-14"
-          />
-          {/* -mr compensates for the trailing letter-space so the lockup
-              optically centers rather than sitting a hair left. */}
-          <span className="-mr-[0.3em] text-2xl font-bold tracking-[0.3em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-4xl">
-            MELORI
-          </span>
-        </div>
-      </div>
+      {/* Header: the site menu is hidden on the door, so this is the whole nav. */}
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <a href={app("/")} className="flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo/logo.png" alt="" aria-hidden="true" className="h-9 w-9" />
+          <span className="text-lg font-bold tracking-[0.3em]">MELORI</span>
+        </a>
+        <nav className="flex items-center gap-4 text-sm" aria-label="Account">
+          <a href={app("/login")} className="font-medium text-[#ccc] hover:text-white">
+            Sign in
+          </a>
+          <a
+            href="#join"
+            className="rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 font-semibold text-[#0a0a0a]"
+          >
+            Join free
+          </a>
+        </nav>
+      </header>
 
-      {/* Who's in the header photo, left to right, so a stranger who likes a
-          face can find them (Karl, 25 Nov 2026). Hidden if the photo fails. */}
-      {HEADER_IMAGE && !heroFailed && (
-        <p className="mx-auto max-w-md px-4 pt-3 text-center text-xs text-white/60" data-testid="door-header-cast">
-          In the photo:{" "}
-          {HEADER_CAST.map((c, i) => (
-            <span key={c.name}>
-              {i > 0 && " · "}
-              {c.href ? (
-                <a href={c.href} className="text-[#c9a96e] hover:underline">{c.name}</a>
-              ) : (
-                <span className="text-white/80">{c.name}</span>
-              )}
-              {c.note && <span className="text-white/50"> ({c.note})</span>}
-            </span>
-          ))}
-        </p>
-      )}
+      <DoorReason />
 
-      <div className="mx-auto max-w-md px-4 pb-16 pt-8">
-        {/* Music before the form (Karl, 16 Nov 2026). Since 26 Nov 2026 it is
-            the Melori Radio shows, free and full length, instead of 30-second
-            song previews — the show is the ad for the catalog. */}
-        {phase === "form" && (
-          <DoorShowsStrip
-            onWantsFullSong={() => {
-              const el = document.getElementById("door-email");
-              el?.scrollIntoView({ behavior: "smooth", block: "center" });
-              (el as HTMLInputElement | null)?.focus({ preventScroll: true });
-            }}
-          />
-        )}
-        <div className="relative text-center">
-          {reason && (
-            <p
-              data-testid="door-reason"
-              className="mb-3 text-sm font-semibold text-melori-teal"
-            >
-              {reason}
-            </p>
-          )}
-          <h1 className="text-3xl font-bold leading-tight">Create your account</h1>
-          <p className="mt-2 text-sm text-[#888]">
-            All the music, free to every member. Live rooms, cinema nights, and a
-            room full of creators &mdash; your catalog opens the moment you sign in.
+      {/* Hero: what Melori is, the creators, and a show you can play right now. */}
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-4 sm:px-6 md:grid-cols-2 md:items-center md:gap-12 md:pt-10">
+        <div>
+          <p className={SECTION_LABEL}>More than music</p>
+          <h1 className="mt-3 text-4xl font-bold leading-[1.08] sm:text-5xl">
+            Independent creators share their work and go live.
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#bbb] sm:text-lg">
+            Music, radio, live rooms, cinema nights, books and photography, all in one
+            place. Free to join.
           </p>
-        </div>
-
-        {error && (
-          <p className="mt-6 rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error}</p>
-        )}
-
-        {phase === "form" && (
-          <div className="mt-8">
-            <SocialSignInButtons next={afterSignup} onError={setError} />
-            <div className="my-5 flex items-center gap-3">
-              <span className="h-px flex-1 bg-white/10" />
-              <span className="text-xs text-[#888]">or use email</span>
-              <span className="h-px flex-1 bg-white/10" />
-            </div>
-          </div>
-        )}
-
-        {phase === "form" && (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <input
-              id="door-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              className={inputClass}
-            />
-            <input
-              type="password"
-              required
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password (min 8 characters)"
-              className={inputClass}
-            />
-            <AgeAttestation
-              checked={ageAttested}
-              onChange={setAgeAttested}
-              termsHref={`${APP_ORIGIN}/terms`}
-              privacyHref={`${APP_ORIGIN}/privacy`}
-            />
-            <button type="submit" disabled={loading || !ageAttested} className={ctaClass}>
-              {loading ? "Creating…" : "Create free account"}
-            </button>
-          </form>
-        )}
-
-        {phase === "confirm" && (
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center">
-            <p className="text-sm text-[#ddd]">
-              Almost there &mdash; we sent a confirmation link to{" "}
-              <span className="text-[#c9a96e]">{email}</span>.
-            </p>
-            <p className="mt-2 text-xs text-[#888]">
-              Click it and you&apos;ll land on Melori, signed in. Check spam if it
-              hasn&apos;t arrived in a minute.
-            </p>
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={resending}
-              className="mt-4 inline-flex items-center rounded-lg border border-[#c9a96e]/40 px-3 py-1.5 text-xs font-medium text-[#c9a96e] transition hover:bg-[#c9a96e]/10 disabled:opacity-50"
-            >
-              {resending ? "Resending…" : "Resend confirmation email"}
-            </button>
-          </div>
-        )}
-
-        {phase === "ready" && (
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center">
-            <p className="text-sm text-[#ddd]">
-              You&apos;re in. Head over to Melori and sign in to start listening.
-            </p>
+          <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href={`${APP_ORIGIN}/login?email=${encodeURIComponent(email)}`}
-              className="mt-4 inline-block w-full rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] py-3 text-sm font-semibold text-[#0a0a0a]"
+              href="#join"
+              className="rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-6 py-3 text-sm font-semibold text-[#0a0a0a]"
             >
-              Continue to Melori &rarr;
+              Join free
+            </a>
+            <a
+              href="#inside"
+              className="rounded-full border border-white/20 px-6 py-3 text-sm font-medium text-white hover:border-white/40"
+            >
+              Look around first
             </a>
           </div>
-        )}
 
-        <p className="mt-6 text-center text-sm text-[#888]">
-          Already have an account?{" "}
-          <a
-            href={`${APP_ORIGIN}/login`}
-            className="font-medium text-[#c9a96e] hover:underline"
-          >
-            Sign In
-          </a>
-        </p>
-        <p className="mt-2 text-center text-xs text-[#666]">
-          <a
-            href={`${APP_ORIGIN}/forgot-password`}
-            className="hover:text-[#c9a96e] hover:underline"
-          >
-            Forgot your password?
-          </a>
-        </p>
+          {latestShow && (
+            <div className="mt-8" data-testid="door-listen">
+              <p className={SECTION_LABEL}>Press play on Melori Radio, no account needed</p>
+              <div className="mt-3">
+                <ShowPlayer show={latestShow} compact />
+              </div>
+              <p className="mt-2 text-xs text-[#888]">
+                Hear something you like? Every song is free with an account.{" "}
+                <a href={app("/shows")} className="text-[#c9a96e] hover:underline">
+                  All shows
+                </a>
+              </p>
+            </div>
+          )}
+        </div>
 
-        <section aria-labelledby="door-inside" className="mt-10" data-testid="door-cards">
-          <h2
-            id="door-inside"
-            className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-[#888]"
-          >
-            Inside Melori
-          </h2>
-          <ul className="mt-4 space-y-3">
-            {DOOR_CARDS.map(({ href, icon: Icon, title, line }) => (
-              <li key={href}>
+        <DoorHeroPhoto src={HERO} mobileSrc={HERO_MOBILE}>
+          <figcaption className="mt-2 text-center text-xs text-white/60" data-testid="door-header-cast">
+            In the photo:{" "}
+            {HERO_CAST.map((c, i) => (
+              <span key={c.name}>
+                {i > 0 && " · "}
+                {c.href ? (
+                  <a href={app(c.href)} className="text-[#c9a96e] hover:underline">
+                    {c.name}
+                  </a>
+                ) : (
+                  <span className="text-white/80">{c.name}</span>
+                )}
+                {c.note && <span className="text-white/50"> ({c.note})</span>}
+              </span>
+            ))}
+          </figcaption>
+        </DoorHeroPhoto>
+      </section>
+
+      {/* Six doors, each to a page a stranger can open. */}
+      <section id="inside" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-14 sm:px-6" data-testid="door-cards">
+        <p className={SECTION_LABEL}>Inside Melori</p>
+        <h2 className={H2}>Six rooms. Take a look, no account needed.</h2>
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {doors.map((d) => {
+            const Icon = d.icon;
+            return (
+              <li key={d.key} data-door={d.key}>
+                <a href={d.href} className={CARD}>
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[radial-gradient(ellipse_at_50%_30%,#2a2113_0%,#141210_55%,#0a0a0a_100%)]">
+                    {d.key === "books" && doorCovers.length > 0 ? (
+                      <div className="absolute inset-0 grid grid-cols-4 items-center gap-2 px-4">
+                        {doorCovers.map((b) => (
+                          <Img
+                            key={b.title}
+                            src={b.cover}
+                            alt={`${b.title} — book cover`}
+                            className="aspect-[2/3] w-full rounded-md object-cover shadow-lg shadow-black/50"
+                          />
+                        ))}
+                      </div>
+                    ) : d.image ? (
+                      <Img
+                        src={d.image}
+                        alt=""
+                        className={`h-full w-full transition duration-300 group-hover:scale-[1.03] ${
+                          // The radio cover is square artwork with its title at the
+                          // bottom; cropping it to 16:10 cut the word RADIO off.
+                          d.key === "radio" ? "object-contain" : "object-cover"
+                        }`}
+                      />
+                    ) : (
+                      <div className="grid h-full place-items-center text-[#c9a96e]/60">
+                        <Icon className="h-12 w-12" aria-hidden />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 text-lg font-semibold">
+                        <Icon className="h-4 w-4 text-melori-teal" aria-hidden />
+                        {d.name}
+                      </span>
+                      <ArrowRight
+                        className="h-4 w-4 text-[#666] transition group-hover:translate-x-0.5 group-hover:text-[#c9a96e]"
+                        aria-hidden
+                      />
+                    </div>
+                    <p className="mt-0.5 text-xs font-semibold text-[#c9a96e]">{d.brand}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#aaa]">{d.line}</p>
+                  </div>
+                </a>
+                {/* Gallery first, booking second (Karl, 2 Dec). Outside the
+                    card's link so the two never nest. */}
+                {d.key === "photography" && (
+                  <a
+                    href="tel:+17732191346"
+                    className="mt-2 inline-block px-1 text-xs font-medium text-[#999] hover:text-[#c9a96e]"
+                  >
+                    Book a session: (773) 219-1346
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* This week. */}
+      <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" data-testid="door-this-week">
+        <p className={SECTION_LABEL}>This week</p>
+        <h2 className={H2}>New on Melori</h2>
+        <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+          {featuredSingle && (
+            <a href={app(`/albums/${featuredSingle.slug}`)} className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}>
+              <Img
+                src={featuredSingle.coverUrl}
+                alt={`${featuredSingle.title} by ${featuredSingle.artist} — single cover`}
+                className="aspect-square w-full object-cover"
+              />
+              <div className="p-4">
+                <p className="text-xs font-semibold text-[#c9a96e]">New single</p>
+                <p className="mt-1 font-semibold">{featuredSingle.title}</p>
+                <p className="text-sm text-[#aaa]">{featuredSingle.artist} · free to members</p>
+              </div>
+            </a>
+          )}
+          <a href={app("/books/woe")} className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}>
+            <Img
+              src={HOME_PLACEHOLDERS.woeFilm}
+              alt="WOE Chapter 27 — still from the film"
+              className="aspect-square w-full object-cover"
+            />
+            <div className="p-4">
+              <p className="text-xs font-semibold text-[#c9a96e]">The film</p>
+              <p className="mt-1 font-semibold">WOE · Chapter 27</p>
+              <p className="text-sm text-[#aaa]">From the drama series WOE</p>
+            </div>
+          </a>
+          {books.wijb && (
+            <a
+              href={books.wijb.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}
+            >
+              <div className="grid aspect-square w-full place-items-center bg-[radial-gradient(ellipse_at_50%_30%,#2a2113_0%,#141210_60%,#0a0a0a_100%)] p-6">
+                <Img
+                  src={books.wijb.cover}
+                  alt="Was It Just Business? — book cover"
+                  className="h-full w-auto rounded-md object-contain shadow-xl shadow-black/60"
+                />
+              </div>
+              <div className="p-4">
+                <p className="text-xs font-semibold text-[#c9a96e]">Book</p>
+                <p className="mt-1 font-semibold">Was It Just Business?</p>
+                <p className="text-sm text-[#aaa]">Slavery, its legacy, and finding common ground</p>
+              </div>
+            </a>
+          )}
+        </div>
+      </section>
+
+      {/* Start here: the easiest taste, and it leads to a book. */}
+      {pipVideo && books.pip && (
+        <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" data-testid="door-start-here">
+          <p className={SECTION_LABEL}>Start here</p>
+          <h2 className={H2}>Meet Pip from The Melori Band</h2>
+          <div className="mt-6 grid gap-5 rounded-3xl border border-white/10 bg-white/[0.03] p-4 sm:grid-cols-[2fr_1fr] sm:p-6">
+            <a
+              href={pipUrl ?? undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative block overflow-hidden rounded-2xl"
+              aria-label="Watch Pip Speaks Up, the animated story, on YouTube"
+            >
+              <Img
+                src={youtubeThumbnailUrl(pipVideo.id)}
+                alt="Pip Speaks Up — animated story"
+                className="aspect-video w-full object-cover"
+              />
+              <span className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/10">
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-[#c9a96e] text-[#0a0a0a] shadow-xl">
+                  <Play className="ml-1 h-7 w-7" aria-hidden />
+                </span>
+              </span>
+            </a>
+            <div className="flex flex-row items-center gap-4 sm:flex-col sm:items-start">
+              <div className="group w-28 shrink-0 sm:w-36">
+                <BookCover book={books.pip} />
+              </div>
+              <div>
+                <p className="font-semibold">Pip Speaks Up</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#aaa]">
+                  Watch the animated story, then read the picture book. Book 1 of ten.
+                </p>
                 <a
-                  href={`${APP_ORIGIN}${href}`}
-                  className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-melori-teal/50 hover:bg-white/[0.05]"
+                  href={books.pip.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 text-sm font-semibold text-[#0a0a0a]"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-melori-purple/20 text-melori-teal">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-white">{title}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-[#999]">{line}</span>
-                  </span>
-                  <ChevronRight
-                    className="h-4 w-4 shrink-0 text-[#666] transition group-hover:translate-x-0.5 group-hover:text-melori-teal"
-                    aria-hidden
+                  Get the book
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Karl also wrote the book. */}
+      {authorBooks.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" data-testid="door-author">
+          <div className="grid items-center gap-6 rounded-3xl border border-white/10 bg-[linear-gradient(135deg,#1a150d_0%,#0d0d0d_70%)] p-5 sm:grid-cols-[auto_1fr] sm:p-8">
+            {karlPhoto && (
+              <a href={app(KARL_PROFILE_PATH)} className="mx-auto block sm:mx-0">
+                <Img
+                  src={karlPhoto}
+                  alt="Karl Ray"
+                  className="h-28 w-28 rounded-full border-2 border-[#c9a96e]/60 object-cover sm:h-36 sm:w-36"
+                />
+              </a>
+            )}
+            <div>
+              <p className={SECTION_LABEL}>Founder</p>
+              <h2 className={H2}>Karl also wrote the book</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#bbb]">
+                Karl Ray started Melori. He&apos;s a musician, photographer and author: the
+                drama series WOE, the history series Without The Blacks, and Was It Just
+                Business?
+              </p>
+              <div className="mt-5 grid max-w-md grid-cols-3 gap-3">
+                {authorBooks.map((b) => (
+                  <div key={b.title} className="group">
+                    <BookCover book={b} />
+                  </div>
+                ))}
+              </div>
+              <a href={app("/books")} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#c9a96e] hover:underline">
+                All {formatCount(bookCount)} books <ArrowRight className="h-4 w-4" aria-hidden />
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Creators. */}
+      {creators.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" data-testid="door-creators">
+          <p className={SECTION_LABEL}>On Melori</p>
+          <h2 className={H2}>Meet the creators</h2>
+          <ul className="-mx-4 mt-6 flex gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
+            {creators.map((c) => (
+              <li key={c.slug} className="w-20 shrink-0 sm:w-24">
+                <a href={app(`/artists/${c.slug}`)} className="group block text-center">
+                  <Img
+                    src={c.avatarUrl}
+                    alt={c.name}
+                    className="mx-auto aspect-square w-full rounded-full border-2 border-white/10 object-cover transition group-hover:border-[#c9a96e]"
                   />
+                  <span className="mt-2 block truncate text-xs font-medium text-[#ddd]">{c.name}</span>
                 </a>
               </li>
             ))}
           </ul>
         </section>
+      )}
 
-        <p className="mt-8 text-center text-[11px] leading-relaxed text-[#5f5f5f]">
-          By creating an account you agree to Melori&apos;s{" "}
-          <a href={`${APP_ORIGIN}/terms`} className="underline hover:text-[#888]">
-            Terms
-          </a>{" "}
-          and{" "}
-          <a href={`${APP_ORIGIN}/privacy`} className="underline hover:text-[#888]">
-            Privacy Policy
-          </a>
-          .
-        </p>
-      </div>
+      {/* Sign-up, last: people see what they're joining before they're asked. */}
+      <section id="join" className="scroll-mt-4 border-t border-white/10 px-4 pb-16 pt-12 sm:px-6">
+        <DoorSignup />
+      </section>
+
+      <footer className="border-t border-white/10 px-4 py-6 text-center text-xs text-[#666]">
+        <a href={app("/mission")} className="hover:text-[#aaa]">Mission</a>
+        {" · "}
+        <a href={app("/terms")} className="hover:text-[#aaa]">Terms</a>
+        {" · "}
+        <a href={app("/privacy")} className="hover:text-[#aaa]">Privacy</a>
+        {" · "}
+        <a href={app("/support")} className="hover:text-[#aaa]">Support</a>
+      </footer>
     </div>
   );
 }

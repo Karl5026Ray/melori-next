@@ -9,8 +9,9 @@ export default function DoorLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="auth-door-shell" style={{ display: "contents" }}>
       {children}
-      {/* The Melori theme, looping quietly while people sign up. */}
-      <SignupTheme />
+      {/* The Melori theme, looping quietly while people sign up. Bottom corner:
+          the homepage header owns the top-right (Sign in / Join free). */}
+      <SignupTheme placement="bottom" />
     </div>
   );
 }

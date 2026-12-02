@@ -1,0 +1,64 @@
+// scripts/home-door.test.ts
+//
+// Pins the new signed-out homepage (Karl's build list, 2 Dec 2026):
+//   1. The book count is counted from src/lib/books.ts, never typed in.
+//   2. Every book the homepage names still resolves to a cover and a store link,
+//      so renaming a book can't silently empty a section.
+//   3. Wiring: the page reads the counts and covers from those helpers, keeps
+//      the six doors on public pages, puts sign-up last, and stays cached.
+//
+// Run:  npx tsx scripts/home-door.test.ts
+import fs from "node:fs";
+import path from "node:path";
+import { BOOK_SERIES } from "../src/lib/books";
+import { homeBook, liveBookCount, pipVideoUrl, formatCount } from "../src/lib/homeDoor";
+
+let pass = 0;
+let fail = 0;
+const check = (cond: unknown, label: string) => {
+  if (cond) { pass++; console.log(`  ok    ${label}`); }
+  else { fail++; console.log(`  FAIL  ${label}`); }
+};
+
+const manual = BOOK_SERIES.reduce((n, s) => n + s.books.filter((b) => b.live !== false).length, 0);
+check(liveBookCount() === manual, `book count is derived from the books list (${manual})`);
+check(liveBookCount([{ id: "x", name: "x", audience: "", description: "", books: [{ title: "a" }, { title: "b", live: false }] }]) === 1,
+  "a book marked live:false is not counted");
+
+const picks: [string, string][] = [
+  ["melori-band", "Pip Speaks Up"],
+  ["without-the-blacks", "The Beginning"],
+  ["without-the-blacks", "The Complete Edition"],
+  ["was-it-just-business", "Was It Just Business?"],
+  ["say-it-out-loud", "The Table"],
+  ["woe", "WOE"],
+];
+for (const [series, title] of picks) {
+  const b = homeBook(series, title);
+  check(b && b.cover && b.href.startsWith("http"), `homepage book "${title}" has a cover and a store link`);
+}
+check(homeBook("woe", "No Such Book") === null, "an unknown book resolves to null, not a broken card");
+check(pipVideoUrl() === "https://youtu.be/ioXJya4Thwc", "Pip's video comes from the books list (the one on /books)");
+check(formatCount(1234) === "1,234", "counts are formatted with a comma");
+
+const root = path.resolve(__dirname, "..");
+const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const page = strip(fs.readFileSync(path.join(root, "src/app/platform/page.tsx"), "utf8"));
+check(/liveBookCount\(\)/.test(page) && !/\b2[0-9] books\b/.test(page), "the page uses the live book count, no typed-in number");
+check(/trackCount/.test(page) && !/\d{3}\+? tracks/.test(page), "the page uses the live track count, no typed-in number");
+check(!/force-dynamic/.test(page) && /export const revalidate = \d+/.test(page), "the page is cached (ISR)");
+check(!/YARN/.test(page), "YARN isn't on the homepage until it's released");
+check(!/Morocco|morocco/.test(page), "the Morocco card is off the homepage");
+check(!/[Pp]review before password|free previews|[Pp]review it here/.test(page), "no song-preview promises");
+for (const p of ["/listen", "/books", "/shows", "/cinema", "/spaces"]) {
+  check(page.includes(`app("${p}")`), `a door goes to ${p}`);
+}
+check(/app\(PORTFOLIO_URL\)/.test(page), "the Photography door opens the gallery");
+check(page.lastIndexOf("<DoorSignup") > page.indexOf('id="inside"'), "sign-up sits below the six doors");
+
+const server = fs.readFileSync(path.join(root, "src/lib/homeDoor.server.ts"), "utf8");
+check(/getSupabaseCatalogReader/.test(server) && !/getSupabaseAdmin\(\)/.test(server), "live reads use the cached catalog reader");
+check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps untyped songs and drops radio shows");
+
+console.log(`\n${pass}/${pass + fail} checks passed`);
+if (fail) process.exit(1);

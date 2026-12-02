@@ -50,7 +50,9 @@ function writeMuted(muted: boolean): void {
   }
 }
 
-export default function SignupTheme() {
+// `placement="bottom"`: the homepage (2 Dec 2026) has its own header with
+// Sign in / Join free top-right, so the toggle moves to the bottom corner there.
+export default function SignupTheme({ placement = "top" }: { placement?: "top" | "bottom" } = {}) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const startedRef = useRef(false);
@@ -150,8 +152,12 @@ export default function SignupTheme() {
       aria-pressed={playing}
       aria-label={playing ? "Mute the Melori theme" : "Play the Melori theme"}
       data-testid="signup-theme-toggle"
-      className="fixed right-4 top-4 z-50 flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3 py-2 text-xs font-medium text-white backdrop-blur transition hover:border-[#c9a96e]/60"
-      style={{ top: "max(1rem, env(safe-area-inset-top))" }}
+      className={`fixed right-4 ${placement === "bottom" ? "bottom-4" : "top-4"} z-50 flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3 py-2 text-xs font-medium text-white backdrop-blur transition hover:border-[#c9a96e]/60`}
+      style={
+        placement === "bottom"
+          ? { bottom: "max(1rem, env(safe-area-inset-bottom))" }
+          : { top: "max(1rem, env(safe-area-inset-top))" }
+      }
     >
       {playing ? (
         <Volume2 className="h-4 w-4 text-[#c9a96e]" aria-hidden="true" />

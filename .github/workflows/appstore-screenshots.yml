@@ -1,0 +1,46 @@
+# App Store screenshots (Karl, 2 Dec 2026). Captures the live site at the
+# App Store's iPhone 6.9" and iPad 13" sizes and commits the JPEGs back to
+# this branch under appstore/screenshots/. Runs only on this branch.
+name: App Store screenshots
+
+on:
+  push:
+    branches: [chore/appstore-screenshots]
+    paths:
+      - scripts/appstore/**
+      - .github/workflows/appstore-screenshots.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright (Chromium only)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y >/dev/null
+          npm i --no-audit --no-fund playwright@1.61.1
+          npx playwright install --with-deps chromium
+      - name: Capture
+        # Run from the folder where playwright is installed (ESM imports
+        # resolve from the script's own location), then copy the output back.
+        run: |
+          cp scripts/appstore/shots.mjs /tmp/pw/
+          cd /tmp/pw && node shots.mjs
+          mkdir -p "$GITHUB_WORKSPACE/appstore"
+          cp -r /tmp/pw/appstore/screenshots "$GITHUB_WORKSPACE/appstore/"
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add appstore/screenshots
+          git commit -m "App Store screenshots ($(date -u +%F))" || echo "no changes"
+          git push

@@ -9,9 +9,9 @@
 import { safeNextPath } from "@/lib/mediaSetupMarker";
 import { START_PATH } from "@/lib/profileSetup";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
+import { enterSignedIn } from "@/lib/enterSignedIn";
 import AgeAttestation, {
   AGE_ATTESTATION_REQUIRED,
   ageAttestationMetadata,
@@ -29,7 +29,6 @@ function onDoorOnlyHost(): boolean {
 }
 
 export default function DoorSignup() {
-  const router = useRouter();
   // Where a door sign-up goes next: the shared link that brought them here
   // (?next=, set by the proxy) if there is one, otherwise /auth/start, which
   // shows a new member their own page first (Karl, 20 Oct 2026).
@@ -120,7 +119,7 @@ export default function DoorSignup() {
       // On melorimusic.org the session is already live on this host: go in.
       // On melori.org it cannot carry over, so show the hand-off button.
       if (!onDoorOnlyHost()) {
-        router.replace(afterSignup);
+        enterSignedIn(afterSignup);
         return;
       }
       setPhase("ready");

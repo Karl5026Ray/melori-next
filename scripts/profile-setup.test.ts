@@ -79,6 +79,28 @@ assertEq("the welcome is on the member's own page", profilePage.includes("<Welco
 assertEq("no permanent site-wide strip", read("src/app/layout.tsx").includes("ProfileSetup"), false);
 assertEq("flag key is namespaced", WELCOME_FLAG_KEY.startsWith("melori:"), true);
 
+
+// 2 Dec 2026: Google sign-in in the iPhone app looped back to the door. The
+// door under `/` is a static page now, so a SOFT navigation after sign-in can
+// reuse its cached payload. Every successful sign-in hand-off must be a full
+// page load (src/lib/enterSignedIn.ts).
+{
+  const doorBits = read("src/components/door/DoorClientBits.tsx");
+  const doorForm = read("src/components/door/DoorSignup.tsx");
+  for (const [label, src] of [
+    ["app deep-link sign-in", nativeAuth],
+    ["login form", authForm],
+    ["web OAuth / email callback", callback],
+    ["door session forward", doorBits],
+    ["door sign-up form", doorForm],
+  ] as const) {
+    assertEq(`${label} enters the app with a full page load`, /enterSignedIn\(/.test(src), true);
+  }
+  assertEq("app deep-link success no longer soft-navigates", /router\.replace\(safeNextPath\(/.test(nativeAuth), false);
+  assertEq("login success no longer soft-navigates", /router\.push\(next\)/.test(authForm), false);
+  assertEq("a spent OAuth code is never exchanged twice (cold-start launch URL after the full reload)", /melori:oauth-code:/.test(nativeAuth) && /sessionStorage\.getItem\(seenKey\)/.test(nativeAuth), true);
+}
+
 if (failures > 0) {
   console.error(`\n${failures} failing assertion(s)`);
   process.exit(1);

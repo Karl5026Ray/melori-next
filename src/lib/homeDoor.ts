@@ -54,7 +54,7 @@ const HF = "https://d8j0ntlcm91z4.cloudfront.net/user_3C824MA2Eop0x7WxaEvQsGgjPw
 export const HOME_PLACEHOLDERS = {
   /** Replace with the RAH single cover or an album grid. */
   music: `${HF}/hf_20261202_193355_52e3b9a6-42d4-443d-9747-bfc646620234.png`,
-  /** Backup only: the real radio cover is /radio/melori-radio-cover.jpg. */
+  /** Backup only: the real radio cover is RADIO_COVER below. */
   radio: `${HF}/hf_20261202_193355_abedc372-675a-408a-8a7b-68637fbb7b7b.png`,
   /** Replace with a WOE chapter film still. */
   cinema: `${HF}/hf_20261202_193356_d8b8a1cf-9bfc-4923-a234-2fc9e2db5c8a.png`,
@@ -64,4 +64,6 @@ export const HOME_PLACEHOLDERS = {
   woeFilm: `${HF}/hf_20261202_193356_2c6d8c3f-0665-4022-bb19-cb0ac5e1dfc9.png`,
 } as const;
 
-export const RADIO_COVER = "/radio/melori-radio-cover.jpg";
+/** The Radio door: Karl and Jade, the hosts (Karl, 2 Dec 2026). Cropped from
+ *  the Show 2 cover without the show number, so it fits every show. */
+export const RADIO_COVER = "/radio/melori-radio-karl-jade.jpg";

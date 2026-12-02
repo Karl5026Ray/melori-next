@@ -84,3 +84,23 @@ if (failures > 0) {
   process.exit(1);
 }
 console.log("\nAll profile-setup assertions passed.");
+
+// 2 Dec 2026: Google sign-in in the iPhone app looped back to the door. The
+// door under `/` is a static page now, so a SOFT navigation after sign-in can
+// reuse its cached payload. Every successful sign-in hand-off must be a full
+// page load (src/lib/enterSignedIn.ts).
+{
+  const doorBits = read("src/components/door/DoorClientBits.tsx");
+  const doorForm = read("src/components/door/DoorSignup.tsx");
+  for (const [label, src] of [
+    ["app deep-link sign-in", nativeAuth],
+    ["login form", authForm],
+    ["web OAuth / email callback", callback],
+    ["door session forward", doorBits],
+    ["door sign-up form", doorForm],
+  ] as const) {
+    assertEq(`${label} enters the app with a full page load`, /enterSignedIn\(/.test(src), true);
+  }
+  assertEq("app deep-link success no longer soft-navigates", /router\.replace\(safeNextPath\(/.test(nativeAuth), false);
+  assertEq("login success no longer soft-navigates", /router\.push\(next\)/.test(authForm), false);
+}

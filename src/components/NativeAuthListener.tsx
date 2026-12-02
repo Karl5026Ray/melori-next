@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { safeNextPath } from "@/lib/mediaSetupMarker";
 import { START_PATH } from "@/lib/profileSetup";
 import { NATIVE_AUTH_CALLBACK, isNative } from "@/lib/nativeAuth";
+import { enterSignedIn } from "@/lib/enterSignedIn";
 
 // Receives the OAuth deep link in the Capacitor app.
 //
@@ -62,11 +63,12 @@ export default function NativeAuthListener() {
       // else, now that there is no `code` left to exchange), so reuse it rather
       // than duplicating the POST.
       if (isAdmin) {
-        router.replace("/auth/callback?admin=1");
+        enterSignedIn("/auth/callback?admin=1");
         return;
       }
 
-      router.replace(safeNextPath(params.get("next"), START_PATH));
+      // Full page load, not router.replace: see src/lib/enterSignedIn.ts.
+      enterSignedIn(safeNextPath(params.get("next"), START_PATH));
     }
 
     (async () => {

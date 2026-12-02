@@ -76,6 +76,13 @@ for (const d of DEVICES) {
           window.scrollTo(0, Math.max(0, y));
         });
       }
+      // The floating "Tap for music" toggle sits over the content; leave it
+      // out of store images (it's an opt-in control, not a screen).
+      await page.evaluate(() => {
+        for (const b of document.querySelectorAll("button")) {
+          if (/tap for music|music off|music on/i.test(b.textContent || "")) b.style.display = "none";
+        }
+      });
       await page.waitForLoadState("networkidle").catch(() => {});
       await page.waitForTimeout(1500);
       await page.screenshot({ path: file, type: "jpeg", quality: 92 });

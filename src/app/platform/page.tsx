@@ -390,9 +390,9 @@ export default async function MeloriHomePage() {
               className="aspect-square w-full object-cover"
             />
             <div className="p-4">
-              <p className="flex items-center gap-1 text-xs font-semibold text-[#c9a96e]"><Play className="h-3 w-3" aria-hidden /> Tap to listen</p>
+              <p className="text-xs font-semibold text-[#c9a96e]">The film / Book</p>
               <p className="mt-1 font-semibold">WOE · Chapter 27</p>
-              <p className="text-sm text-[#aaa]">Hear the chapter while you look inside the book</p>
+              <p className="flex items-center gap-1 text-sm text-[#aaa]"><Play className="h-3 w-3 shrink-0" aria-hidden /> Tap to hear the chapter while you look inside the book</p>
             </div>
           </SampleCardLink>
           ) : null}

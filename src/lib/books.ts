@@ -37,6 +37,12 @@ export type Book = {
   live?: boolean;
   /** A video of the book (read-along or animated story), linked under the cover. */
   watch?: { label: string; href: string };
+  /**
+   * An audiobook sample (a static file under /public), played in Melori's
+   * shared player so it keeps going while the reader browses, until they play
+   * something else (Karl, 2 Dec 2026).
+   */
+  listen?: { label: string; src: string; title: string };
 };
 
 export type BookSeries = {
@@ -349,6 +355,13 @@ export const BOOK_SERIES: BookSeries[] = [
         blurb: "Carter Wilson has spent fifteen years reading faces. He has never turned the lens on himself.",
         asin: "B0HK7M9M97",
         coverId: "61Lr8Sv4XHL",
+        // Chapter 27, cut by Karl's call (2 Dec 2026) at 5:50, right after
+        // Carter arrives at the penthouse with Patrice and greets Relic.
+        listen: {
+          label: "Listen to Chapter 27",
+          src: "/audio/woe-ch27-sample.mp3",
+          title: "WOE · Chapter 27: They Always Come Back",
+        },
       },
     ],
   },

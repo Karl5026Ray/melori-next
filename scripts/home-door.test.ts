@@ -60,5 +60,18 @@ const server = fs.readFileSync(path.join(root, "src/lib/homeDoor.server.ts"), "u
 check(/getSupabaseCatalogReader/.test(server) && !/getSupabaseAdmin\(\)/.test(server), "live reads use the cached catalog reader");
 check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps untyped songs and drops radio shows");
 
+// WOE Chapter 27 sample (Karl, 2 Dec 2026): the homepage card starts it in the
+// shared player, and the WOE book carries a playable sample file.
+{
+  const woe = BOOK_SERIES.find((s) => s.id === "woe")?.books.find((b) => b.listen);
+  check(woe?.listen && fs.existsSync(path.join(root, "public", woe.listen.src)), "the WOE sample file exists under /public");
+  const size = woe?.listen ? fs.statSync(path.join(root, "public", woe.listen.src)).size : 0;
+  check(size > 0 && size < 5_000_000, `the WOE sample stays small enough for phones (${(size / 1e6).toFixed(1)} MB)`);
+  check(/<SampleCardLink book=\{woeBook\}/.test(page), "the homepage WOE card starts the sample");
+  const sample = fs.readFileSync(path.join(root, "src/components/books/BookSample.tsx"), "utf8");
+  check(/sourceType: "voice"/.test(sample), "samples play as static files, never through the members-only stream route");
+  check(/router\.push\(href\)/.test(sample), "the card keeps playing by moving to the book with a soft navigation");
+}
+
 console.log(`\n${pass}/${pass + fail} checks passed`);
 if (fail) process.exit(1);

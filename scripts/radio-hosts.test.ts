@@ -57,7 +57,7 @@ async function main() {
   const clips = [...shipped.stationIds, ...Object.values(shipped.intros)];
   const missing = clips.filter((c) => !fs.existsSync(path.join(root, "public", c)));
   check(missing.length === 0, `every manifest clip exists in /public (${missing.length} missing)`);
-  check(fs.existsSync(path.join(root, "public/radio/melori-radio-cover.jpg")), "host cover art exists");
+  check(fs.existsSync(path.join(root, "public/radio/melori-radio-karl-jade.jpg")), "host cover art (Karl and Jade) exists");
 
   const data = fs.readFileSync(path.join(root, "src/lib/data.ts"), "utf8");
   const pool = data.slice(data.indexOf("export async function getRadioPool"), data.indexOf("export async function getRadioShows"));

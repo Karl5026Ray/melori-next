@@ -35,7 +35,8 @@ export interface HostableTrack {
 export const VOICE_SOURCE = "voice";
 export const VOICE_TITLE = "Melori Radio";
 export const VOICE_ARTIST = "Karl Ray & Jade";
-export const VOICE_COVER = "/radio/melori-radio-cover.jpg";
+// Karl and Jade on the cover while they host (Karl, 2 Dec 2026).
+export const VOICE_COVER = "/radio/melori-radio-karl-jade.jpg";
 
 export function isVoice(t: { sourceType?: string } | null | undefined): boolean {
   return t?.sourceType === VOICE_SOURCE;

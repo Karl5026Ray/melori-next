@@ -169,6 +169,7 @@ export default async function MeloriHomePage() {
       name: "Radio",
       brand: "Melori Radio",
       line: "Free radio shows with Karl Ray & Jade. Press play, no account needed.",
+      // Karl and Jade, the hosts, on the door (Karl, 2 Dec 2026).
       image: RADIO_COVER,
     },
     {
@@ -315,8 +316,8 @@ export default async function MeloriHomePage() {
                         src={d.image}
                         alt=""
                         className={`h-full w-full transition duration-300 group-hover:scale-[1.03] ${
-                          // The radio cover is square artwork with its title at the
-                          // bottom; cropping it to 16:10 cut the word RADIO off.
+                          // Radio art is square (the hosts' faces, or the logo with
+                          // its title at the bottom): show it whole, never crop it.
                           d.key === "radio" ? "object-contain" : "object-cover"
                         }`}
                       />

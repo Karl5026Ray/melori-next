@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Melori Radio Shows",
     description: "Hour-long shows with Karl Ray and Jade. Free to play.",
-    images: ["/radio/melori-radio-cover.jpg"],
+    images: ["/radio/melori-radio-karl-jade.jpg"],
   },
 };
 

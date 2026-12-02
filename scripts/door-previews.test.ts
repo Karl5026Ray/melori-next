@@ -59,19 +59,23 @@ async function main() {
   check(!/preview_url:\s*row|audio_url/.test(list), "door-previews never returns a storage path");
 
   // Since 26 Nov 2026 the door plays Melori Radio shows, not song previews.
-  const doorStrip = strip(read("src/components/auth/DoorShowsStrip.tsx"));
+  // Since 2 Dec 2026 the homepage renders the latest show straight from the
+  // server (no client fetch), so the player is the only audio on the door.
   const player = strip(read("src/components/shows/ShowPlayer.tsx"));
-  check(!/autoPlay|autoplay/.test(doorStrip + player), "show strip and player have no autoplay");
+  check(!/autoPlay|autoplay/.test(player), "the show player has no autoplay");
   check(/onClick=\{toggle\}/.test(player), "a show starts only from a tap");
   check(/t !== ticket\.current\) return;/.test(player), "a stale stream response never starts audio");
   check(/player\.pause\(\)/.test(player), "a show hushes the site-wide player first");
   check(/SHOW_PLAY_EVENT/.test(player) && /removeEventListener\(SHOW_PLAY_EVENT/.test(player), "starting one show stops any other show on the page");
   check(/loadedPartRef\.current === part/.test(player), "resume only resumes the hour actually loaded");
 
+  // The homepage (Karl's build list, 2 Dec 2026): the free radio show sits in
+  // the hero, and the sign-up form moved to the bottom of the page.
   const door = read("src/app/platform/page.tsx");
-  check(/<DoorShowsStrip/.test(strip(door)), "the door renders <DoorShowsStrip>");
-  check(!/DoorListenStrip/.test(strip(door)), "the door no longer offers single-song previews");
-  check(door.indexOf("<DoorShowsStrip") < door.indexOf("Create your account</h1>"), "the strip sits above the signup form");
+  check(/<ShowPlayer show=\{latestShow\}/.test(strip(door)), "the door plays the latest Melori Radio show");
+  check(!/DoorListenStrip|preview_url/.test(strip(door)), "the door no longer offers single-song previews");
+  check(door.indexOf("<ShowPlayer") > -1 && door.indexOf("<ShowPlayer") < door.indexOf("<DoorSignup"), "the show sits above the signup form");
+  check(!/force-dynamic/.test(strip(door)) && /export const revalidate = \d+/.test(door), "the door is cached (ISR), never force-dynamic (issue #280)");
 
   // A show plays with no account — but only a show.
   const showStream = strip(read("src/app/api/shows/[id]/stream/route.ts"));

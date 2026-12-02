@@ -57,22 +57,26 @@ test("tapping Chat in the tab bar while signed out reaches the explained door", 
   await expect(page.getByTestId("door-reason")).toBeVisible();
 });
 
-test("the door shows what's inside, below the form", async ({ page }) => {
+// Superseded 2 Dec 2026 (Karl's homepage build list): the door used to put the
+// form first with four cards under it, and strangers never found the rest of
+// Melori. Now six doors come first and the form sits at the bottom. The intent
+// that stays: every door goes to a PUBLIC page on the app origin.
+test("the door shows six doors before the form", async ({ page }) => {
   await page.goto("/platform");
-  const cards = page.getByTestId("door-cards").getByRole("link");
-  await expect(cards).toHaveCount(4);
-  // Spaces leads, Books second; every card goes to a public page on the app origin.
-  const hrefs = await cards.evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+  const doors = page.getByTestId("door-cards").locator("li[data-door] > a:first-child");
+  await expect(doors).toHaveCount(6);
+  const hrefs = await doors.evaluateAll((els) => els.map((a) => a.getAttribute("href")));
   expect(hrefs).toEqual([
-    "https://melorimusic.org/spaces",
+    "https://melorimusic.org/listen",
     "https://melorimusic.org/books",
+    "https://melorimusic.org/shows",
     "https://melorimusic.org/cinema",
-    "https://melorimusic.org/artists",
+    "https://melorimusic.org/gallery/karl-ray-photography-477a15ee",
+    "https://melorimusic.org/spaces",
   ]);
-  // The form stays first: the cards sit below the signup button.
   const button = await page.getByRole("button", { name: "Create free account" }).boundingBox();
-  const firstCard = await cards.first().boundingBox();
-  expect(button && firstCard && firstCard.y > button.y).toBeTruthy();
+  const firstDoor = await doors.first().boundingBox();
+  expect(button && firstDoor && firstDoor.y < button.y).toBeTruthy();
 });
 
 test("a signed-out room link keeps the room for after sign-in", async ({ page }) => {

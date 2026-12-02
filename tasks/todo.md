@@ -1,3 +1,35 @@
+# New signed-out homepage, 2 Dec 2026 (BUILT on feat/new-homepage)
+
+Source: Karl's "Melori Homepage Build List" (2 Dec 2026).
+
+- [x] /platform rebuilt as a cached server page (revalidate 300, no force-dynamic,
+      no sign-in check in the render). Session forward + ?reason= stay client-side.
+- [x] Hero: headline, Join free / Look around first, latest Melori Radio show
+      (server-rendered ShowPlayer), hero photo + cast line (YARN note removed).
+- [x] Six doors: Music /listen, Books /books, Radio /shows, Cinema /cinema,
+      Photography gallery (+ "Book a session" phone link), Live Rooms /spaces.
+- [x] Counts live: books from src/lib/books.ts (28), tracks from the catalog.
+- [x] This week: RAH single (read live by slug), WOE Ch. 27 (placeholder still,
+      links /books/woe until a public film link exists), Was It Just Business?
+- [x] Start here: Pip video (link from books.ts) + Get the book.
+- [x] Karl also wrote the book: WOE, Without The Blacks, Was It Just Business?
+- [x] Creators row from published artists; sign-up form moved to the bottom.
+- [x] Title + Open Graph / Twitter card for shared links.
+- [x] Theme music toggle moves to the bottom corner on the homepage (it covered
+      the new header's Sign in / Join free).
+- [ ] Placeholders are hotlinked from Higgsfield's CDN (the sandbox could not
+      download them). Swap lines in src/lib/homeDoor.ts as real images arrive.
+- [ ] M menu second row hidden behind the bottom bar: NOT reproduced in a
+      phone-sized browser at 6 sizes (320x460 to 390x844). Needs Karl's device
+      + screenshot before changing anything.
+
+## Review
+- Unit suite (test:unit) passes, including new scripts/home-door.test.ts.
+- Local production build passes; page prerenders as static with revalidation,
+  and renders cleanly with every live read failing (Supabase unreachable in the
+  sandbox) — the soft fallbacks hide the empty sections.
+- 375px and 1440px screenshots: no horizontal overflow, no page errors.
+
 # Front-door + artist page + books polish, 16 Nov 2026 (BUILT on feat/door-previews-artist-books)
 
 Source: outside review Karl pasted 16 Nov (homepage, artist page, books, signup).

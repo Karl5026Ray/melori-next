@@ -110,6 +110,8 @@ const CONTEXT_TABLE: Array<{ ctx: NavContext; test: (path: string) => boolean }>
         { label: "Karl Ray", href: "/karlray" },
         { label: "Links", href: "/links" },
         { label: "Support", href: "/support" },
+        // Share the app, rate it, leave a comment (2026-12-03).
+        { label: "Share & Feedback", href: "/share" },
         // /studio, not /register: every account can upload now, so a member
         // lands in the Studio, and a signed-out visitor is sent to the door.
         { label: "Become an Artist", href: "/studio" },
@@ -122,6 +124,7 @@ const CONTEXT_TABLE: Array<{ ctx: NavContext; test: (path: string) => boolean }>
       p.startsWith("/karlray") ||
       p.startsWith("/links") ||
       p.startsWith("/support") ||
+      p.startsWith("/share") ||
       p.startsWith("/privacy") ||
       p.startsWith("/terms"),
   },

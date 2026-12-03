@@ -126,6 +126,12 @@ Patterns to not repeat. Each entry is a correction that cost real time.
   block that sets `request.jwt.claims`, `SET LOCAL ROLE authenticated`, tries
   the attack, then `RAISE EXCEPTION` with the result rolls everything back and
   still reports what happened.
+- **A form that "works" in the code can be writing to a table that isn't
+  there.** The /karlray "Help us improve" form posted to public.feedback from
+  006_feedback.sql, but 006 was never applied: on 2026-12-03 the table answered
+  42P01 and every comment since launch had returned 500 and been lost, with no
+  one told. When building on an existing table, query it on the live project
+  first, and give any public form an error path someone actually sees.
 - **Supabase MCP DROP/REVOKE statements wait for a human approval.** Unattended
   they time out at 180s with nothing applied. After one timeout, check the
   ledger and tell Karl; do not keep resending.

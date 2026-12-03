@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { recordActiveDay } from "@/lib/appReview";
 
 const NativeAppContext = createContext(false);
 
@@ -18,6 +19,9 @@ export default function NativeAppProvider({
 
   useEffect(() => {
     setIsNativeApp(document.documentElement.dataset.nativeApp === "1");
+    // Counts today toward the store rating prompt's "came back on 3+ days"
+    // rule. No-op outside the native app (src/lib/appReview.ts).
+    recordActiveDay();
   }, []);
 
   return (

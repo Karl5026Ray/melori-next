@@ -10,6 +10,7 @@ import {
 } from "react";
 import { authHeaders } from "@/lib/authClient";
 import { supabase } from "@/lib/supabase";
+import { maybeRequestReview } from "@/lib/appReview";
 import {
   isVoice,
   parseManifest,
@@ -441,6 +442,10 @@ export default function PlayerProvider({
     const onEnded = () => {
       if (!isRealTrack()) return;
       advanceRef.current();
+      // A song played all the way through is the "positive moment" for the
+      // store rating prompt. No-op on the web, on app builds without the
+      // InAppReview plugin, and inside its cooldown (src/lib/appReview.ts).
+      void maybeRequestReview();
     };
     const onError = () => {
       if (!isRealTrack()) return;

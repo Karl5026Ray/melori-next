@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Camera } from "lucide-react";
+import { Camera, Star } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { signOutThisDevice } from "@/lib/authSession";
 import { authFetch } from "@/lib/authClient";
@@ -618,6 +618,21 @@ export default function SettingsPage() {
             </Link>
           </section>
         )}
+
+        {/* Feedback — the shareable /feedback page (2026-12-03). */}
+        <section className="mb-8 bg-white/[0.02] border border-white/[0.08] rounded-2xl p-6">
+          <h2 className="text-lg font-semibold">Rate Melori</h2>
+          <p className="mt-1 text-sm text-[#888]">
+            Tell us what to keep, fix or add. Every rating and comment is read.
+          </p>
+          <Link
+            href="/feedback?from=/settings"
+            className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-medium hover:border-[#c9a96e]/50 hover:text-[#c9a96e] transition"
+          >
+            <Star className="h-4 w-4" />
+            Send feedback
+          </Link>
+        </section>
 
         {/* Account */}
         <section className="mb-8 bg-white/[0.02] border border-white/[0.08] rounded-2xl p-6">

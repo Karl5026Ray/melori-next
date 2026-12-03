@@ -34,7 +34,7 @@ try {
 const res = await fetch("/api/feedback", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ name, email, comment, company }),
+body: JSON.stringify({ name, email, comment, company, source: "about_help_us_improve", page: "/karlray" }),
 });
 if (res.ok) {
 setStatus("done");

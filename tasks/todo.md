@@ -727,3 +727,21 @@ individual songs from there and add the shows... separate links for the shows."
       (`DoorListenStrip` removed). Nothing autoplays.
 - [x] Radio Shows tab links each show to its page.
 - [ ] Watch Supabase egress: a full hour is ~45–62 MB per listener.
+
+# In-app feedback + star ratings (branch `feat/in-app-feedback`)
+
+Karl, 2026-12-03: "share the app and ask people to review it and leave
+comments on the app itself" → "Go get it done for me".
+
+- [x] Found: public.feedback was never created in prod (006 unapplied), so the
+      /karlray "Help us improve" form has 500'd since it shipped.
+- [x] Migration 109_feedback_ratings: creates/widens public.feedback (rating,
+      platform, page, user_id, status; name/email/comment optional). RLS on, no
+      client policies.
+- [x] /feedback public page (stars + comment + optional email), platform
+      auto-detected; /api/feedback reuses the old anti-spam, emails admin inbox.
+- [x] /admin/feedback (average, unread, read/archive, copy share link) + admin
+      sidebar link; Settings "Rate Melori"; Android invite email links /feedback.
+- [x] scripts/feedback.test.ts (34 checks) in test:unit; full suite green; tsc clean.
+- [ ] Apply 109 to production (needs Karl's OK) BEFORE merging the PR.
+- [ ] After Play production: add Google Play In-App Review prompt to the app.

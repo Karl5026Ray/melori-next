@@ -1,101 +1,91 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { getRequestMembership } from "@/lib/membership-server";
+import { getResend, MELORI_FROM, MELORI_REPLY_TO } from "@/lib/email";
+import { feedbackNotifyEmail, validateFeedback } from "@/lib/feedback";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Disposable / throwaway email domains we reject to cut down on spam.
-const DISPOSABLE_DOMAINS = new Set([
-  "mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com",
-  "temp-mail.org", "throwaway.email", "yopmail.com", "trashmail.com",
-  "getnada.com", "dispostable.com", "maildrop.cc", "sharklasers.com",
-  "fakeinbox.com", "mailnesia.com", "tempinbox.com", "spam4.me",
-]);
+// POST /api/feedback — star rating and/or comment from /feedback (the in-app
+// feedback page) and the "Help us improve" form on /karlray.
+//
+// PUBLIC ON PURPOSE (no auth): Android beta testers are often not signed in on
+// the web. If the caller IS signed in (bearer token), the row is linked to
+// their user id. public.feedback is service-role only (migrations 006, 109).
+// Validation and anti-spam live in src/lib/feedback.ts. The admin email is
+// best effort: a Resend failure is logged, never returned.
 
-// RFC-5322-ish practical email check. Rejects obvious garbage and enforces a
-// real-looking domain with a TLD. This is a syntax/heuristic gate only.
-const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-
-// POST /api/feedback - "Help us improve" comments from any visitor (no auth).
-// Requires name + a valid email + a comment. Inserts via the service role key
-// into public.feedback. Includes lightweight anti-spam: honeypot field, length
-// limits, disposable-domain block, and a link-count heuristic.
 export async function POST(req: NextRequest) {
-  // Anonymous feedback form — IP-throttle so bots can't stuff the table.
-  // 3 quick / ~1 per minute per IP.
+  // Anonymous form — IP-throttle so bots can't stuff the table.
   const rl = rateLimit(`feedback:${clientIp(req)}`, 3, 1 / 60);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many submissions. Please wait a moment and try again." },
-      {
-        status: 429,
-        headers: { "Retry-After": Math.ceil(rl.retryAfterMs / 1000).toString() },
-      },
+      { status: 429, headers: { "Retry-After": Math.ceil(rl.retryAfterMs / 1000).toString() } },
     );
   }
 
+  const body = await req.json().catch(() => ({}));
+
+  // Honeypot: real users never fill this hidden field. Bots often do.
+  if (body && typeof body.company === "string" && body.company.trim() !== "") {
+    return NextResponse.json({ ok: true });
+  }
+
+  const parsed = validateFeedback(body);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const input = parsed.value;
+
+  const membership = await getRequestMembership(req).catch(() => null);
+  const userId = membership?.userId ?? null;
+
+  const supabase = getSupabaseAdmin();
+  let username: string | null = null;
+  if (userId) {
+    const { data } = await supabase.from("profiles").select("username").eq("id", userId).maybeSingle();
+    username = (data as { username?: string | null } | null)?.username ?? null;
+  }
+
   try {
-    const body = await req.json().catch(() => ({}));
-
-    // Honeypot: real users never fill this hidden field. Bots often do.
-    if (typeof body.company === "string" && body.company.trim() !== "") {
-      // Pretend success so bots don't learn they were caught.
-      return NextResponse.json({ ok: true });
-    }
-
-    const name = String(body.name ?? "").trim();
-    const email = String(body.email ?? "").trim().toLowerCase();
-    const comment = String(body.comment ?? "").trim();
-
-    if (!name) {
-      return NextResponse.json({ error: "Please enter your name." }, { status: 400 });
-    }
-    if (name.length > 100) {
-      return NextResponse.json({ error: "That name is too long." }, { status: 400 });
-    }
-
-    if (!email || !EMAIL_RE.test(email) || email.length > 254) {
-      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
-    }
-    const domain = email.split("@")[1] ?? "";
-    if (DISPOSABLE_DOMAINS.has(domain)) {
-      return NextResponse.json({ error: "Please use a permanent email address." }, { status: 400 });
-    }
-
-    if (!comment) {
-      return NextResponse.json({ error: "Please add a comment." }, { status: 400 });
-    }
-    if (comment.length < 5) {
-      return NextResponse.json({ error: "Your comment is a little short." }, { status: 400 });
-    }
-    if (comment.length > 2000) {
-      return NextResponse.json({ error: "Your comment is too long (2000 char max)." }, { status: 400 });
-    }
-
-    // Link-spam heuristic: legit feedback rarely contains many URLs.
-    const linkCount = (comment.match(/https?:\/\//gi) ?? []).length;
-    if (linkCount > 2) {
-      return NextResponse.json({ error: "Too many links in your comment." }, { status: 400 });
-    }
-
-    const supabase = getSupabaseAdmin();
     const { error } = await supabase.from("feedback").insert({
-      name,
-      email,
-      comment,
-      source: "about_help_us_improve",
-      user_agent: req.headers.get("user-agent") ?? null,
+      name: input.name,
+      email: input.email,
+      comment: input.comment,
+      rating: input.rating,
+      platform: input.platform,
+      page: input.page,
+      source: input.source,
+      user_id: userId,
+      user_agent: req.headers.get("user-agent")?.slice(0, 500) ?? null,
     });
-
     if (error) {
       console.error("Feedback insert error:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "Could not send your feedback. Please try again." }, { status: 500 });
     }
-
-    return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Feedback route error:", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
+
+  const resend = getResend();
+  if (resend) {
+    const mail = feedbackNotifyEmail({ ...input, username });
+    try {
+      const r = await resend.emails.send({
+        from: MELORI_FROM,
+        to: [MELORI_REPLY_TO],
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+        ...(input.email ? { replyTo: input.email } : {}),
+      });
+      if (r.error) console.error("feedback email failed:", r.error);
+    } catch (err) {
+      console.error("feedback email failed:", err);
+    }
+  }
+
+  return NextResponse.json({ ok: true });
 }

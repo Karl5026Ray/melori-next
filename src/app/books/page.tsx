@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import BookCover from "@/components/books/BookCover";
+import { BookListenButton } from "@/components/books/BookSample";
 import { BOOK_GROUPS, BOOK_SERIES, bookUrlFor, coverUrlFor, seriesInGroup, type Book, type BookSeries } from "@/lib/books";
 
 const description =
@@ -72,6 +73,7 @@ function BookCard({ book, series }: { book: Book; series: BookSeries }) {
         {inner}
       </a>
       <WatchLink book={book} />
+      <BookListenButton book={book} />
     </div>
   );
 }
@@ -126,6 +128,7 @@ function StandaloneCard({ book, series }: { book: Book; series: BookSeries }) {
         </h3>
         <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{series.description}</p>
         <WatchLink book={book} />
+        <BookListenButton book={book} />
       </div>
     </div>
   );

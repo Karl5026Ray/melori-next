@@ -1,3 +1,6 @@
+import PortfolioInfo from "@/components/gallery/PortfolioInfo";
+import { PORTFOLIO_GALLERY_SLUG, PHOTO_PHONE_DISPLAY } from "@/lib/karlray";
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -103,6 +106,14 @@ export async function generateMetadata(props: {
   const gallery = await getGallery(slug);
   if (!gallery) return { title: "Gallery | Melori Music" };
 
+  // Karl's own portfolio is his photography business page: give search and
+  // voice assistants a title that says what and where, not "Melori Gallery".
+  if (gallery.slug === PORTFOLIO_GALLERY_SLUG && !folderParamOf(searchParams)) {
+    const title = "Karl Ray Photography | Chicago Photographer";
+    const description = `Weddings, headshots, portraits, events, real estate, theater and fashion photography in Chicago since 2008. Call or text ${PHOTO_PHONE_DISPLAY}.`;
+    return { title, description, openGraph: { title, description, type: "website" } };
+  }
+
   const description = gallery.client_name
     ? `Photo gallery for ${gallery.client_name} by Melori Music.`
     : "Photo gallery by Melori Music.";
@@ -193,7 +204,7 @@ export default async function GalleryViewerPage(props: {
     coverPhotoId: f.cover_photo_id,
   }));
 
-  return (
+  const viewer = (
     <GalleryViewer
       galleryId={gallery.id}
       ownerId={gallery.photographer_id}
@@ -205,5 +216,12 @@ export default async function GalleryViewerPage(props: {
       images={viewerImages}
       initialFolder={folderParamOf(searchParams)}
     />
+  );
+  if (gallery.slug !== PORTFOLIO_GALLERY_SLUG) return viewer;
+  return (
+    <>
+      {viewer}
+      <PortfolioInfo origin={SITE_URL} />
+    </>
   );
 }

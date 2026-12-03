@@ -104,6 +104,8 @@ const PUBLIC_EXACT = new Set([
   "/android",
   // One link for the app on any phone (2026-10-17): flyers and QR codes.
   "/app",
+  // In-app feedback + star ratings (2026-12-03): testers rate without signing in.
+  "/feedback",
   "/artists",
   "/books",
   "/catalog",

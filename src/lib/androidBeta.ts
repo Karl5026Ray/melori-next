@@ -269,6 +269,7 @@ export function inviteEmail(opts: { name: string | null; email: string }): Email
     "Melori won't show up if you search the Play Store yet. Use the links above.",
     "",
     "Please keep the app installed for 14 days and open it a few times a week.",
+    "Tell us what you think: https://melorimusic.org/feedback",
     "Need help? Just reply to this email.",
     "— Melori",
   ].join("\n");
@@ -282,6 +283,7 @@ export function inviteEmail(opts: { name: string | null; email: string }): Email
     <p ${P}>Use the same Google account as your Play Store (<strong>${escapeHtml(opts.email)}</strong>). If Install says not found, do step 1 first while signed in to that same account, then wait 15 minutes and try again.</p>
     <p ${P}>Melori won't show up if you search the Play Store yet. Use the buttons above.</p>
     <p ${SMALL}>Please keep the app installed for 14 days and open it a few times a week.</p>
+    <p ${SMALL}>Tell us what you think: <a href="https://melorimusic.org/feedback" style="color:#ff5500;">melorimusic.org/feedback</a></p>
     <p ${SMALL}>Need help? Just reply to this email.</p>
     <p ${SMALL}>— Melori</p>
   </div>`;

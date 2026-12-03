@@ -158,7 +158,7 @@ export default async function MeloriHomePage() {
       icon: Music2,
       name: "Music",
       brand: trackCount ? `${formatCount(trackCount)} tracks` : "The catalog",
-      line: "Browse the catalog, join free to listen.",
+      line: "Hear the new single free below, no account needed. Every full song is free to members.",
       image: HOME_PLACEHOLDERS.music,
     },
     {
@@ -280,7 +280,7 @@ export default async function MeloriHomePage() {
                 <ShowPlayer show={latestShow} compact />
               </div>
               <p className="mt-2 text-xs text-[#888]">
-                <span className="door-guest-only">Hear something you like? Every song is free with an account.</span>{" "}
+                <span className="door-guest-only">Hear something you like? Every full song is free with a free account.</span>{" "}
                 <a href={app("/shows")} className="text-[#c9a96e] hover:underline">
                   All shows
                 </a>
@@ -366,10 +366,10 @@ export default async function MeloriHomePage() {
                     card's link so the two never nest. */}
                 {d.key === "photography" && (
                   <a
-                    href="tel:+17732191346"
+                    href="tel:+12194404694"
                     className="mt-2 inline-block px-1 text-xs font-medium text-[#999] hover:text-[#c9a96e]"
                   >
-                    Book a session: (773) 219-1346
+                    Book a session: (219) 440-4694
                   </a>
                 )}
               </li>

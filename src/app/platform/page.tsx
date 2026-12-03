@@ -401,7 +401,7 @@ export default async function MeloriHomePage() {
                 <span className="block text-xs font-semibold text-[#c9a96e]">New single</span>
                 <span className="mt-1 block font-semibold">{featuredSingle.title}</span>
                 <span className="block text-sm text-[#aaa]">{featuredSingle.artist}</span>
-                <span className="mt-2 block text-xs text-[#c9a96e]">▶ Tap to play, no account needed</span>
+                <span className="mt-2 block text-xs text-[#c9a96e]">▶ Tap to hear it, no account needed</span>
               </span>
             </FeaturedSingleCard>
           )}

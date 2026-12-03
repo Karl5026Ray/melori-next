@@ -1,16 +1,17 @@
 "use client";
 
 // This week's single on the homepage plays for EVERYONE, signed in or not
-// (Karl, 2 Dec 2026). The tap starts it in Melori's one shared player as a
-// "voice" entry whose src is /api/door/featured-single, the only public audio
-// route for a song. It keeps playing while the visitor scrolls.
+// (Karl, 2 Dec 2026). It plays Karl's own sample cut, a static file under
+// /public kept SEPARATE from the catalog master (the full song stays
+// members-only in the Music section). The tap starts it in Melori's one shared
+// player as a "voice" entry, so it keeps playing while the visitor scrolls.
 
 import type { ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import { hushShows } from "@/components/shows/ShowPlayer";
 import { usePlayer, type PlayerTrack } from "@/components/player/PlayerProvider";
 
-const SRC = "/api/door/featured-single";
+const SRC = "/audio/im-still-here-sample.mp3";
 
 export function FeaturedSingleCard({
   title,
@@ -30,7 +31,7 @@ export function FeaturedSingleCard({
     id: `featured:${title}`,
     sourceType: "voice",
     src: SRC,
-    title,
+    title: `${title} (sample)`,
     artistName: artist,
     coverUrl,
   };

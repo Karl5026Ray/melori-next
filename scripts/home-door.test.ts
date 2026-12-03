@@ -38,7 +38,7 @@ for (const [series, title] of picks) {
   check(b && b.cover && b.href.startsWith("http"), `homepage book "${title}" has a cover and a store link`);
 }
 check(homeBook("woe", "No Such Book") === null, "an unknown book resolves to null, not a broken card");
-check(pipVideoUrl() === "https://youtu.be/ioXJya4Thwc", "Pip's video comes from the books list (the one on /books)");
+check(pipVideoUrl() === "https://youtu.be/vWB5nN3beKk", "Pip's video is the one narrated by Karl, from the books list");
 check(formatCount(1234) === "1,234", "counts are formatted with a comma");
 
 const root = path.resolve(__dirname, "..");
@@ -95,17 +95,23 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
     "member flag is set before first paint from the session cookie");
 }
 
-// This week's single plays without an account, through a route that can only
-// sign that one track.
+// This week's single plays without an account from Karl's own sample cut,
+// separate from the catalog master.
 {
   const rawPage = fs.readFileSync(path.join(root, "src/app/platform/page.tsx"), "utf8");
   check(rawPage.includes("<FeaturedSingleCard"), "the single card plays on tap");
   const card = fs.readFileSync(path.join(root, "src/components/door/FeaturedSingleCard.tsx"), "utf8");
-  check(card.includes('"/api/door/featured-single"') && !card.includes("/api/tracks/"),
-    "the single plays through the public featured route, not the members-only stream");
-  const route = fs.readFileSync(path.join(root, "src/app/api/door/featured-single/route.ts"), "utf8");
-  check(route.includes("FEATURED_SINGLE_SLUG") && !/params|searchParams/.test(route.replace(/\/\/.*$/gm, "")),
-    "the public route takes no id, so it can't open the rest of the catalog");
+  const m = card.match(/const SRC = "([^"]+)"/);
+  check(!!m && m[1].startsWith("/audio/") && !card.includes("/api/"),
+    "the single plays Karl's static sample, never the members-only stream");
+  const file = m ? path.join(root, "public", m[1]) : "";
+  check(!!file && fs.existsSync(file), "the single's sample file exists under /public");
+  if (file && fs.existsSync(file)) {
+    const mb = fs.statSync(file).size / 1e6;
+    check(mb < 3, `the single's sample stays small enough for phones (${mb.toFixed(1)} MB)`);
+  }
+  check(!fs.existsSync(path.join(root, "src/app/api/door/featured-single")),
+    "no public route signs catalog audio");
 }
 
 

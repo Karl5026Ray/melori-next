@@ -1,0 +1,14 @@
+{
+  "version": "1.0.3",
+  "build": "22",
+  "submit": false,
+  "screenshots": [
+    "01-home",
+    "02-inside-melori",
+    "03-new-this-week",
+    "04-books",
+    "05-radio",
+    "08-creator-page"
+  ],
+  "whats_new": "A new front door. See everything inside Melori before you sign up: free Melori Radio shows with Karl Ray & Jade, books for kids, teens and grown readers, cinema nights, live rooms and photography.\n\nNew: tap WOE Chapter 27 to hear the audiobook while you look inside the book.\n\nFixed: signing in with Google no longer sends you back to the start screen."
+}

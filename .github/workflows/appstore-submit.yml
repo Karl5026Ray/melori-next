@@ -1,0 +1,50 @@
+# App Store listing update (Karl, 2 Dec 2026). Uploads the screenshots and
+# What's New from appstore/submission.json to App Store Connect for that
+# version, attaches the build, and submits for review only when
+# "submit": true. Runs when submission.json changes on this branch.
+name: App Store listing
+
+on:
+  push:
+    branches: [chore/appstore-screenshots]
+    paths:
+      - appstore/submission.json
+
+concurrency:
+  group: appstore-listing
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+      - name: Install Fastlane
+        run: gem install fastlane --no-document
+      - name: Write App Store Connect API key
+        env:
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          KEY_FILE="$RUNNER_TEMP/asc/AuthKey_${KEY_ID}.p8"
+          if printf '%s' "$KEY_P8" | base64 --decode > "$KEY_FILE" 2>/dev/null && openssl pkey -in "$KEY_FILE" -noout 2>/dev/null; then
+            echo "Wrote API key from base64 secret"
+          else
+            printf '%s\n' "$KEY_P8" > "$KEY_FILE"
+            echo "Wrote API key from raw secret"
+          fi
+          openssl pkey -in "$KEY_FILE" -noout && echo "API key parsed OK"
+      - name: Update listing
+        working-directory: mobile
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_PATH: ${{ runner.temp }}/asc/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+        run: fastlane ios store

@@ -60,14 +60,16 @@ test("tapping Chat in the tab bar while signed out reaches the explained door", 
 // Superseded 2 Dec 2026 (Karl's homepage build list): the door used to put the
 // form first with four cards under it, and strangers never found the rest of
 // Melori. Now six doors come first and the form sits at the bottom. The intent
-// that stays: every door goes to a PUBLIC page on the app origin.
+// that stays: every door goes to a page on the app origin that works signed
+// out. Music points at /music (members' collection, 2 Dec 2026); the proxy
+// sends a signed-out visitor on to /listen (covered above).
 test("the door shows six doors before the form", async ({ page }) => {
   await page.goto("/platform");
   const doors = page.getByTestId("door-cards").locator("li[data-door] > a:first-child");
   await expect(doors).toHaveCount(6);
   const hrefs = await doors.evaluateAll((els) => els.map((a) => a.getAttribute("href")));
   expect(hrefs).toEqual([
-    "https://melorimusic.org/listen",
+    "https://melorimusic.org/music",
     "https://melorimusic.org/books",
     "https://melorimusic.org/shows",
     "https://melorimusic.org/cinema",

@@ -38,7 +38,7 @@ for (const [series, title] of picks) {
   check(b && b.cover && b.href.startsWith("http"), `homepage book "${title}" has a cover and a store link`);
 }
 check(homeBook("woe", "No Such Book") === null, "an unknown book resolves to null, not a broken card");
-check(pipVideoUrl() === "https://youtu.be/ioXJya4Thwc", "Pip's video comes from the books list (the one on /books)");
+check(pipVideoUrl() === "https://youtu.be/vWB5nN3beKk", "Pip's video is the one narrated by Karl, from the books list");
 check(formatCount(1234) === "1,234", "counts are formatted with a comma");
 
 const root = path.resolve(__dirname, "..");
@@ -50,7 +50,7 @@ check(!/force-dynamic/.test(page) && /export const revalidate = \d+/.test(page),
 check(!/YARN/.test(page), "YARN isn't on the homepage until it's released");
 check(!/Morocco|morocco/.test(page), "the Morocco card is off the homepage");
 check(!/[Pp]review before password|free previews|[Pp]review it here/.test(page), "no song-preview promises");
-for (const p of ["/listen", "/books", "/shows", "/cinema", "/spaces"]) {
+for (const p of ["/music", "/books", "/shows", "/cinema", "/spaces"]) {
   check(page.includes(`app("${p}")`), `a door goes to ${p}`);
 }
 check(/app\(PORTFOLIO_URL\)/.test(page), "the Photography door opens the gallery");
@@ -71,6 +71,69 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   const sample = fs.readFileSync(path.join(root, "src/components/books/BookSample.tsx"), "utf8");
   check(/sourceType: "voice"/.test(sample), "samples play as static files, never through the members-only stream route");
   check(/router\.push\(href\)/.test(sample), "the card keeps playing by moving to the book with a soft navigation");
+}
+
+
+// "/" is the homepage for everyone; members get Music instead of sign-up
+// (Karl, 2 Dec 2026).
+{
+  const proxy = fs.readFileSync(path.join(root, "src/proxy.ts"), "utf8");
+  const routeIdx = proxy.indexOf("routePlatformHost(request, pathname);");
+  const homeIdx = proxy.indexOf('if (pathname === "/") return rewriteToDoor(request);', routeIdx);
+  check(routeIdx > 0 && homeIdx > routeIdx && proxy.slice(routeIdx, homeIdx).split("\n").length < 15,
+    "\"/\" serves the homepage to everyone, signed in or not");
+  const rawPage = fs.readFileSync(path.join(root, "src/app/platform/page.tsx"), "utf8");
+  check(/door-member-only[^>]*>\s*Music\s*</.test(rawPage.replace(/\n/g, " ")) ||
+    (rawPage.includes('href={app("/music")}') && rawPage.includes("door-member-only")),
+    "members get a Music button to the collection");
+  check(/id="join" className="door-guest-only/.test(rawPage), "members don't see the sign-up form");
+  const css = fs.readFileSync(path.join(root, "src/app/auth-door.css"), "utf8");
+  check(css.includes("html:not([data-melori-member]) body:has(.auth-door-shell) > header"),
+    "members keep the site menu on the homepage");
+  const layout = fs.readFileSync(path.join(root, "src/app/platform/layout.tsx"), "utf8");
+  check(layout.includes("data-melori-member") && layout.includes("melori-auth"),
+    "member flag is set before first paint from the session cookie");
+}
+
+// This week's single plays without an account from Karl's own sample cut,
+// separate from the catalog master.
+{
+  const rawPage = fs.readFileSync(path.join(root, "src/app/platform/page.tsx"), "utf8");
+  check(rawPage.includes("<FeaturedSingleCard"), "the single card plays on tap");
+  const card = fs.readFileSync(path.join(root, "src/components/door/FeaturedSingleCard.tsx"), "utf8");
+  const m = card.match(/const SRC = "([^"]+)"/);
+  check(!!m && m[1].startsWith("/audio/") && !card.includes("/api/"),
+    "the single plays Karl's static sample, never the members-only stream");
+  const file = m ? path.join(root, "public", m[1]) : "";
+  check(!!file && fs.existsSync(file), "the single's sample file exists under /public");
+  if (file && fs.existsSync(file)) {
+    const mb = fs.statSync(file).size / 1e6;
+    check(mb < 3, `the single's sample stays small enough for phones (${mb.toFixed(1)} MB)`);
+  }
+  check(!fs.existsSync(path.join(root, "src/app/api/door/featured-single")),
+    "no public route signs catalog audio");
+}
+
+
+// One sound at a time: the radio card plays on its own <audio>, so the single
+// and the WOE sample must stop it before they start.
+for (const f of ["src/components/door/FeaturedSingleCard.tsx", "src/components/books/BookSample.tsx"]) {
+  const src = fs.readFileSync(path.join(root, f), "utf8");
+  check(/hushShows\(\);[^\n]*\n\s*player\.unlockPlayback\(\);/.test(src), `${path.basename(f)} stops the radio show before it plays`);
+}
+
+
+// Cinema and Spaces show a sample phone screen of the room from inside, with
+// fictional faces only (never member data on a public page).
+for (const [page, comp] of [["src/app/spaces/page.tsx", "SpacesPhoneSample"], ["src/app/cinema/page.tsx", "CinemaPhoneSample"]]) {
+  const src = fs.readFileSync(path.join(root, page), "utf8");
+  check(src.includes(`sample={<${comp} />}`), `${page.split("/")[2]} shows a sample phone screen`);
+  const c = fs.readFileSync(path.join(root, `src/components/marketing/samples/${comp}.tsx`), "utf8");
+  check(!/supabase|fetch\(|\/api\//i.test(c), `${comp} uses no live data`);
+}
+{
+  const faces = fs.readdirSync(path.join(root, "public/samples/faces")).filter((f) => f.endsWith(".jpg"));
+  check(faces.length === 12, `12 fictional sample faces are in /public (${faces.length})`);
 }
 
 console.log(`\n${pass}/${pass + fail} checks passed`);

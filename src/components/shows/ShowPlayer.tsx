@@ -18,6 +18,13 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 // the others to stop, so two recordings never overlap.
 const SHOW_PLAY_EVENT = "melori:show-play";
 
+/** Stop every radio show on the page (each owns its own <audio>). Call it
+ *  before starting something in the shared player, so two never overlap. */
+export function hushShows(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(SHOW_PLAY_EVENT, { detail: "site-player" }));
+}
+
 function clock(sec: number): string {
   if (!sec || !Number.isFinite(sec)) return "0:00";
   const h = Math.floor(sec / 3600);

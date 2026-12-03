@@ -373,6 +373,14 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const platformRoute = routePlatformHost(request, pathname);
   if (platformRoute) return platformRoute;
 
+  // "/" is the homepage for EVERYONE (Karl, 2 Dec 2026: "I need that
+  // independent creators screen to be the home screen. If a person is signed
+  // in they can press Music to go home."). Signed-in members see the same
+  // cached page with a Music button instead of the sign-up parts; the page
+  // decides that in the browser (DoorSessionMode), never in the proxy, so it
+  // stays one cached document.
+  if (pathname === "/") return rewriteToDoor(request);
+
   // Web-only features (see src/lib/nativeHidden.ts): inside the native app
   // these paths bounce to home, so a deep link can't reach them either.
   if (

@@ -30,7 +30,8 @@ import { ArrowRight, BookOpen, Camera, Clapperboard, Music2, Play, RadioTower, M
 import ShowPlayer from "@/components/shows/ShowPlayer";
 import DoorSignup from "@/components/door/DoorSignup";
 import { SampleCardLink } from "@/components/books/BookSample";
-import { DoorHeroPhoto, DoorReason, DoorSessionForward } from "@/components/door/DoorClientBits";
+import { FeaturedSingleCard } from "@/components/door/FeaturedSingleCard";
+import { DoorHeroPhoto, DoorReason, DoorSessionMode } from "@/components/door/DoorClientBits";
 import { getHomeData } from "@/lib/homeDoor.server";
 import {
   formatCount,
@@ -151,7 +152,9 @@ export default async function MeloriHomePage() {
   }[] = [
     {
       key: "music",
-      href: app("/listen"),
+      // /music is the collection for members; the proxy sends a signed-out
+      // visitor on to the public /listen page.
+      href: app("/music"),
       icon: Music2,
       name: "Music",
       brand: trackCount ? `${formatCount(trackCount)} tracks` : "The catalog",
@@ -207,7 +210,7 @@ export default async function MeloriHomePage() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white" data-testid="home-door">
-      <DoorSessionForward />
+      <DoorSessionMode />
 
       {/* Header: the site menu is hidden on the door, so this is the whole nav. */}
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
@@ -217,14 +220,21 @@ export default async function MeloriHomePage() {
           <span className="text-lg font-bold tracking-[0.3em]">MELORI</span>
         </a>
         <nav className="flex items-center gap-4 text-sm" aria-label="Account">
-          <a href={app("/login")} className="font-medium text-[#ccc] hover:text-white">
+          <a href={app("/login")} className="door-guest-only font-medium text-[#ccc] hover:text-white">
             Sign in
           </a>
           <a
             href="#join"
-            className="rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 font-semibold text-[#0a0a0a]"
+            className="door-guest-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 font-semibold text-[#0a0a0a]"
           >
             Join free
+          </a>
+          {/* Members: the homepage is home, Music opens the collection. */}
+          <a
+            href={app("/music")}
+            className="door-member-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 font-semibold text-[#0a0a0a]"
+          >
+            Music
           </a>
         </nav>
       </header>
@@ -245,9 +255,15 @@ export default async function MeloriHomePage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="#join"
-              className="rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-6 py-3 text-sm font-semibold text-[#0a0a0a]"
+              className="door-guest-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-6 py-3 text-sm font-semibold text-[#0a0a0a]"
             >
               Join free
+            </a>
+            <a
+              href={app("/music")}
+              className="door-member-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-6 py-3 text-sm font-semibold text-[#0a0a0a]"
+            >
+              Go to Music
             </a>
             <a
               href="#inside"
@@ -264,7 +280,7 @@ export default async function MeloriHomePage() {
                 <ShowPlayer show={latestShow} compact />
               </div>
               <p className="mt-2 text-xs text-[#888]">
-                Hear something you like? Every song is free with an account.{" "}
+                <span className="door-guest-only">Hear something you like? Every song is free with an account.</span>{" "}
                 <a href={app("/shows")} className="text-[#c9a96e] hover:underline">
                   All shows
                 </a>
@@ -367,19 +383,27 @@ export default async function MeloriHomePage() {
         <p className={SECTION_LABEL}>This week</p>
         <h2 className={H2}>New on Melori</h2>
         <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+          {/* Tap to play: this week's single plays for everyone, no account
+              needed (Karl, 2 Dec 2026). */}
           {featuredSingle && (
-            <a href={app(`/albums/${featuredSingle.slug}`)} className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}>
+            <FeaturedSingleCard
+              title={featuredSingle.title}
+              artist={featuredSingle.artist}
+              coverUrl={featuredSingle.coverUrl}
+              className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}
+            >
               <Img
                 src={featuredSingle.coverUrl}
                 alt={`${featuredSingle.title} by ${featuredSingle.artist} — single cover`}
                 className="aspect-square w-full object-cover"
               />
-              <div className="p-4">
-                <p className="text-xs font-semibold text-[#c9a96e]">New single</p>
-                <p className="mt-1 font-semibold">{featuredSingle.title}</p>
-                <p className="text-sm text-[#aaa]">{featuredSingle.artist} · free to members</p>
-              </div>
-            </a>
+              <span className="block p-4">
+                <span className="block text-xs font-semibold text-[#c9a96e]">New single</span>
+                <span className="mt-1 block font-semibold">{featuredSingle.title}</span>
+                <span className="block text-sm text-[#aaa]">{featuredSingle.artist}</span>
+                <span className="mt-2 block text-xs text-[#c9a96e]">▶ Tap to hear it, no account needed</span>
+              </span>
+            </FeaturedSingleCard>
           )}
           {/* The tap starts Chapter 27 in the shared player, then opens the
               WOE page while it plays (Karl, 2 Dec 2026). */}
@@ -527,7 +551,7 @@ export default async function MeloriHomePage() {
       )}
 
       {/* Sign-up, last: people see what they're joining before they're asked. */}
-      <section id="join" className="scroll-mt-4 border-t border-white/10 px-4 pb-16 pt-12 sm:px-6">
+      <section id="join" className="door-guest-only scroll-mt-4 border-t border-white/10 px-4 pb-16 pt-12 sm:px-6">
         <DoorSignup />
       </section>
 

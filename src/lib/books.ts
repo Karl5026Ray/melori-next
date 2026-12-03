@@ -82,7 +82,8 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Pip Speaks Up",
-        watch: { label: "Watch the animated story", href: "https://youtu.be/ioXJya4Thwc" },
+        // Karl's own narration (2 Dec 2026: "I want the Pip with my voice").
+        watch: { label: "Watch the animated story", href: "https://youtu.be/vWB5nN3beKk" },
         badge: "Book 1",
         blurb:
           "Pip carries the microphone but never sings. When the school's instruments break, he finds his voice.",

@@ -15,12 +15,24 @@
  * rooms and Mirror never render the marker, so they are untouched.
  */
 @supports selector(body:has(.auth-door-shell)) {
-  body:has(.auth-door-shell) > header,
-  body:has(.auth-door-shell) > footer,
-  body:has(.auth-door-shell) > nav[aria-label="Primary"] {
+  /* Signed-in members on the homepage (html[data-melori-member]) keep the
+     site menu: the homepage is everyone's home screen since 2 Dec 2026. */
+  html:not([data-melori-member]) body:has(.auth-door-shell) > header,
+  html:not([data-melori-member]) body:has(.auth-door-shell) > footer,
+  html:not([data-melori-member]) body:has(.auth-door-shell) > nav[aria-label="Primary"] {
     display: none;
   }
-  body:has(.auth-door-shell) > main {
+  html:not([data-melori-member]) body:has(.auth-door-shell) > main {
     padding-bottom: 0 !important;
   }
+}
+
+/* Guest vs member parts of the homepage. data-melori-member is set on <html>
+   before first paint from the session cookie (platform/layout.tsx) and then
+   confirmed by DoorSessionMode. */
+html[data-melori-member] .door-guest-only {
+  display: none !important;
+}
+html:not([data-melori-member]) .door-member-only {
+  display: none !important;
 }

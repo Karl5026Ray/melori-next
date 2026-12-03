@@ -10,23 +10,35 @@ import { doorReason } from "@/lib/doorReason";
 import { enterSignedIn } from "@/lib/enterSignedIn";
 
 /**
- * A member who is already signed in has no business on the door.
+ * Guest or member? The homepage is everyone's home screen (Karl, 2 Dec 2026),
+ * so a signed-in member STAYS here and sees a Music button instead of the
+ * sign-up parts (CSS in src/app/auth-door.css keys off data-melori-member).
  *
- * The proxy decides who lands here from an `sb-*-auth-token` COOKIE. WebKit's
- * ITP caps script-written cookies at 7 days, so an iOS member can hold a live
- * session in the localStorage mirror with no cookie left, and the proxy sends
- * them here. getSession() reads the mirror too, so this catches exactly that
- * case and forwards them on (back to ?next= if a shared link brought them).
- * This runs in the browser only: no sign-in check in the server render, so the
- * page stays cached.
+ * The pre-paint script in platform/layout.tsx sets the flag from the session
+ * cookie; this confirms it against the real session (getSession also reads
+ * the localStorage mirror, which outlives an ITP-capped cookie on iOS) and
+ * clears it when the cookie was stale.
+ *
+ * One case still forwards: a shared link (?next=) brought a member here, so
+ * send them on to it, with a full page load (src/lib/enterSignedIn.ts).
+ * Runs in the browser only, so the page stays one cached document.
  */
-export function DoorSessionForward() {
+export function DoorSessionMode() {
   useEffect(() => {
     let active = true;
-    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+    const rawNext = new URLSearchParams(window.location.search).get("next");
     void supabase.auth.getSession().then(({ data }) => {
-      // Full page load: this page is the cached door, see src/lib/enterSignedIn.ts.
-      if (active && data.session) enterSignedIn(next);
+      if (!active) return;
+      const root = document.documentElement;
+      if (data.session) {
+        if (rawNext) {
+          enterSignedIn(safeNextPath(rawNext));
+          return;
+        }
+        root.setAttribute("data-melori-member", "");
+      } else {
+        root.removeAttribute("data-melori-member");
+      }
     });
     return () => {
       active = false;

@@ -19,6 +19,34 @@ export type TileContent = {
   likes_count?: number | null;
 };
 
+// How a tile's media should be shown. Two shapes of "video" reach the grids:
+//   - Mirror reels (type "video"): video_url + optional thumbnail_url.
+//   - Gallery uploads (type "photo") whose media_type is "video": the file is
+//     in image_url, because profile_gallery stores every upload there.
+// Gallery videos stay type "photo" so likes/comments hit the gallery tables,
+// but they must render as video — an .mp4/.mov in an <img> shows nothing.
+// A video with no poster paints its first frame via a muted <video>.
+export function resolveTileMedia(
+  type: "video" | "photo",
+  content: TileContent,
+): { imgSrc: string; videoSrc: string; isVideo: boolean } {
+  if (type === "video") {
+    return {
+      imgSrc: content.thumbnail_url || "",
+      videoSrc: content.video_url || "",
+      isVideo: true,
+    };
+  }
+  if (content.media_type === "video") {
+    return {
+      imgSrc: content.thumbnail_url || "",
+      videoSrc: content.video_url || content.image_url || "",
+      isVideo: true,
+    };
+  }
+  return { imgSrc: content.image_url || "", videoSrc: "", isVideo: false };
+}
+
 export default function ProfileContentTile({
   type,
   content,
@@ -28,17 +56,8 @@ export default function ProfileContentTile({
   content: TileContent;
   onOpen?: (content: TileContent, type: "video" | "photo") => void;
 }) {
-  // A video tile prefers a real poster image (thumbnail_url). When one is
-  // missing we must NOT drop the video URL into an <img> — a browser can't
-  // decode an .mp4 as an image, so the tile would render blank. Instead we
-  // render a muted <video> element that paints its first frame as the poster
-  // (preload="metadata" so we don't pull the whole file just to show a grid).
-  const imgSrc =
-    type === "video" ? content.thumbnail_url || "" : content.image_url || "";
-  const videoFallback =
-    type === "video" && !content.thumbnail_url
-      ? content.video_url || ""
-      : "";
+  const { imgSrc, videoSrc, isVideo } = resolveTileMedia(type, content);
+  const videoFallback = imgSrc ? "" : videoSrc;
 
   return (
     <button
@@ -69,7 +88,7 @@ export default function ProfileContentTile({
         </div>
       )}
 
-      {type === "video" && (
+      {isVideo && (
         <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 backdrop-blur">
           <Play className="h-3.5 w-3.5 fill-white text-white" />
         </span>

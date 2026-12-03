@@ -203,10 +203,10 @@ function TabBody({
       return (
         <Grid
           empty="No photos yet."
+          // Gallery items are always type "photo" (likes/comments live in
+          // the gallery tables); the tile plays media_type "video" as video.
           tiles={data.photos.map((c) => ({
-            type: (c.media_type === "video" ? "video" : "photo") as
-              | "video"
-              | "photo",
+            type: "photo" as const,
             content: c,
           }))}
           onOpen={onOpenContent}

@@ -56,7 +56,7 @@
     "test:room-roster": "tsx scripts/room-roster.test.ts",
     "test:messaging": "tsx scripts/messaging-phase0.test.ts && tsx scripts/messaging-quickwins.test.ts",
     "test:native-hidden": "tsx scripts/native-hidden.test.ts",
-    "test:profile-gallery": "tsx scripts/profile-gallery-order.test.ts",
+    "test:profile-gallery": "tsx scripts/profile-gallery-order.test.ts && tsx scripts/profile-tile-media.test.ts",
     "test:room-background": "tsx scripts/room-background.test.ts",
     "test:open-letter": "tsx scripts/open-letter.test.ts",
     "test:android-beta": "tsx scripts/android-beta.test.ts",

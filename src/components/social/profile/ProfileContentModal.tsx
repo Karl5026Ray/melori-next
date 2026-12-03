@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { authFetch } from "@/lib/authClient";
 import { useAuth } from "@/components/social/providers/AuthProvider";
-import type { TileContent } from "./ProfileContentTile";
+import { resolveTileMedia, type TileContent } from "./ProfileContentTile";
 
 // A lightweight viewer for a single profile item (reel or gallery photo) with
 // like / comment / share(reshare) / save actions wired to the social APIs.
@@ -201,10 +201,8 @@ export default function ProfileContentModal({
     }
   };
 
-  const mediaSrc =
-    type === "video"
-      ? content.video_url || content.thumbnail_url || ""
-      : content.image_url || "";
+  const media = resolveTileMedia(type, content);
+  const mediaSrc = media.imgSrc;
 
   return (
     <div
@@ -217,9 +215,9 @@ export default function ProfileContentModal({
       >
         {/* Media */}
         <div className="flex flex-1 items-center justify-center bg-black">
-          {type === "video" && content.video_url ? (
+          {media.isVideo && media.videoSrc ? (
             <video
-              src={content.video_url}
+              src={media.videoSrc}
               poster={content.thumbnail_url ?? undefined}
               controls
               playsInline

@@ -727,3 +727,19 @@ individual songs from there and add the shows... separate links for the shows."
       (`DoorListenStrip` removed). Nothing autoplays.
 - [x] Radio Shows tab links each show to its page.
 - [ ] Watch Supabase egress: a full hour is ~45–62 MB per listener.
+
+# Biometric privacy safeguards (branch `feat/biometric-privacy-safeguards`)
+
+Karl, 2026-12-03: "If I need a safe guard, let's get it in place now" (after
+learning why AI apps block Illinois — BIPA).
+
+- [x] Audit: Melori captures no biometric identifiers (docs/biometric-privacy.md).
+- [x] /privacy: "Biometric information" section + BIPA commitments; date bumped.
+- [x] `scripts/biometric-guard.test.ts` in `test:unit` — fails on face/voice-ID
+      packages, FaceDetector, Rekognition faces, speaker ID/diarization, user
+      voice cloning, LiveKit agents, or the privacy section disappearing.
+      Proven to catch a planted `new FaceDetector()`.
+- [x] Jade (ElevenLabs): greeting now discloses AI + recording (Illinois
+      all-party consent), first message can't be talked over; call retention
+      30 days (was unlimited). Done in ElevenLabs, not this repo.
+- [x] Full `test:unit` green; tsc clean.

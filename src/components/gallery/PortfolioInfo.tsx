@@ -20,7 +20,7 @@ export default function PortfolioInfo({ origin }: { origin: string }) {
         Karl Ray Photography · Chicago, IL
       </h2>
       <p className="mt-2">
-        Photographing Chicago since 2008: {PHOTO_SERVICES.join(", ").toLowerCase()}.
+        Photographing Chicago since 2008. {PHOTO_SERVICES.join(" · ")}.
       </p>
       <p className="mt-3">
         <a

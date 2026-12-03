@@ -7,7 +7,7 @@ require "fileutils"
 platform :ios do
   desc "Upload screenshots + What's New for a version; submit when submission.json says so"
   lane :store do
-    repo = File.expand_path("../..", MOBILE_DIR)
+    repo = File.expand_path("..", MOBILE_DIR) # MOBILE_DIR is <repo>/mobile
     cfg = JSON.parse(File.read(File.join(repo, "appstore/submission.json")))
 
     api_key = app_store_connect_api_key(

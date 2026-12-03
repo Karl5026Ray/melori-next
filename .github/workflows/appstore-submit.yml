@@ -9,6 +9,7 @@ on:
     branches: [chore/appstore-screenshots]
     paths:
       - appstore/submission.json
+      - mobile/fastlane/Storefile.rb
 
 concurrency:
   group: appstore-listing

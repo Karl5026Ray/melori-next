@@ -203,6 +203,9 @@ export default function ProfileContentModal({
 
   const media = resolveTileMedia(type, content);
   const mediaSrc = media.imgSrc;
+  // iPhone .mov files (HEVC) don't decode in some Android browsers; instead
+  // of a silent black box, say so and offer the file directly.
+  const [videoFailed, setVideoFailed] = useState(false);
 
   return (
     <div
@@ -215,13 +218,26 @@ export default function ProfileContentModal({
       >
         {/* Media */}
         <div className="flex flex-1 items-center justify-center bg-black">
-          {media.isVideo && media.videoSrc ? (
+          {media.isVideo && media.videoSrc && videoFailed ? (
+            <div className="flex flex-col items-center gap-3 p-8 text-center text-sm text-white/80">
+              <p>This video can&apos;t play in this browser.</p>
+              <a
+                href={media.videoSrc}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-melori-purple px-5 py-2 font-medium text-white"
+              >
+                Open video
+              </a>
+            </div>
+          ) : media.isVideo && media.videoSrc ? (
             <video
               src={media.videoSrc}
               poster={content.thumbnail_url ?? undefined}
               controls
               playsInline
               preload="metadata"
+              onError={() => setVideoFailed(true)}
               className="max-h-[50vh] w-full object-contain md:max-h-[90vh]"
             />
           ) : mediaSrc ? (

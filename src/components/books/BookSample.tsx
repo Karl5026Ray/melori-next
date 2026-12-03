@@ -15,6 +15,7 @@
 
 import { useRouter } from "next/navigation";
 import { Pause, Play } from "lucide-react";
+import { hushShows } from "@/components/shows/ShowPlayer";
 import { usePlayer, type PlayerTrack } from "@/components/player/PlayerProvider";
 import { coverUrlFor, type Book } from "@/lib/books";
 
@@ -40,9 +41,11 @@ function useSample(book: Book) {
   const start = () => {
     if (!track) return;
     if (isThis) {
+      if (!player.isPlaying) hushShows();
       player.togglePlay();
       return;
     }
+    hushShows(); // the homepage radio card plays on its own <audio>
     player.unlockPlayback();
     player.playQueue([track], 0);
   };

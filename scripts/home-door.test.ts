@@ -108,5 +108,13 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
     "the public route takes no id, so it can't open the rest of the catalog");
 }
 
+
+// One sound at a time: the radio card plays on its own <audio>, so the single
+// and the WOE sample must stop it before they start.
+for (const f of ["src/components/door/FeaturedSingleCard.tsx", "src/components/books/BookSample.tsx"]) {
+  const src = fs.readFileSync(path.join(root, f), "utf8");
+  check(/hushShows\(\);[^\n]*\n\s*player\.unlockPlayback\(\);/.test(src), `${path.basename(f)} stops the radio show before it plays`);
+}
+
 console.log(`\n${pass}/${pass + fail} checks passed`);
 if (fail) process.exit(1);

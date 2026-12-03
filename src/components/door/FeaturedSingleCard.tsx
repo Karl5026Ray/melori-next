@@ -7,6 +7,7 @@
 
 import type { ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
+import { hushShows } from "@/components/shows/ShowPlayer";
 import { usePlayer, type PlayerTrack } from "@/components/player/PlayerProvider";
 
 const SRC = "/api/door/featured-single";
@@ -38,9 +39,11 @@ export function FeaturedSingleCard({
 
   const onTap = () => {
     if (isThis) {
+      if (!player.isPlaying) hushShows();
       player.togglePlay();
       return;
     }
+    hushShows(); // the homepage radio card plays on its own <audio>
     player.unlockPlayback();
     player.playQueue([track], 0);
   };

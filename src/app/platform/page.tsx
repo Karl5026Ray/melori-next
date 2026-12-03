@@ -158,7 +158,7 @@ export default async function MeloriHomePage() {
       icon: Music2,
       name: "Music",
       brand: trackCount ? `${formatCount(trackCount)} tracks` : "The catalog",
-      line: "Hear the new single free below, no account needed. Every full song is free to members.",
+      line: "Hear songs free on the Melori Radio show and the new single below, no account needed. Every full song is free to members.",
       image: HOME_PLACEHOLDERS.music,
     },
     {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Heart, MessageCircle, Play } from "lucide-react";
 
 // A single square media tile used across the profile grids (Reels, Photos,
@@ -58,34 +59,52 @@ export default function ProfileContentTile({
 }) {
   const { imgSrc, videoSrc, isVideo } = resolveTileMedia(type, content);
   const videoFallback = imgSrc ? "" : videoSrc;
+  // A first-frame <video> only becomes visible once a frame has actually
+  // decoded. Some phones never paint one (iOS without a poster, Android with
+  // HEVC .mov), and an undecoded <video> renders as a black box — so until
+  // then the tile shows a play card instead.
+  const [frameReady, setFrameReady] = useState(false);
 
   return (
     <button
       type="button"
       onClick={() => onOpen?.(content, type)}
-      className="group relative aspect-square overflow-hidden rounded-xl bg-melori-void/60 border border-melori-border"
+      className="group relative block w-full aspect-square overflow-hidden rounded-xl bg-melori-void/60 border border-melori-border"
     >
+      {/* Media is pinned to the square with absolute positioning: a tall
+          phone video's intrinsic size must never stretch the tile. */}
       {imgSrc ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imgSrc}
           alt={content.title ?? ""}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           loading="lazy"
         />
       ) : videoFallback ? (
-        <video
-          src={`${videoFallback}#t=0.1`}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          muted
-          playsInline
-          preload="metadata"
-          tabIndex={-1}
-        />
+        <>
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-melori-purple/40 via-melori-void to-black text-white">
+            <span className="rounded-full bg-white/15 p-3 backdrop-blur">
+              <Play className="h-6 w-6 fill-white text-white" />
+            </span>
+            <span className="text-xs font-semibold tracking-wide">Video</span>
+          </span>
+          <video
+            src={`${videoFallback}#t=0.1`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+              frameReady ? "opacity-100" : "opacity-0"
+            }`}
+            muted
+            playsInline
+            preload="metadata"
+            tabIndex={-1}
+            onLoadedData={() => setFrameReady(true)}
+          />
+        </>
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-melori-muted text-xs">
+        <span className="absolute inset-0 flex items-center justify-center text-melori-muted text-xs">
           No preview
-        </div>
+        </span>
       )}
 
       {isVideo && (

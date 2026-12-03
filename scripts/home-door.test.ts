@@ -136,5 +136,14 @@ for (const [page, comp] of [["src/app/spaces/page.tsx", "SpacesPhoneSample"], ["
   check(faces.length === 12, `12 fictional sample faces are in /public (${faces.length})`);
 }
 
+
+// The booking line is the Google Voice front desk (Karl, 2 Dec 2026); the old
+// AgentPhone line is being retired and must not come back.
+{
+  const raw = fs.readFileSync(path.join(root, "src/app/platform/page.tsx"), "utf8");
+  check(raw.includes('href="tel:+12194404694"') && raw.includes("(219) 440-4694"), "Photography books through (219) 440-4694");
+  check(!/219-1346|2191346/.test(raw), "the retired (773) 219-1346 line is gone");
+}
+
 console.log(`\n${pass}/${pass + fail} checks passed`);
 if (fail) process.exit(1);

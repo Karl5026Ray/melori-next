@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       <div className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-bold mb-4">Privacy Policy</h1>
         <p className="text-sm text-text-secondary mb-10">
-          Last updated: October 11, 2026
+          Last updated: December 3, 2026
         </p>
 
         <div className="space-y-8 text-text-secondary leading-relaxed">
@@ -90,6 +90,43 @@ export default function PrivacyPage() {
               The apps ask for camera and microphone access only when you choose
               to go live or join a live room on stage. You can turn them off at
               any time in your device settings.
+            </p>
+          </Section>
+
+          <Section title="Biometric information">
+            <p className="mb-2">
+              Melori does not collect, capture, store or use biometric
+              identifiers or biometric information as defined by the Illinois
+              Biometric Information Privacy Act (740 ILCS 14) or similar laws.
+              That means no face scans or face geometry, no voiceprints, no
+              fingerprints and no retina or iris scans.
+            </p>
+            <ul className="list-disc pl-5 space-y-2">
+              <li>
+                Live rooms send your audio and video to the people in the room.
+                Nothing measures your face or voice to work out who you are.
+              </li>
+              <li>
+                Voice search uses your browser&apos;s own speech recognition.
+                Melori receives only the words, never your voice.
+              </li>
+              <li>
+                Automated screening of uploads checks for nudity and policy
+                violations. It does not recognize or identify faces.
+              </li>
+              <li>
+                Room and audition recordings are made only with the consent of
+                everyone in the room. They are not scanned to identify anyone.
+                Audition recordings are deleted when the session ends.
+              </li>
+            </ul>
+            <p className="mt-2">
+              If we ever add a feature that uses biometric data, we will first
+              publish a written retention and destruction schedule here and ask
+              for your written consent before collecting anything. We would
+              never sell, lease or trade it, and we would destroy it once its
+              purpose is met, or within 3 years of your last interaction with
+              Melori, whichever comes first.
             </p>
           </Section>
 

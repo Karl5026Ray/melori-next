@@ -4,10 +4,10 @@
 // homepage is a cached server render (src/app/platform/page.tsx).
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { safeNextPath } from "@/lib/mediaSetupMarker";
 import { doorReason } from "@/lib/doorReason";
+import { enterSignedIn } from "@/lib/enterSignedIn";
 
 /**
  * A member who is already signed in has no business on the door.
@@ -21,17 +21,17 @@ import { doorReason } from "@/lib/doorReason";
  * page stays cached.
  */
 export function DoorSessionForward() {
-  const router = useRouter();
   useEffect(() => {
     let active = true;
     const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
     void supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) router.replace(next);
+      // Full page load: this page is the cached door, see src/lib/enterSignedIn.ts.
+      if (active && data.session) enterSignedIn(next);
     });
     return () => {
       active = false;
     };
-  }, [router]);
+  }, []);
   return null;
 }
 

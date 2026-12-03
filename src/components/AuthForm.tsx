@@ -1,13 +1,14 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { safeNextPath } from "@/lib/mediaSetupMarker";
 import { START_PATH } from "@/lib/profileSetup";
 import { startOAuthSignIn } from "@/lib/nativeAuth";
 import { Music, Mail, Lock, ArrowRight } from "lucide-react";
+import { enterSignedIn } from "@/lib/enterSignedIn";
 
 // Shared Supabase login surface. Rendered by BOTH the /social/auth gateway and
 // the top-level /login route so there is a single, canonical sign-in form
@@ -23,7 +24,6 @@ function safeNext(next: string | null): string {
 }
 
 function AuthInner() {
-  const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
 
@@ -44,7 +44,7 @@ function AuthInner() {
         password,
       });
       if (signInError) throw signInError;
-      router.push(next);
+      enterSignedIn(next, "push");
     } catch (err: any) {
       setError(err?.message ?? "Could not sign in.");
     } finally {

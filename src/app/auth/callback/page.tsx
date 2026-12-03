@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { safeNextPath } from "@/lib/mediaSetupMarker";
 import { START_PATH } from "@/lib/profileSetup";
 import { Music } from "lucide-react";
+import { enterSignedIn } from "@/lib/enterSignedIn";
 
 // OAuth callback. Sessions here are localStorage-based (not cookie/SSR), so the
 // code->session exchange MUST happen client-side for supabase-js to persist it.
@@ -82,7 +83,7 @@ function CallbackInner() {
         }
 
         if (cancelled) return;
-        router.replace(next);
+        enterSignedIn(next);
       } catch (err: unknown) {
         if (cancelled) return;
         const rawMsg =

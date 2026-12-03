@@ -1,7 +1,7 @@
 {
   "version": "1.0.3",
   "build": "22",
-  "submit": false,
+  "submit": true,
   "screenshots": [
     "01-home",
     "02-inside-melori",

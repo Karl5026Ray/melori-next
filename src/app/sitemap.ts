@@ -3,6 +3,7 @@ import { getStudioAlbumBySlug } from "@/lib/catalog";
 import { getArtists, getReleases } from "@/lib/data";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { SITE_URL } from "@/lib/site";
+import { PORTFOLIO_URL } from "@/lib/karlray";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`,          lastModified: now, changeFrequency: "daily",   priority: 1.0 },
     { url: `${SITE_URL}/gallery`,   lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
+    // Karl Ray Photography's business page (portfolio + booking line).
+    { url: `${SITE_URL}${PORTFOLIO_URL}`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     // Karl's introduction, which now carries the mission. Listed at its real
     // URL: /about and /mission redirect to it, and a sitemap
     // entry that redirects tells Google to index a URL that is not the page.

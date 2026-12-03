@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import CoverImage from "@/components/CoverImage";
+import VoiceSearchButton from "@/components/search/VoiceSearchButton";
 import { groupHits, searchSite, type SearchEntry, type SearchHit } from "@/lib/siteSearch";
 
 // The search box and results for /search. The query lives in the URL (?q=) so
@@ -57,6 +58,7 @@ export default function SearchClient({
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const inputRef = useRef<HTMLInputElement>(null);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
 
   // Keep ?q= in step with the box without adding a history entry per letter.
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function SearchClient({
 
   return (
     <div>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6">
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="relative mb-6">
         <input
           ref={inputRef}
           type="search"
@@ -93,8 +95,20 @@ export default function SearchClient({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Artists, songs, albums, books…"
           aria-label="Search Melori"
-          className="w-full rounded-full border border-input-border bg-brand-surface px-5 py-3 text-base text-text-primary placeholder:text-text-secondary focus:border-brand-primary focus:outline-none"
+          className="w-full rounded-full border border-input-border bg-brand-surface py-3 pl-5 pr-14 text-base text-text-primary placeholder:text-text-secondary focus:border-brand-primary focus:outline-none"
         />
+        <VoiceSearchButton
+          onResult={(q) => {
+            setQuery(q);
+            setVoiceNote(null);
+          }}
+          onError={setVoiceNote}
+        />
+        {voiceNote && (
+          <p role="status" className="mt-2 px-2 text-sm text-text-secondary">
+            {voiceNote}
+          </p>
+        )}
       </form>
 
       {!typed && (

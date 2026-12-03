@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FeatureTeaser from "@/components/marketing/FeatureTeaser";
+import CinemaPhoneSample from "@/components/marketing/samples/CinemaPhoneSample";
 
 export const metadata: Metadata = {
   title: "MM Cinema — watch together on Melori",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function CinemaTeaserPage() {
   return (
     <FeatureTeaser
+      sample={<CinemaPhoneSample />}
       self="/cinema"
       eyebrow="MM Cinema"
       title="Watch it together, not alone"

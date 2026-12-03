@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FeatureTeaser from "@/components/marketing/FeatureTeaser";
+import SpacesPhoneSample from "@/components/marketing/samples/SpacesPhoneSample";
 
 export const metadata: Metadata = {
   title: "MM Spaces — live audio rooms on Melori",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function SpacesTeaserPage() {
   return (
     <FeatureTeaser
+      sample={<SpacesPhoneSample />}
       self="/spaces"
       eyebrow="MM Spaces"
       title="Rooms you can talk in"

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import TeaserAuthLinks from "@/components/marketing/TeaserAuthLinks";
 
@@ -71,6 +71,11 @@ export interface FeatureTeaserProps {
    * Radio pass their own.
    */
   closing?: TeaserPoint;
+  /**
+   * A sample phone screen of the room from inside (Karl, 2 Dec 2026: people
+   * didn't understand what they were clicking into). Fictional faces only.
+   */
+  sample?: ReactNode;
 }
 
 const ROOM_CLOSING: TeaserPoint = {
@@ -95,12 +100,18 @@ export default function FeatureTeaser({
   howItWorks,
   self,
   closing = ROOM_CLOSING,
+  sample,
 }: FeatureTeaserProps) {
   return (
     <div className="bg-brand-background text-text-primary">
       <section className="relative overflow-hidden border-b border-brand-border">
         <div className="hero-glow absolute inset-0 -z-10" aria-hidden />
-        <div className="mx-auto max-w-4xl px-6 py-20 sm:py-28">
+        <div
+          className={`mx-auto px-6 py-20 sm:py-28 ${
+            sample ? "flex max-w-5xl flex-col gap-12 lg:flex-row lg:items-center" : "max-w-4xl"
+          }`}
+        >
+          <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-primary">
             {eyebrow}
           </p>
@@ -120,6 +131,18 @@ export default function FeatureTeaser({
           <p className="mt-4 text-sm text-text-secondary">
             Free to join. All the music is free to every member.
           </p>
+          </div>
+          {sample && (
+            <div className="flex flex-col items-center">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-brand-primary">
+                What you&apos;ll see inside
+              </p>
+              {sample}
+              <p className="mt-2 max-w-[280px] text-center text-[11px] text-text-secondary">
+                Sample people, not real members.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 

@@ -122,5 +122,19 @@ for (const f of ["src/components/door/FeaturedSingleCard.tsx", "src/components/b
   check(/hushShows\(\);[^\n]*\n\s*player\.unlockPlayback\(\);/.test(src), `${path.basename(f)} stops the radio show before it plays`);
 }
 
+
+// Cinema and Spaces show a sample phone screen of the room from inside, with
+// fictional faces only (never member data on a public page).
+for (const [page, comp] of [["src/app/spaces/page.tsx", "SpacesPhoneSample"], ["src/app/cinema/page.tsx", "CinemaPhoneSample"]]) {
+  const src = fs.readFileSync(path.join(root, page), "utf8");
+  check(src.includes(`sample={<${comp} />}`), `${page.split("/")[2]} shows a sample phone screen`);
+  const c = fs.readFileSync(path.join(root, `src/components/marketing/samples/${comp}.tsx`), "utf8");
+  check(!/supabase|fetch\(|\/api\//i.test(c), `${comp} uses no live data`);
+}
+{
+  const faces = fs.readdirSync(path.join(root, "public/samples/faces")).filter((f) => f.endsWith(".jpg"));
+  check(faces.length === 12, `12 fictional sample faces are in /public (${faces.length})`);
+}
+
 console.log(`\n${pass}/${pass + fail} checks passed`);
 if (fail) process.exit(1);

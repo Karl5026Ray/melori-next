@@ -15,6 +15,8 @@ import {
   type AuditionRoomFormat,
 } from "@/lib/auditions";
 import { auditionsApi } from "@/components/social/auditions/api";
+import RoomSamplePeek from "@/components/social/RoomSamplePeek";
+import AuditionsPhoneSample from "@/components/marketing/samples/AuditionsPhoneSample";
 
 interface RoomRow {
   id: string;
@@ -94,6 +96,16 @@ export default function AuditionsHome() {
         <p className="text-sm text-melori-muted">
           Table reads, auditions and callbacks, live on camera with a shared script.
         </p>
+
+        <RoomSamplePeek
+          defaultOpen={
+            !user ||
+            (!!data && data.hosting.length + data.mine.length + data.open.length === 0)
+          }
+          title="Auditions on camera, with the script on screen"
+          body="The director opens the room and lets actors in from the lobby. Everyone reads from the same sides, the director can record takes, and actors send their headshot and resume."
+          sample={<AuditionsPhoneSample />}
+        />
 
         {!user ? (
           <p className="text-sm text-melori-muted">

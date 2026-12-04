@@ -17,6 +17,9 @@ import { StartingSoonList } from "@/components/social/cinema/StartingSoonList";
 
 // Queries Supabase per request; never statically prerendered, and never served
 // from the Data Cache — a room that just went live must show up on refresh.
+import RoomSamplePeek from "@/components/social/RoomSamplePeek";
+import CinemaPhoneSample from "@/components/marketing/samples/CinemaPhoneSample";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -121,6 +124,14 @@ export default async function CinemaDiscoverPage(props: PageProps) {
         <div className="mb-6 border-b border-cinema-border">
           <GenreTabs active={genre} />
         </div>
+
+        <RoomSamplePeek
+          tone="cinema"
+          defaultOpen={empty}
+          title="One screen, everyone watching together"
+          body="The video plays for the whole room at the same moment. The host and guests talk over it, the audience reacts and chats underneath."
+          sample={<CinemaPhoneSample />}
+        />
 
         {/* Cinema landing echoes the shape of a Cinema room (a main screen,
             live tiles, an audience strip) whenever there's real content to

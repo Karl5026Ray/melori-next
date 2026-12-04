@@ -17,6 +17,8 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/social/providers/AuthProvider";
 import { useCanParticipate } from "@/components/social/SignInPrompt";
 import { Users, Radio, Loader2, Plus, X } from "lucide-react";
+import RoomSamplePeek from "@/components/social/RoomSamplePeek";
+import FacesPhoneSample from "@/components/marketing/samples/FacesPhoneSample";
 
 interface LiveRoomListItem {
   id: string;
@@ -296,6 +298,13 @@ export default function LivePage() {
             Go Live
           </button>
         </div>
+
+        <RoomSamplePeek
+          defaultOpen={!loadingRooms && rooms.length === 0}
+          title="Live video, face to face"
+          body="The host goes live on camera and can bring guests on screen with them. Everyone else watches, comments, sends hearts and can raise a hand to be brought on."
+          sample={<FacesPhoneSample />}
+        />
 
         {/* Live now */}
         <section>

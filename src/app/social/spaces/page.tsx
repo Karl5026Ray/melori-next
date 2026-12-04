@@ -4,6 +4,8 @@ import { SpaceCard } from "@/components/social/spaces/SpaceCard";
 import { Plus, Radio, CalendarClock } from "lucide-react";
 import Link from "next/link";
 import { CINEMA_ROOM_FORMAT } from "@/lib/cinema";
+import RoomSamplePeek from "@/components/social/RoomSamplePeek";
+import SpacesPhoneSample from "@/components/marketing/samples/SpacesPhoneSample";
 
 // Rendered per-request: this page queries Supabase at request time, so it must
 // not be statically prerendered at build time (env vars are runtime-only).
@@ -110,6 +112,13 @@ export default async function SpacesPage(props: PageProps) {
             Scheduled
           </Link>
         </div>
+
+        <RoomSamplePeek
+          defaultOpen={spaces.length === 0}
+          title="Live audio — no camera"
+          body="You come in listening with your mic off. Raise a hand and the host can bring you up on stage to speak. Chat runs underneath."
+          sample={<SpacesPhoneSample />}
+        />
 
         {spaces.length === 0 ? (
           <div className="text-center py-20">

@@ -60,6 +60,21 @@ export default function Header() {
   const [isArtist, setIsArtist] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
+  // Edit Profile from anywhere: if already on the profile page the listener
+  // opens the modal now; otherwise a one-shot flag opens it after navigating.
+  function openEditProfile() {
+    if (typeof window === "undefined") return;
+    try {
+      sessionStorage.setItem("melori:open-edit-profile", "1");
+    } catch {
+      /* storage disabled — the event below still covers the same page */
+    }
+    window.dispatchEvent(new CustomEvent("melori:open-edit-profile"));
+    if (window.location.pathname !== "/social/profile") {
+      window.location.href = "/social/profile";
+    }
+  }
+
   // Close desktop dropdowns on outside click / Escape.
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -256,47 +271,26 @@ export default function Header() {
           ref={navRef}
           className="hidden md:flex items-center gap-2 lg:gap-4 text-sm"
         >
-          {/* The Melori Band logo opens the Books page — the desktop twin of
-             the logo in the mobile "Go anywhere" launcher (Karl, 2026-10-03).
-             Sits between MELORI MUSIC and the profile name. */}
-          <Link
-            href="/books"
-            aria-label="The Melori Band books"
-            className="shrink-0 rounded-lg transition-transform hover:scale-105 active:scale-95"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/melori-band-logo.svg"
-              alt="The Melori Band"
-              width={84}
-              height={48}
-              className="h-10 w-auto"
-            />
-          </Link>
-
-          {/* Sitewide search (2026-11-27): the desktop twin of the tab bar's
-             Explore magnifying glass. */}
-          <Link
-            href="/search"
-            aria-label="Search Melori"
-            title="Search"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-brand-primary"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5" aria-hidden strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-          </Link>
-
+          {/* ONE account menu (Karl, 2026-12-03): Profile and the name used to be
+             two separate spots (name dropdown here, a lone "Profile" link at the
+             far right). Now the button reads "Profile" with the name under it,
+             sits first in the bar, and My Profile / Edit Profile live in the
+             same list as Studio, Dashboard, Settings and Admin. */}
           {user ? (
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setAccountOpen((v) => !v)}
                 aria-expanded={accountOpen}
-                className="flex max-w-[12rem] items-center gap-1 rounded-md border border-brand-border px-3 py-1.5 text-text-primary transition-colors hover:text-brand-primary"
+                aria-haspopup="menu"
+                className="flex max-w-[13rem] items-center gap-2 rounded-md border border-brand-border px-3 py-1 text-left text-text-primary transition-colors hover:text-brand-primary"
               >
-                <span className="truncate">{displayName ?? "Account"}</span>
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-primary">
+                    Profile
+                  </span>
+                  <span className="truncate text-sm">{displayName ?? "Account"}</span>
+                </span>
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -311,7 +305,25 @@ export default function Header() {
                 </svg>
               </button>
               {accountOpen && (
-                <div className="absolute right-0 mt-2 min-w-48 overflow-hidden rounded-lg border border-brand-border bg-brand-background shadow-xl">
+                <div role="menu" className="absolute left-0 z-50 mt-2 min-w-52 overflow-hidden rounded-lg border border-brand-border bg-brand-background shadow-xl">
+                  <Link
+                    href="/social/profile"
+                    onClick={() => setAccountOpen(false)}
+                    className="block px-4 py-2.5 font-medium text-text-primary transition-colors hover:bg-white/5 hover:text-brand-primary"
+                  >
+                    My Profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      openEditProfile();
+                    }}
+                    className="block w-full px-4 py-2.5 text-left text-text-secondary transition-colors hover:bg-white/5 hover:text-brand-primary"
+                  >
+                    Edit Profile
+                  </button>
+                  <div className="border-t border-brand-border" />
                   {isArtist && (
                     <>
                       <Link
@@ -385,6 +397,38 @@ export default function Header() {
             </>
           )}
 
+          {/* The Melori Band logo opens the Books page — the desktop twin of
+             the logo in the mobile "Go anywhere" launcher (Karl, 2026-10-03).
+             Sits between MELORI MUSIC and the profile name. */}
+          <Link
+            href="/books"
+            aria-label="The Melori Band books"
+            className="shrink-0 rounded-lg transition-transform hover:scale-105 active:scale-95"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/melori-band-logo.svg"
+              alt="The Melori Band"
+              width={84}
+              height={48}
+              className="h-10 w-auto"
+            />
+          </Link>
+
+          {/* Sitewide search (2026-11-27): the desktop twin of the tab bar's
+             Explore magnifying glass. */}
+          <Link
+            href="/search"
+            aria-label="Search Melori"
+            title="Search"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-brand-primary"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5" aria-hidden strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </Link>
+
           {/* Melori Mirror is its own destination (it gave its Social slot to
              MM Auditions), so it gets a direct link, like the bar across the
              top of the M menu. */}
@@ -399,7 +443,7 @@ export default function Header() {
           </Link>
 
           {/* Top-bar app dropdowns (desktop) mirroring the center M menu:
-             Social ▾, Radio, Photography ▾, Profile. */}
+             Social ▾, Photography, Radio. Profile is the account menu at the start of the bar. */}
           {([
             { key: "Social", items: SOCIAL_NAV_ITEMS },
           ] as const).map(({ key, items }) => {
@@ -496,12 +540,6 @@ export default function Header() {
             </Link>
           )}
 
-          <Link
-            href={user ? "/social/profile" : "/social/auth"}
-            className="rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:text-brand-primary"
-          >
-            Profile
-          </Link>
         </nav>
         {/* Hamburger toggle moved to the LEFT cluster (top of file), next to
            the brand mark, since the drawer opens from the left. */}
@@ -600,20 +638,7 @@ export default function Header() {
                   type="button"
                   onClick={() => {
                     setOpen(false);
-                    if (typeof window !== "undefined") {
-                      // If already on the profile page, the listener opens the
-                      // modal immediately. Otherwise navigate first; the profile
-                      // page checks a one-shot flag on mount.
-                      try {
-                        sessionStorage.setItem("melori:open-edit-profile", "1");
-                      } catch {
-                        /* storage disabled — event below still covers same-page */
-                      }
-                      window.dispatchEvent(new CustomEvent("melori:open-edit-profile"));
-                      if (window.location.pathname !== "/social/profile") {
-                        window.location.href = "/social/profile";
-                      }
-                    }
+                    openEditProfile();
                   }}
                   className="block w-full py-2.5 text-left text-text-secondary transition-colors hover:text-brand-primary"
                 >

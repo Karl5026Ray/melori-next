@@ -57,7 +57,10 @@ concurrency:
 jobs:
   build:
     name: Build & upload IPA
-    runs-on: macos-15
+    # Apple requires the iOS 27 SDK (Xcode 27+) for uploads from April 2027
+    # (ITMS-90725). macos-15 tops out at Xcode 26, so use GitHub's GA
+    # Xcode 27 image (arm64, macOS 27).
+    runs-on: xcode-27
     timeout-minutes: 40
     defaults:
       run:
@@ -67,15 +70,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select latest Xcode
+      - name: Select latest release Xcode (27+)
         run: |
-          # Pick the newest installed Xcode so the matching iOS platform/SDK
-          # is available (avoids "iOS X is not installed" archive errors).
-          LATEST_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          # Pick the newest installed RELEASE Xcode. Betas are skipped because
+          # App Store Connect rejects binaries built with beta SDKs.
+          LATEST_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
+            | grep -vi -e beta -e rc | sort -V | tail -1)
           if [ -z "$LATEST_XCODE" ]; then LATEST_XCODE="/Applications/Xcode.app"; fi
           echo "Using $LATEST_XCODE"
           sudo xcode-select -switch "$LATEST_XCODE"
           xcodebuild -version
+          # Fail fast if the runner image ever regresses below Xcode 27
+          # (ITMS-90725: iOS 27 SDK required from April 2027).
+          XCODE_MAJOR=$(xcodebuild -version | awk '/^Xcode/{split($2,v,"."); print v[1]}')
+          if [ "${XCODE_MAJOR:-0}" -lt 27 ]; then
+            echo "::error::Xcode $XCODE_MAJOR selected; Xcode 27+ is required for App Store uploads."
+            exit 1
+          fi
           echo "--- installed iOS platforms ---"
           xcodebuild -showsdks | grep -i ios || true
 

@@ -917,7 +917,7 @@ export default function PlayerProvider({
         }));
         if (!pool.length) {
           if (options.handoff) {
-            setIsPlaying(false);
+            if (selectionGenRef.current === gen) setIsPlaying(false);
             return;
           }
           setError("No tracks available for radio right now.");
@@ -927,7 +927,9 @@ export default function PlayerProvider({
       } catch {
         // A failed hand-off just leaves the finished song paused, as before.
         if (options.handoff) {
-          setIsPlaying(false);
+          // Only if nothing new was picked meanwhile — a stale failure must not
+          // mark a playing song as paused.
+          if (selectionGenRef.current === gen) setIsPlaying(false);
           return;
         }
         setError("Couldn't start radio.");

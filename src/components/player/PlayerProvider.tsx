@@ -983,13 +983,19 @@ export default function PlayerProvider({
       } else if (radioModeRef.current && queue.length) {
         // Radio mode never ends: rebuild the rotation and keep going.
         activateIndex(rotate(queue), 0, true);
+      } else if (queue.length && queue[queue.length - 1].sourceType !== "voice") {
+        // Karl, 5 Dec 2026: "When you click a song the radio starts." A song
+        // or album picked from the library hands off to Melori Radio when it
+        // ends instead of going silent. Voice clips (book samples, the door's
+        // featured single) are one-offs and still just stop.
+        void startRadio("all");
       } else {
         // Last track finished: stop cleanly but keep it shown, paused at its
         // end. Do NOT reset progress or clear `current` (no placeholder wipe).
         setIsPlaying(false);
       }
     };
-  }, [index, queue, activateIndex, rotate]);
+  }, [index, queue, activateIndex, rotate, startRadio]);
 
   // --- OS media session -----------------------------------------------------
   // Publishes the playing track to the OS so Bluetooth head units (AVRCP),

@@ -29,6 +29,7 @@ import { CONNECT_NAV_ITEM, MIRROR_NAV_ITEM } from "@/lib/socialNav";
 import { useNativeApp } from "@/hooks/useNativeApp";
 import { isHiddenInNativeApp } from "@/lib/nativeHidden";
 import { KARL_PROFILE_PATH, PORTFOLIO_URL } from "@/lib/karlray";
+import { radioHref } from "@/lib/radioLink";
 
 /**
  * Mobile bottom tab bar (thumb-zone navigation) whose center control is the
@@ -207,7 +208,7 @@ export default function MobileTabBar() {
     },
     {
       label: "Radio",
-      href: "/social/radio",
+      href: radioHref(Boolean(user)),
       icon: <Radio className="h-5 w-5" />,
       desc: "Non-stop mix",
     },

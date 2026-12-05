@@ -167,7 +167,8 @@ const TEASERS: [string, string][] = [
   ["/social/spaces/create", "/spaces"],
   ["/social/cinema", "/cinema"],
   ["/social/cinema/abc123", "/cinema"],
-  ["/social/radio", "/radio"],
+  // 5 Dec 2026 (Karl): signed out, Radio plays the free Melori Radio Show.
+  ["/social/radio", "/shows"],
   // 2 Oct 2026: the tab bar's Explore and Chat. They used to fall through to
   // the bare door (the old assertion below listed both); a signed-out visitor
   // tapping them had no idea why they were looking at a signup form.

@@ -201,7 +201,8 @@ const TEASER_FOR: [prefix: string, teaser: string][] = [
   ["/social/live", "/faces"],
   ["/social/spaces", "/spaces"],
   ["/social/cinema", "/cinema"],
-  ["/social/radio", "/radio"],
+  // Signed out, Radio means the free Melori Radio Show (Karl, 5 Dec 2026).
+  ["/social/radio", "/shows"],
   ["/social/messages", `${DOOR_PATH}?reason=chat`],
   ["/music", "/listen"],
   // Sitewide search (2026-11-27) lists the catalog, so it shares /music's

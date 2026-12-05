@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { signOutThisDevice } from "@/lib/authSession";
 import { MIRROR_NAV_ITEM, SOCIAL_NAV_ITEMS, isSocialNavCurrent } from "@/lib/socialNav";
 import { UnreadMessagesBadge } from "@/components/social/messages/UnreadMessagesBadge";
+import { radioHref } from "@/lib/radioLink";
 
 type NavItem = { label: string; href: string };
 type NavGroup = { label: string; items: NavItem[] };
@@ -524,7 +525,7 @@ export default function Header() {
           </Link>
 
           <Link
-            href="/social/radio"
+            href={radioHref(Boolean(user))}
             className="rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:text-brand-primary"
           >
             Radio

@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { canOpenShareSheet, shareLink } from "@/lib/nativeShare";
 
 /**
  * ShareButton — a compact "share" arrow that lets a visitor share the Melori
@@ -79,9 +80,9 @@ export default function ShareButton({
   }, [open]);
 
   useEffect(() => {
-    setCanNativeShare(
-      typeof navigator !== "undefined" && typeof navigator.share === "function",
-    );
+    // The native app's Share plugin (Android's WebView has no navigator.share)
+    // or the Web Share API — see src/lib/nativeShare.ts.
+    setCanNativeShare(canOpenShareSheet());
   }, []);
 
   // Close the popover on outside click / Escape. Because the menu is
@@ -113,15 +114,8 @@ export default function ShareButton({
   const handleClick = () => setOpen((v) => !v);
 
   const nativeShare = async () => {
-    try {
-      await navigator.share({
-        title: SHARE_TITLE,
-        text: SHARE_TEXT,
-        url: SHARE_URL,
-      });
-    } catch {
-      // User cancelled or share failed — no-op.
-    }
+    // Cancelled or failed is a no-op; the other menu items stay available.
+    await shareLink({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL });
     setOpen(false);
   };
 

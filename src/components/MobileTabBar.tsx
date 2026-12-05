@@ -23,6 +23,7 @@ import {
   Clapperboard,
   HeartHandshake,
   Drama,
+  Share2,
 } from "lucide-react";
 import { CONNECT_NAV_ITEM, MIRROR_NAV_ITEM } from "@/lib/socialNav";
 import { useNativeApp } from "@/hooks/useNativeApp";
@@ -510,6 +511,18 @@ export default function MobileTabBar() {
                         <Video className="h-4 w-4" />
                         Go Live
                       </button>
+                      {/* Share the app, rate it, leave a comment (Karl,
+                          2026-12-03). A quiet secondary link under the one
+                          primary action, so it never competes with Go Live
+                          and the tile grid above keeps its shape. */}
+                      <Link
+                        href="/share"
+                        onClick={() => setLauncherOpen(false)}
+                        className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-brand-border px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-white/5"
+                      >
+                        <Share2 className="h-4 w-4 text-brand-primary" aria-hidden />
+                        Share &amp; rate Melori
+                      </Link>
                     </div>
                   )}
 

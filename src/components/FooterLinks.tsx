@@ -18,6 +18,7 @@ const FOOTER_LINKS: FooterLink[] = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
   { label: "Support", href: "/support" },
+  { label: "Share & Feedback", href: "/share" },
 ];
 
 export default function FooterLinks() {

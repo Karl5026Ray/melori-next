@@ -137,6 +137,9 @@ const PUBLIC_EXACT = new Set([
   "/radio",
   "/register",
   "/reset-password",
+  // Share & Feedback (2026-12-03): reached from shared links by people with
+  // no account. Its comments box posts to the public /api/feedback.
+  "/share",
   // Melori Radio shows (2026-11-26): free to everyone, shared as links and
   // played on the door as advertising. Playing goes through
   // /api/shows/[id]/stream, which only ever signs a type='show' row.

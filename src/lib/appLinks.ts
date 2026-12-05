@@ -11,6 +11,16 @@ import { PLAY_INSTALL_URL, isAndroidWebUserAgent, isIPhoneUserAgent } from "@/li
 export const APP_STORE_URL = "https://apps.apple.com/app/id6792791603";
 
 /**
+ * Opens the App Store straight on Melori's "Write a Review" screen. This is
+ * what a "Rate Melori" button should link to (Apple's own guidance for a
+ * user-initiated rating); the automatic prompt is src/lib/appReview.ts.
+ */
+export const APP_STORE_REVIEW_URL = `${APP_STORE_URL}?action=write-review`;
+
+/** The link people share: each phone lands on its own store (see /app). */
+export const SHARE_APP_URL = "https://melorimusic.org/app";
+
+/**
  * Android is in closed testing (2026-10-17), so Play has no public listing yet.
  * Until it does, Android phones go to the beta-tester signup instead.
  */

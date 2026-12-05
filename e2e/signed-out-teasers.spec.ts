@@ -62,7 +62,10 @@ test("tapping Chat in the tab bar while signed out reaches the explained door", 
 // Melori. Now six doors come first and the form sits at the bottom. The intent
 // that stays: every door goes to a page on the app origin that works signed
 // out. Music points at /music (members' collection, 2 Dec 2026); the proxy
-// sends a signed-out visitor on to /listen (covered above).
+// sends a signed-out visitor on to /listen (covered above). Radio points at
+// /social/radio (Karl, 5 Dec 2026: "Radio should be Radio... not the radio
+// show" — the free show already plays at the top of the door); the proxy sends
+// a signed-out visitor on to the public /radio page.
 test("the door shows six doors before the form", async ({ page }) => {
   await page.goto("/platform");
   const doors = page.getByTestId("door-cards").locator("li[data-door] > a:first-child");
@@ -71,7 +74,7 @@ test("the door shows six doors before the form", async ({ page }) => {
   expect(hrefs).toEqual([
     "https://melorimusic.org/music",
     "https://melorimusic.org/books",
-    "https://melorimusic.org/shows",
+    "https://melorimusic.org/social/radio",
     "https://melorimusic.org/cinema",
     "https://melorimusic.org/gallery/karl-ray-photography-477a15ee",
     "https://melorimusic.org/spaces",

@@ -171,11 +171,14 @@ export default async function MeloriHomePage() {
     },
     {
       key: "radio",
-      href: app("/shows"),
+      // Radio, not the Radio Show (Karl, 5 Dec 2026): the free show already
+      // plays at the top of this page. The proxy sends a visitor without an
+      // account on to the public Radio page (/radio), a member to the station.
+      href: app("/social/radio"),
       icon: RadioTower,
       name: "Radio",
       brand: "Melori Radio",
-      line: "Free radio shows with Karl Ray & Jade. Press play, no account needed.",
+      line: "Non-stop Melori Radio with Karl Ray & Jade. Free with an account.",
       // Karl and Jade, the hosts, on the door (Karl, 2 Dec 2026).
       image: RADIO_COVER,
     },

@@ -240,6 +240,10 @@ export default function PlayerProvider({
   const loadedIdRef = useRef<string | null>(null);
   // Holds the latest auto-advance behavior for the (once-bound) "ended" event.
   const advanceRef = useRef<() => void>(() => {});
+  // Bumped on every deliberate selection (playQueue, playRadio, stopRadio). The
+  // end-of-song radio hand-off reads it before and after its pool fetch, so a
+  // song the listener picks while that fetch is in flight is never replaced.
+  const selectionGenRef = useRef(0);
   // True while playback is halted by an explicit user pause. Guards against a
   // late "ended" event (e.g. pausing right at the tail) silently auto-advancing.
   const userPausedRef = useRef(false);
@@ -806,6 +810,7 @@ export default function PlayerProvider({
     (tracks: PlayerTrack[], startIndex: number) => {
       const target = tracks[startIndex];
       if (!target) return;
+      selectionGenRef.current += 1;
       // This is a direct user gesture — unlock the element so the async
       // fetch-then-play path below is permitted on iOS.
       unlockPlayback();
@@ -850,6 +855,7 @@ export default function PlayerProvider({
       } = {},
     ) => {
       if (!tracks.length) return;
+      selectionGenRef.current += 1;
       const {
         key = null,
         preserveOrder = false,
@@ -872,8 +878,11 @@ export default function PlayerProvider({
   const startRadio = useCallback(
     async (
       mode: "all" | "foryou" = "all",
-      options: { muted?: boolean; clean?: boolean } = {},
+      options: { muted?: boolean; clean?: boolean; handoff?: boolean } = {},
     ) => {
+      // A hand-off (a library song just ended) yields to anything the listener
+      // picks while the pool loads.
+      const gen = selectionGenRef.current;
       if (options.muted) {
         // Homepage autoplay — NOT a user gesture, so deliberately do not spend
         // the one-shot unlock here: play() would be rejected while unlockedRef
@@ -901,16 +910,28 @@ export default function PlayerProvider({
         });
         if (!res.ok) throw new Error("pool request failed");
         const data: { tracks?: PlayerTrack[] } = await res.json();
+        if (options.handoff && selectionGenRef.current !== gen) return;
         const pool = (data.tracks ?? []).map<PlayerTrack>((t) => ({
           ...t,
           sourceType: t.sourceType ?? "legacy",
         }));
         if (!pool.length) {
+          if (options.handoff) {
+            if (selectionGenRef.current === gen) setIsPlaying(false);
+            return;
+          }
           setError("No tracks available for radio right now.");
           return;
         }
         playRadio(pool, { key: mode, keepMuted: options.muted, hosts: true });
       } catch {
+        // A failed hand-off just leaves the finished song paused, as before.
+        if (options.handoff) {
+          // Only if nothing new was picked meanwhile — a stale failure must not
+          // mark a playing song as paused.
+          if (selectionGenRef.current === gen) setIsPlaying(false);
+          return;
+        }
         setError("Couldn't start radio.");
       } finally {
         setRadioLoading(false);
@@ -935,6 +956,7 @@ export default function PlayerProvider({
   }, []);
 
   const stopRadio = useCallback(() => {
+    selectionGenRef.current += 1;
     setRadioMode(false);
     radioModeRef.current = false;
     setRadioStationKey(null);
@@ -988,7 +1010,7 @@ export default function PlayerProvider({
         // or album picked from the library hands off to Melori Radio when it
         // ends instead of going silent. Voice clips (book samples, the door's
         // featured single) are one-offs and still just stop.
-        void startRadio("all");
+        void startRadio("all", { handoff: true });
       } else {
         // Last track finished: stop cleanly but keep it shown, paused at its
         // end. Do NOT reset progress or clear `current` (no placeholder wipe).

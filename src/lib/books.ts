@@ -287,6 +287,30 @@ export const BOOK_SERIES: BookSeries[] = [
         asin: "B0HQY6GYQT",
         coverSrc: "/images/books/first-try.jpg",
       },
+      // Books 8–10 (Karl, 6 Dec 2026): uploaded to KDP, publishing today.
+      // Hidden (live: false) until each has its Amazon ASIN; then add the
+      // asin and drop `live: false`.
+      {
+        title: "One Hour Ahead",
+        badge: "Book 8",
+        blurb: "Dre and Imani, a summer apart, and all the guessing.",
+        coverSrc: "/images/books/one-hour-ahead.jpg",
+        live: false,
+      },
+      {
+        title: "Blank Wall",
+        badge: "Book 9",
+        blurb: "Rome and Nia, and the morning his mural got painted over.",
+        coverSrc: "/images/books/blank-wall.jpg",
+        live: false,
+      },
+      {
+        title: "Five Years From Now",
+        badge: "Book 10",
+        blurb: "Zion and Jas finally say their five years out loud.",
+        coverSrc: "/images/books/five-years-from-now.jpg",
+        live: false,
+      },
     ],
   },
   {

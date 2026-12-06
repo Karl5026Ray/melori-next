@@ -43,6 +43,11 @@ export type Book = {
    * something else (Karl, 2 Dec 2026).
    */
   listen?: { label: string; src: string; title: string };
+  /**
+   * A short film clip (a static file under /public) shown on the book's page
+   * and the homepage card. Standard-edition scenes only, never 18+ material.
+   */
+  clip?: { src: string; poster: string; label: string };
 };
 
 export type BookSeries = {
@@ -358,6 +363,13 @@ export const BOOK_SERIES: BookSeries[] = [
         coverId: "61Lr8Sv4XHL",
         // No audio sample (Karl, 6 Dec 2026): the Chapter 27 recording was from
         // the 18+ edition, so it was taken off this book and the homepage.
+        // Clip (Karl, 6 Dec 2026): Ep. 103 penthouse arrival, the elevator
+        // opens and Patrice in the silver dress. His pick for the opener.
+        clip: {
+          src: "/video/woe-penthouse-arrival.mp4",
+          poster: "/video/woe-penthouse-arrival.jpg",
+          label: "WOE: the penthouse arrival",
+        },
       },
       {
         // Added 2026-12-06 (Karl). Expanded adult edition, Google Play ebook

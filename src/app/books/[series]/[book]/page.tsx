@@ -147,6 +147,19 @@ export default async function BookPage({ params }: Props) {
           </div>
           <BookListenButton book={book} />
 
+          {book.clip && (
+            <video
+              data-testid="book-clip"
+              src={book.clip.src}
+              poster={book.clip.poster}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label={book.clip.label}
+              className="mt-6 aspect-video w-full rounded-xl bg-black shadow-lg"
+            />
+          )}
+
           {series.listen && (
             <p className="mt-5 text-sm">
               <a href={series.listen.href} className="font-medium text-brand-primary hover:underline">

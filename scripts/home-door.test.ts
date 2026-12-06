@@ -71,6 +71,12 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   check(!/Chapter 27/.test(page), "no Chapter 27 wording on the homepage");
   const sample = fs.readFileSync(path.join(root, "src/components/books/BookSample.tsx"), "utf8");
   check(/sourceType: "voice"/.test(sample), "samples play as static files, never through the members-only stream route");
+  // Penthouse-arrival clip (Karl, 6 Dec 2026): on the book page and as a
+  // silent preview on the homepage card. Files ship with the site.
+  check(!!woe?.clip && fs.existsSync(path.join(root, "public", woe.clip.src)) && fs.existsSync(path.join(root, "public", woe.clip.poster)), "the WOE clip and poster ship with the site");
+  check(/woeBook\.clip/.test(page) && /muted/.test(page), "the homepage WOE card plays the clip muted");
+  const bookPage = fs.readFileSync(path.join(root, "src/app/books/[series]/[book]/page.tsx"), "utf8");
+  check(/book\.clip &&/.test(bookPage) && /controls/.test(bookPage), "book pages show the clip with controls");
 }
 
 

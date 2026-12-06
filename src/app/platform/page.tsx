@@ -412,13 +412,32 @@ export default async function MeloriHomePage() {
               (Karl, 6 Dec 2026): that recording was from the 18+ edition. */}
           {woeBook ? (
           <Link href="/books/woe/woe" className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}>
-            <Img
-              src={HOME_PLACEHOLDERS.woeFilm}
-              alt="WOE — still from the film"
-              className="aspect-square w-full object-cover"
-            />
+            {woeBook.clip ? (
+              // Silent looping preview; the full clip with sound is on the
+              // book page (Karl, 6 Dec 2026).
+              <video
+                data-testid="woe-clip-preview"
+                src={woeBook.clip.src}
+                poster={woeBook.clip.poster}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={woeBook.clip.label}
+                className="aspect-square w-full object-cover"
+              />
+            ) : (
+              <Img
+                src={HOME_PLACEHOLDERS.woeFilm}
+                alt="WOE — still from the film"
+                className="aspect-square w-full object-cover"
+              />
+            )}
             <div className="p-4">
-              <p className="text-xs font-semibold text-[#c9a96e]">The film / Book</p>
+              <p className="text-xs font-semibold text-[#c9a96e]">
+                {woeBook.clip ? "▶ Watch a scene / Book" : "The film / Book"}
+              </p>
               <p className="mt-1 font-semibold">WOE</p>
               <p className="text-sm text-[#aaa]">A Chicago novel by Karl Ray</p>
             </div>

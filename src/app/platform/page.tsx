@@ -29,7 +29,7 @@ import type { Metadata } from "next";
 import { ArrowRight, BookOpen, Camera, Clapperboard, Music2, Play, RadioTower, Mic2 } from "lucide-react";
 import ShowPlayer from "@/components/shows/ShowPlayer";
 import DoorSignup from "@/components/door/DoorSignup";
-import { SampleCardLink } from "@/components/books/BookSample";
+import Link from "next/link";
 import { FeaturedSingleCard } from "@/components/door/FeaturedSingleCard";
 import { DoorHeroPhoto, DoorReason, DoorSessionMode } from "@/components/door/DoorClientBits";
 import { getHomeData } from "@/lib/homeDoor.server";
@@ -136,7 +136,7 @@ export default async function MeloriHomePage() {
     (b): b is HomeBook => b !== null,
   );
 
-  const woeBook = BOOK_SERIES.find((x) => x.id === "woe")?.books.find((b) => b.listen) ?? null;
+  const woeBook = BOOK_SERIES.find((x) => x.id === "woe")?.books.find((b) => b.title === "WOE") ?? null;
 
   const pipUrl = pipVideoUrl();
   const pipVideo = pipUrl ? parseYouTubeUrl(pipUrl) : null;
@@ -408,21 +408,21 @@ export default async function MeloriHomePage() {
               </span>
             </FeaturedSingleCard>
           )}
-          {/* The tap starts Chapter 27 in the shared player, then opens the
-              WOE page while it plays (Karl, 2 Dec 2026). */}
+          {/* WOE card links to the book. Its Chapter 27 audio was removed
+              (Karl, 6 Dec 2026): that recording was from the 18+ edition. */}
           {woeBook ? (
-          <SampleCardLink book={woeBook} href="/books/woe" className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}>
+          <Link href="/books/woe/woe" className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}>
             <Img
               src={HOME_PLACEHOLDERS.woeFilm}
-              alt="WOE Chapter 27 — still from the film"
+              alt="WOE — still from the film"
               className="aspect-square w-full object-cover"
             />
             <div className="p-4">
               <p className="text-xs font-semibold text-[#c9a96e]">The film / Book</p>
-              <p className="mt-1 font-semibold">WOE · Chapter 27</p>
-              <p className="flex items-center gap-1 text-sm text-[#aaa]"><Play className="h-3 w-3 shrink-0" aria-hidden /> Tap to hear the chapter while you look inside the book</p>
+              <p className="mt-1 font-semibold">WOE</p>
+              <p className="text-sm text-[#aaa]">A Chicago novel by Karl Ray</p>
             </div>
-          </SampleCardLink>
+          </Link>
           ) : null}
           {books.wijb && (
             <a

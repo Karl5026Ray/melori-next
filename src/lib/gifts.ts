@@ -7,7 +7,7 @@
 // each reader in.
 //
 // TO ADD A GIFT: drop the PDF in public/gifts and add an entry here. The Table
-// (Say It Out Loud) is next once its sample PDF is made.
+// (Say It Out Loud) is next once a sample PDF under 10 MB is made.
 
 export type Gift = {
   id: string;
@@ -37,6 +37,49 @@ export const GIFTS: Gift[] = [
     description: "The first chapter of Karl Ray's Chicago novel, free to read.",
     file: "/gifts/woe-chapter-one.pdf",
     seriesIds: ["woe"],
+  },
+  // First chapters added 6 Dec 2026 (Karl: "allow visitors an option to
+  // choose from a drop down... a few other 1st chapters"). Built by
+  // scripts/make-gift-chapters.py from the published books.
+  {
+    id: "wijb-chapter-one",
+    title: "Was It Just Business?, Introduction & Chapter One",
+    forWho: "History · adults",
+    description: "Slavery, the American ledger, and the account that was never settled. Starts in Pullman.",
+    file: "/gifts/was-it-just-business-chapter-one.pdf",
+    seriesIds: ["was-it-just-business"],
+  },
+  {
+    id: "wtb-chapter-one",
+    title: "Without the Blacks, Vol. 1: Introduction & Chapter One",
+    forWho: "History · all ages",
+    description: "Put the pages back: African history from the beginning, facts only.",
+    file: "/gifts/without-the-blacks-chapter-one.pdf",
+    seriesIds: ["without-the-blacks"],
+  },
+  {
+    id: "yarn-chapter-one",
+    title: "YARN, Prologue & Chapter One",
+    forWho: "Fiction · grown readers",
+    description: "A yawn is a doorway. A Chicago thriller and love story.",
+    file: "/gifts/yarn-chapter-one.pdf",
+    seriesIds: ["yarn"],
+  },
+  {
+    id: "rbms-chapter-one",
+    title: "Right Before My Song, Chapter One",
+    forWho: "Stress & health · adults",
+    description: "Stress 101, from the man everybody calls.",
+    file: "/gifts/right-before-my-song-chapter-one.pdf",
+    seriesIds: ["right-before-my-song"],
+  },
+  {
+    id: "denny-opening",
+    title: "Denny: Never Give Up, the first three chapters",
+    forWho: "Memoir · all ages",
+    description: "One day in the life of Denzel Maurice Henderson, as remembered by his uncle.",
+    file: "/gifts/denny-opening-chapters.pdf",
+    seriesIds: ["denny"],
   },
 ];
 

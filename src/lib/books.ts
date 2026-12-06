@@ -356,13 +356,8 @@ export const BOOK_SERIES: BookSeries[] = [
         blurb: "Carter Wilson has spent fifteen years reading faces. He has never turned the lens on himself.",
         asin: "B0HK7M9M97",
         coverId: "61Lr8Sv4XHL",
-        // Chapter 27, cut by Karl's call (2 Dec 2026) at 5:50, right after
-        // Carter arrives at the penthouse with Patrice and greets Relic.
-        listen: {
-          label: "Listen to Chapter 27",
-          src: "/audio/woe-ch27-sample.mp3",
-          title: "WOE · Chapter 27: They Always Come Back",
-        },
+        // No audio sample (Karl, 6 Dec 2026): the Chapter 27 recording was from
+        // the 18+ edition, so it was taken off this book and the homepage.
       },
       {
         // Added 2026-12-06 (Karl). Expanded adult edition, Google Play ebook

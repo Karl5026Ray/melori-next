@@ -60,17 +60,17 @@ const server = fs.readFileSync(path.join(root, "src/lib/homeDoor.server.ts"), "u
 check(/getSupabaseCatalogReader/.test(server) && !/getSupabaseAdmin\(\)/.test(server), "live reads use the cached catalog reader");
 check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps untyped songs and drops radio shows");
 
-// WOE Chapter 27 sample (Karl, 2 Dec 2026): the homepage card starts it in the
-// shared player, and the WOE book carries a playable sample file.
+// WOE audio removed (Karl, 6 Dec 2026): the Chapter 27 recording was from the
+// 18+ edition. The WOE book carries no sample, the file is gone, and the
+// homepage card is a plain link to the book.
 {
-  const woe = BOOK_SERIES.find((s) => s.id === "woe")?.books.find((b) => b.listen);
-  check(woe?.listen && fs.existsSync(path.join(root, "public", woe.listen.src)), "the WOE sample file exists under /public");
-  const size = woe?.listen ? fs.statSync(path.join(root, "public", woe.listen.src)).size : 0;
-  check(size > 0 && size < 5_000_000, `the WOE sample stays small enough for phones (${(size / 1e6).toFixed(1)} MB)`);
-  check(/<SampleCardLink book=\{woeBook\}/.test(page), "the homepage WOE card starts the sample");
+  const woe = BOOK_SERIES.find((s) => s.id === "woe")?.books.find((b) => b.title === "WOE");
+  check(!!woe && !woe.listen, "the WOE book has no audio sample");
+  check(!fs.existsSync(path.join(root, "public/audio/woe-ch27-sample.mp3")), "the 18+ Chapter 27 file is gone");
+  check(!/SampleCardLink book=\{woeBook\}/.test(page) && /href="\/books\/woe\/woe"/.test(page), "the homepage WOE card links to the book, no audio");
+  check(!/Chapter 27/.test(page), "no Chapter 27 wording on the homepage");
   const sample = fs.readFileSync(path.join(root, "src/components/books/BookSample.tsx"), "utf8");
   check(/sourceType: "voice"/.test(sample), "samples play as static files, never through the members-only stream route");
-  check(/router\.push\(href\)/.test(sample), "the card keeps playing by moving to the book with a soft navigation");
 }
 
 

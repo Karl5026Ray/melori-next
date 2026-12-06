@@ -364,6 +364,33 @@ export const BOOK_SERIES: BookSeries[] = [
           title: "WOE · Chapter 27: They Always Come Back",
         },
       },
+      {
+        // Added 2026-12-06 (Karl). Expanded adult edition, Google Play ebook
+        // ($7.99). Never on Kindle (explicit chapters), so the cover links to
+        // Google Play. Cover served by Google Play itself.
+        title: "WOE: Second Edition",
+        badge: "Expanded · 18+",
+        blurb: "Adults only. New, explicit chapters that follow Carter past Jennifer and into the years after.",
+        url: "https://play.google.com/store/books/details/Karl_Ray_WOE?id=YZAwEgAAQBAJ",
+        coverSrc: "https://play.google.com/books/publisher/content/images/frontcover/YZAwEgAAQBAJ?fife=w600-h900",
+      },
+    ],
+  },
+  {
+    // Added 2026-12-06 (Karl). Google Play ebook ($4.99); the IngramSpark
+    // paperback is still in proof. Cover served by Google Play itself.
+    id: "yarn",
+    name: "YARN",
+    audience: "Fiction · thriller",
+    description:
+      "In Chicago, a yawn is a doorway. A young woman slips into her ex through his yawn and can't stop going back, until she finds out she isn't the only one with the gift. A thriller about love, legacy and doing right by people. Some stories catch.",
+    books: [
+      {
+        title: "YARN",
+        blurb: "A yawn is a doorway. Some stories catch.",
+        url: "https://play.google.com/store/books/details/Karl_Ray_YARN?id=L1oyEgAAQBAJ",
+        coverSrc: "https://play.google.com/books/publisher/content/images/frontcover/L1oyEgAAQBAJ?fife=w600-h900",
+      },
     ],
   },
 ];
@@ -397,7 +424,7 @@ export const BOOK_GROUPS: BookGroup[] = [
     id: "fiction",
     name: "Fiction",
     tagline: "Stories for grown readers.",
-    seriesIds: ["woe"],
+    seriesIds: ["woe", "yarn"],
   },
   {
     id: "life",

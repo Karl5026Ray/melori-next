@@ -43,7 +43,7 @@ import {
   type HomeBook,
 } from "@/lib/homeDoor";
 import { parseYouTubeUrl, youtubeThumbnailUrl } from "@/lib/youtube";
-import { BOOK_SERIES } from "@/lib/books";
+import { BOOK_SERIES, bookPagePath, coverUrlFor } from "@/lib/books";
 import { SampleCardLink } from "@/components/books/BookSample";
 import { PORTFOLIO_URL, KARL_PROFILE_PATH } from "@/lib/karlray";
 
@@ -105,6 +105,13 @@ function Img({ src, alt, className }: { src: string; alt: string; className?: st
   return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />;
 }
 
+/** "WOE: Second Edition" + "Expanded · 18+" -> "Second Edition · 18+". */
+function coverLabel(title: string, badge?: string): string {
+  const short = title.replace(/^WOE:\s*/, "");
+  const tag = badge?.split("·").pop()?.trim();
+  return tag ? `${short} · ${tag}` : short;
+}
+
 function BookCover({ book, className }: { book: HomeBook; className?: string }) {
   return (
     <a href={book.href} target="_blank" rel="noopener noreferrer" className={`block ${className ?? ""}`}>
@@ -139,7 +146,13 @@ export default async function MeloriHomePage() {
 
   const wijbBook =
     BOOK_SERIES.find((x) => x.id === "was-it-just-business")?.books.find((b) => b.title === "Was It Just Business?") ?? null;
-  const woeBook = BOOK_SERIES.find((x) => x.id === "woe")?.books.find((b) => b.title === "WOE") ?? null;
+  const woeSeries = BOOK_SERIES.find((x) => x.id === "woe");
+  const woeBook = woeSeries?.books.find((b) => b.title === "WOE") ?? null;
+  const woeCovers = (woeSeries?.books ?? []).flatMap((b) => {
+    const cover = coverUrlFor(b);
+    if (!woeSeries || !cover) return [];
+    return [{ title: b.title, cover, href: bookPagePath(woeSeries, b), label: coverLabel(b.title, b.badge) }];
+  });
 
   const pipUrl = pipVideoUrl();
   const pipVideo = pipUrl ? parseYouTubeUrl(pipUrl) : null;
@@ -414,7 +427,8 @@ export default async function MeloriHomePage() {
           {/* WOE card links to the book. Its Chapter 27 audio was removed
               (Karl, 6 Dec 2026): that recording was from the 18+ edition. */}
           {woeBook ? (
-          <Link href="/books/woe/woe" className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}>
+          <div className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`} data-testid="woe-card">
+          <Link href="/books/woe/woe" className="block">
             {woeBook.clip ? (
               // Silent looping preview; the full clip with sound is on the
               // book page (Karl, 6 Dec 2026).
@@ -445,6 +459,22 @@ export default async function MeloriHomePage() {
               <p className="text-sm text-[#aaa]">A Chicago novel by Karl Ray</p>
             </div>
           </Link>
+          {/* Both WOE covers under the clip, in the same card (Karl, 6 Dec 2026). */}
+          {woeCovers.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 px-4 pb-4" data-testid="woe-card-covers">
+              {woeCovers.map((c) => (
+                <Link key={c.href} href={c.href} className="block text-center">
+                  <Img
+                    src={c.cover}
+                    alt={`${c.title} — book cover`}
+                    className="mx-auto aspect-[2/3] w-full rounded-md object-cover shadow-lg shadow-black/50 transition hover:scale-[1.03]"
+                  />
+                  <span className="mt-1.5 block text-[11px] font-semibold leading-tight">{c.label}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+          </div>
           ) : null}
           {/* Tap plays Chapter 1 and opens the book page (Karl, 6 Dec 2026). */}
           {books.wijb && wijbBook?.listen ? (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import BookCover from "@/components/books/BookCover";
+import GiftSignup from "@/components/books/GiftSignup";
 import { BookListenButton } from "@/components/books/BookSample";
 import Link from "next/link";
 import { BOOK_GROUPS, BOOK_SERIES, bookPagePath, bookUrlFor, coverUrlFor, isLiveBook, seriesInGroup, type Book, type BookSeries } from "@/lib/books";
@@ -204,7 +205,12 @@ export default function BooksPage() {
         {liveCount} books and counting, for kids, teens and grown readers. Tap any cover to get the book.
       </p>
 
-      <nav aria-label="Book groups" className="mt-5 flex flex-wrap gap-2">
+      {/* Free gift for an email (Karl, 5 Dec 2026). */}
+      <div className="mt-6 max-w-3xl">
+        <GiftSignup compact />
+      </div>
+
+      <nav aria-label="Book groups" className="mt-6 flex flex-wrap gap-2">
         {BOOK_GROUPS.map((g) => (
           <a
             key={g.id}

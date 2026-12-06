@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/books/BookCover";
 import { BookListenButton } from "@/components/books/BookSample";
+import GiftSignup from "@/components/books/GiftSignup";
 import JsonLd from "@/components/JsonLd";
+import { giftForSeries } from "@/lib/gifts";
 import {
   allLiveBooks,
   bookPagePath,
@@ -153,6 +155,10 @@ export default async function BookPage({ params }: Props) {
             </p>
           )}
         </div>
+      </div>
+
+      <div className="mt-12">
+        <GiftSignup defaultGiftId={giftForSeries(series.id).id} />
       </div>
 
       {others.length > 0 && (

@@ -212,6 +212,12 @@ export const BOOK_SERIES: BookSeries[] = [
         blurb: "Slavery, the American ledger, and the account that was never settled.",
         asin: "B0HP8XX7VG",
         coverSrc: "/images/books/was-it-just-business.jpg",
+        // Chapter 1 read aloud (Karl, 6 Dec 2026), about 10 minutes.
+        listen: {
+          label: "Listen to Chapter 1",
+          src: "/audio/wijb-ch1-sample.mp3",
+          title: "Was It Just Business? — Chapter 1",
+        },
       },
     ],
   },

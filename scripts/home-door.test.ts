@@ -75,6 +75,9 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   // silent preview on the homepage card. Files ship with the site.
   check(!!woe?.clip && fs.existsSync(path.join(root, "public", woe.clip.src)) && fs.existsSync(path.join(root, "public", woe.clip.poster)), "the WOE clip and poster ship with the site");
   check(/woeBook\.clip/.test(page) && /muted/.test(page), "the homepage WOE card plays the clip muted");
+  // Both WOE covers sit under the clip in the same card (Karl, 6 Dec 2026).
+  check(/data-testid="woe-card-covers"/.test(page) && page.indexOf("woe-clip-preview") < page.indexOf("woe-card-covers"), "WOE covers sit under the clip in the card");
+  check(BOOK_SERIES.find((s) => s.id === "woe")!.books.length === 2, "the WOE series has both editions for the card");
   const bookPage = fs.readFileSync(path.join(root, "src/app/books/[series]/[book]/page.tsx"), "utf8");
   const clip = fs.readFileSync(path.join(root, "src/components/books/BookClip.tsx"), "utf8");
   check(/<BookClip book=\{book\}/.test(bookPage) && /controls/.test(clip), "book pages show the clip with controls");

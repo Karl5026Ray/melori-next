@@ -76,7 +76,9 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   check(!!woe?.clip && fs.existsSync(path.join(root, "public", woe.clip.src)) && fs.existsSync(path.join(root, "public", woe.clip.poster)), "the WOE clip and poster ship with the site");
   check(/woeBook\.clip/.test(page) && /muted/.test(page), "the homepage WOE card plays the clip muted");
   const bookPage = fs.readFileSync(path.join(root, "src/app/books/[series]/[book]/page.tsx"), "utf8");
-  check(/book\.clip &&/.test(bookPage) && /controls/.test(bookPage), "book pages show the clip with controls");
+  const clip = fs.readFileSync(path.join(root, "src/components/books/BookClip.tsx"), "utf8");
+  check(/<BookClip book=\{book\}/.test(bookPage) && /controls/.test(clip), "book pages show the clip with controls");
+  check(/onPlay=/.test(clip) && /player\.pause\(\)/.test(clip) && /hushShows\(\)/.test(clip), "playing the clip pauses the shared player and shows");
 }
 
 

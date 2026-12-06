@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookCover from "@/components/books/BookCover";
 import { BookListenButton } from "@/components/books/BookSample";
+import { BookClip } from "@/components/books/BookClip";
 import GiftSignup from "@/components/books/GiftSignup";
 import JsonLd from "@/components/JsonLd";
 import { giftForSeries } from "@/lib/gifts";
@@ -147,18 +148,7 @@ export default async function BookPage({ params }: Props) {
           </div>
           <BookListenButton book={book} />
 
-          {book.clip && (
-            <video
-              data-testid="book-clip"
-              src={book.clip.src}
-              poster={book.clip.poster}
-              controls
-              playsInline
-              preload="metadata"
-              aria-label={book.clip.label}
-              className="mt-6 aspect-video w-full rounded-xl bg-black shadow-lg"
-            />
-          )}
+          <BookClip book={book} />
 
           {series.listen && (
             <p className="mt-5 text-sm">

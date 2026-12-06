@@ -1,0 +1,29 @@
+"use client";
+
+// A book's film clip (Karl, 6 Dec 2026). Starting it hushes Melori's shared
+// player and any show so two soundtracks never play over each other.
+
+import { hushShows } from "@/components/shows/ShowPlayer";
+import { usePlayer } from "@/components/player/PlayerProvider";
+import type { Book } from "@/lib/books";
+
+export function BookClip({ book }: { book: Book }) {
+  const player = usePlayer();
+  if (!book.clip) return null;
+  return (
+    <video
+      data-testid="book-clip"
+      src={book.clip.src}
+      poster={book.clip.poster}
+      controls
+      playsInline
+      preload="metadata"
+      aria-label={book.clip.label}
+      onPlay={() => {
+        hushShows();
+        if (player.isPlaying) player.pause();
+      }}
+      className="mt-6 aspect-video w-full rounded-xl bg-black shadow-lg"
+    />
+  );
+}

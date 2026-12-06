@@ -19,6 +19,13 @@ const table = all.find((b) => b.title === "The Table");
 assert.match(pip?.watch?.href ?? "", /^https:\/\/youtu\.be\//, "Pip links to YouTube");
 assert.match(table?.watch?.href ?? "", /^https:\/\/youtu\.be\//, "The Table links to YouTube");
 
+// WOE Second Edition and YARN on Google Play (Karl, 6 Dec 2026).
+const woe2 = all.find((b) => b.title === "WOE: Second Edition");
+const yarn = all.find((b) => b.title === "YARN");
+assert.match(woe2?.url ?? "", /^https:\/\/play\.google\.com\/store\/books\/details\/.*id=YZAwEgAAQBAJ$/, "WOE 2nd Edition links to Google Play");
+assert.match(woe2?.badge ?? "", /18\+/, "WOE 2nd Edition is marked adults only");
+assert.match(yarn?.url ?? "", /^https:\/\/play\.google\.com\/store\/books\/details\/.*id=L1oyEgAAQBAJ$/, "YARN links to Google Play");
+
 const page = fs.readFileSync(path.join(__dirname, "../src/app/books/page.tsx"), "utf8");
 assert.match(page, /BOOK_GROUPS\.map/, "page renders the groups");
 assert.match(page, /data-testid="book-watch"/, "page shows the watch link");

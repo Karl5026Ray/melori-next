@@ -427,6 +427,45 @@ export function coverUrlFor(book: Book): string | null {
     : null;
 }
 
+// One page per book (Karl, 5 Dec 2026: "the google find is a great idea").
+// /books holds all 28 covers on one URL, so Google had no page that answers a
+// search like "picture book about a shy kid". Each live book now gets
+// /books/<series>/<slug>, built from this file, so a new book gets its page
+// and sitemap entry on its own.
+
+/** URL-safe slug from a title: "Biscuit's Big Secret" -> "biscuits-big-secret". */
+export function bookSlug(book: Book): string {
+  return book.title
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** A book is live when it is out and has somewhere to buy it. */
+export function isLiveBook(book: Book): boolean {
+  return book.live !== false && !!bookUrlFor(book);
+}
+
+/** The path of a book's own page. */
+export function bookPagePath(series: BookSeries, book: Book): string {
+  return `/books/${series.id}/${bookSlug(book)}`;
+}
+
+/** Every live book with its series, in page order. */
+export function allLiveBooks(): { series: BookSeries; book: Book }[] {
+  return BOOK_SERIES.flatMap((series) =>
+    series.books.filter(isLiveBook).map((book) => ({ series, book })),
+  );
+}
+
+/** A live book by its series id and slug. */
+export function findBook(seriesId: string, slug: string): { series: BookSeries; book: Book } | undefined {
+  return allLiveBooks().find((e) => e.series.id === seriesId && bookSlug(e.book) === slug);
+}
+
 /** Where tapping the cover goes: the book's own store page. */
 export function bookUrlFor(book: Book): string | null {
   if (book.url) return book.url;

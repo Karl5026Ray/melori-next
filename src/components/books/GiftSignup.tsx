@@ -60,31 +60,28 @@ export default function GiftSignup({ defaultGiftId, compact }: { defaultGiftId?:
       ) : (
         <form onSubmit={submit}>
           <h2 className="text-xl font-bold">Get a free gift</h2>
-          <p className="mt-1 text-sm text-text-secondary">Pick one, leave your email, and it&apos;s yours.</p>
+          <p className="mt-1 text-sm text-text-secondary">Pick a first chapter or coloring pages, leave your email, and it&apos;s yours.</p>
 
-          <fieldset className="mt-4 grid gap-2 sm:grid-cols-2">
-            <legend className="sr-only">Choose your gift</legend>
-            {GIFTS.map((g) => (
-              <label
-                key={g.id}
-                className={`cursor-pointer rounded-xl border p-3 transition-colors ${
-                  giftId === g.id ? "border-brand-primary bg-brand-primary/15" : "border-brand-border hover:border-brand-primary/60"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="gift"
-                  value={g.id}
-                  checked={giftId === g.id}
-                  onChange={() => setGiftId(g.id)}
-                  className="sr-only"
-                />
-                <span className="block text-sm font-semibold">{g.title}</span>
-                <span className="block text-[11px] font-semibold uppercase tracking-wide text-brand-primary">{g.forWho}</span>
-                <span className="mt-1 block text-xs text-text-secondary">{g.description}</span>
-              </label>
-            ))}
-          </fieldset>
+          {/* A dropdown now that there are several first chapters (Karl, 6 Dec 2026). */}
+          <label className="mt-4 block">
+            <span className="sr-only">Choose your gift</span>
+            <select
+              data-testid="gift-select"
+              value={giftId}
+              onChange={(e) => setGiftId(e.target.value)}
+              className="w-full rounded-xl border border-brand-border bg-[#141414] px-4 py-3 text-sm font-semibold text-white"
+            >
+              {GIFTS.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="mt-2 rounded-xl border border-brand-primary/50 bg-brand-primary/15 p-3" aria-live="polite">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-brand-primary">{chosen.forWho}</span>
+            <span className="mt-1 block text-xs text-text-secondary">{chosen.description}</span>
+          </div>
 
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_1.4fr_auto]">
             <input

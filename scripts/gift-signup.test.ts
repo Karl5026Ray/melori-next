@@ -19,6 +19,13 @@ assert.equal(new Set(GIFTS.map((g) => g.id)).size, GIFTS.length, "gift ids uniqu
 assert.equal(giftForSeries("woe").id, "woe-chapter-one");
 assert.equal(giftForSeries("hikari-discovers").id, "hikari-coloring");
 assert.ok(giftForSeries("say-it-out-loud"), "every series gets some gift");
+// First chapters (Karl, 6 Dec 2026): each book page offers its own chapter.
+assert.equal(giftForSeries("was-it-just-business").id, "wijb-chapter-one");
+assert.equal(giftForSeries("without-the-blacks").id, "wtb-chapter-one");
+assert.equal(giftForSeries("yarn").id, "yarn-chapter-one");
+assert.equal(giftForSeries("right-before-my-song").id, "rbms-chapter-one");
+assert.equal(giftForSeries("denny").id, "denny-opening");
+for (const g of GIFTS) assert.ok(fs.statSync(path.join(__dirname, "../public", g.file)).size < 3_000_000, `${g.file} stays small for phones`);
 
 // Validation.
 const ok = validateGiftSignup({ email: "  Reader@Example.COM ", firstName: " Ann  Lee ", giftId: "woe-chapter-one" });
@@ -38,6 +45,7 @@ assert.doesNotMatch(route, /error\.message/, "no raw database errors to the brow
 // The form tells readers they're joining the list.
 const form = fs.readFileSync(path.join(__dirname, "../src/components/books/GiftSignup.tsx"), "utf8");
 assert.match(form, /occasional email/, "consent line shown");
+assert.match(form, /<select/, "gifts are picked from a dropdown");
 
 // The PDFs open signed out (static files skip the proxy matcher), and /api is outside it.
 const proxy = fs.readFileSync(path.join(__dirname, "../src/proxy.ts"), "utf8");

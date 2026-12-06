@@ -136,11 +136,14 @@ export default async function MeloriHomePage() {
     table: homeBook("say-it-out-loud", "The Table"),
     woe: homeBook("woe", "WOE"),
     wtbComplete: homeBook("without-the-blacks", "The Complete Edition"),
+    woe2: homeBook("woe", "WOE: Second Edition"),
+    yarn: homeBook("yarn", "YARN"),
   };
   const doorCovers = [books.pip, books.wtb, books.wijb, books.table].filter(
     (b): b is HomeBook => b !== null,
   );
-  const authorBooks = [books.woe, books.wtbComplete, books.wijb].filter(
+  // WOE: Second Edition and YARN added (Karl, 6 Dec 2026).
+  const authorBooks = [books.woe, books.woe2, books.yarn, books.wtbComplete, books.wijb].filter(
     (b): b is HomeBook => b !== null,
   );
 
@@ -589,10 +592,10 @@ export default async function MeloriHomePage() {
               <h2 className={H2}>Karl also wrote the book</h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#bbb]">
                 Karl Ray started Melori. He&apos;s a musician, photographer and author: the
-                drama series WOE, the history series Without The Blacks, and Was It Just
-                Business?
+                Chicago novels WOE and YARN, the history series Without The Blacks, and
+                Was It Just Business?
               </p>
-              <div className="mt-5 grid max-w-md grid-cols-3 gap-3">
+              <div className="mt-5 grid max-w-2xl grid-cols-3 gap-3 sm:grid-cols-5">
                 {authorBooks.map((b) => (
                   <div key={b.title} className="group">
                     <BookCover book={b} />

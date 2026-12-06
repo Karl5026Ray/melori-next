@@ -47,7 +47,9 @@ const page = strip(fs.readFileSync(path.join(root, "src/app/platform/page.tsx"),
 check(/liveBookCount\(\)/.test(page) && !/\b2[0-9] books\b/.test(page), "the page uses the live book count, no typed-in number");
 check(/trackCount/.test(page) && !/\d{3}\+? tracks/.test(page), "the page uses the live track count, no typed-in number");
 check(!/force-dynamic/.test(page) && /export const revalidate = \d+/.test(page), "the page is cached (ISR)");
-check(!/YARN/.test(page), "YARN isn't on the homepage until it's released");
+// YARN is released (Google Play, 6 Dec 2026), so it may be on the homepage now,
+// but only while its book entry is live.
+check(BOOK_SERIES.find((s) => s.id === "yarn")?.books[0]?.live !== false, "YARN is only on the homepage while it is live");
 check(!/Morocco|morocco/.test(page), "the Morocco card is off the homepage");
 check(!/[Pp]review before password|free previews|[Pp]review it here/.test(page), "no song-preview promises");
 for (const p of ["/music", "/books", "/shows", "/cinema", "/spaces"]) {
@@ -91,6 +93,9 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   check(!!wijb?.listen && fs.existsSync(path.join(root, "public", wijb.listen.src)), "Was It Just Business? Chapter 1 ships with the site");
   check(/SampleCardLink[\s\S]{0,80}book=\{wijbBook\}/.test(page) && /\/books\/was-it-just-business\/was-it-just-business/.test(page), "the homepage card plays Chapter 1 and opens the book page");
 }
+// The founder section links WOE: Second Edition and YARN too (Karl, 6 Dec 2026).
+check(/homeBook\("woe", "WOE: Second Edition"\)/.test(page) && /homeBook\("yarn", "YARN"\)/.test(page) && /books\.woe2, books\.yarn/.test(page), "founder section lists WOE 2nd Edition and YARN");
+
 // YARN Chapter 29 sample (Karl, 6 Dec 2026).
 {
   const yarn = BOOK_SERIES.find((s) => s.id === "yarn")?.books[0];

@@ -73,6 +73,13 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   check(/sourceType: "voice"/.test(sample), "samples play as static files, never through the members-only stream route");
 }
 
+// Was It Just Business? Chapter 1 (Karl, 6 Dec 2026): a sample on the book,
+// and the homepage card plays it and opens the book page.
+{
+  const wijb = BOOK_SERIES.find((s) => s.id === "was-it-just-business")?.books[0];
+  check(!!wijb?.listen && fs.existsSync(path.join(root, "public", wijb.listen.src)), "Was It Just Business? Chapter 1 ships with the site");
+  check(/SampleCardLink[\s\S]{0,80}book=\{wijbBook\}/.test(page) && /\/books\/was-it-just-business\/was-it-just-business/.test(page), "the homepage card plays Chapter 1 and opens the book page");
+}
 
 // "/" is the homepage for everyone; members get Music instead of sign-up
 // (Karl, 2 Dec 2026).

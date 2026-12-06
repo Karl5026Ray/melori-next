@@ -44,6 +44,7 @@ import {
 } from "@/lib/homeDoor";
 import { parseYouTubeUrl, youtubeThumbnailUrl } from "@/lib/youtube";
 import { BOOK_SERIES } from "@/lib/books";
+import { SampleCardLink } from "@/components/books/BookSample";
 import { PORTFOLIO_URL, KARL_PROFILE_PATH } from "@/lib/karlray";
 
 // ISR: rebuilt at most every 5 minutes, served from cache in between.
@@ -136,6 +137,8 @@ export default async function MeloriHomePage() {
     (b): b is HomeBook => b !== null,
   );
 
+  const wijbBook =
+    BOOK_SERIES.find((x) => x.id === "was-it-just-business")?.books.find((b) => b.title === "Was It Just Business?") ?? null;
   const woeBook = BOOK_SERIES.find((x) => x.id === "woe")?.books.find((b) => b.title === "WOE") ?? null;
 
   const pipUrl = pipVideoUrl();
@@ -443,7 +446,29 @@ export default async function MeloriHomePage() {
             </div>
           </Link>
           ) : null}
-          {books.wijb && (
+          {/* Tap plays Chapter 1 and opens the book page (Karl, 6 Dec 2026). */}
+          {books.wijb && wijbBook?.listen ? (
+            <SampleCardLink
+              book={wijbBook}
+              href="/books/was-it-just-business/was-it-just-business"
+              className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}
+            >
+              <div className="grid aspect-square w-full place-items-center bg-[radial-gradient(ellipse_at_50%_30%,#2a2113_0%,#141210_60%,#0a0a0a_100%)] p-6">
+                <Img
+                  src={books.wijb.cover}
+                  alt="Was It Just Business? — book cover"
+                  className="h-full w-auto rounded-md object-contain shadow-xl shadow-black/60"
+                />
+              </div>
+              <div className="p-4">
+                <p className="text-xs font-semibold text-[#c9a96e]">
+                  {wijbBook?.listen ? "▶ Hear Chapter 1 / Book" : "Book"}
+                </p>
+                <p className="mt-1 font-semibold">Was It Just Business?</p>
+                <p className="text-sm text-[#aaa]">Slavery, its legacy, and finding common ground</p>
+              </div>
+            </SampleCardLink>
+          ) : books.wijb ? (
             <a
               href={books.wijb.href}
               target="_blank"
@@ -458,12 +483,14 @@ export default async function MeloriHomePage() {
                 />
               </div>
               <div className="p-4">
-                <p className="text-xs font-semibold text-[#c9a96e]">Book</p>
+                <p className="text-xs font-semibold text-[#c9a96e]">
+                  {wijbBook?.listen ? "▶ Hear Chapter 1 / Book" : "Book"}
+                </p>
                 <p className="mt-1 font-semibold">Was It Just Business?</p>
                 <p className="text-sm text-[#aaa]">Slavery, its legacy, and finding common ground</p>
               </div>
             </a>
-          )}
+          ) : null}
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import { getArtists, getReleases } from "@/lib/data";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { SITE_URL } from "@/lib/site";
 import { PORTFOLIO_URL } from "@/lib/karlray";
+import { BOOK_SERIES, allLiveBooks, bookPagePath } from "@/lib/books";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +80,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...artistRoutes, ...releaseRoutes, ...studioAlbumRoutes];
+  // Each collection's share page and each book's own page (Karl, 5 Dec 2026),
+  // built from src/lib/books.ts so a new book is listed on its own.
+  const bookRoutes: MetadataRoute.Sitemap = [
+    ...BOOK_SERIES.filter((s) => s.books.length > 1).map((s) => ({
+      url: `${SITE_URL}/books/${s.id}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    ...allLiveBooks().map(({ series, book }) => ({
+      url: `${SITE_URL}${bookPagePath(series, book)}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
+
+  return [...staticRoutes, ...bookRoutes, ...artistRoutes, ...releaseRoutes, ...studioAlbumRoutes];
 }
 
 // Only albums that actually render: getStudioAlbumBySlug 404s an album with

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import BookCover from "@/components/books/BookCover";
+import GiftSignup from "@/components/books/GiftSignup";
 import { BookListenButton } from "@/components/books/BookSample";
-import { BOOK_GROUPS, BOOK_SERIES, bookUrlFor, coverUrlFor, seriesInGroup, type Book, type BookSeries } from "@/lib/books";
+import Link from "next/link";
+import { BOOK_GROUPS, BOOK_SERIES, bookPagePath, bookUrlFor, coverUrlFor, isLiveBook, seriesInGroup, type Book, type BookSeries } from "@/lib/books";
 
 const description =
   "The Melori Band picture books, the Without The Blacks history series, the Say It Out Loud teen series, Right Before My Song, Denny: Never Give Up, Hikari Discovers, and WOE.";
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 // Hourly ISR so the seasonal note drops off on its date without a deploy.
 export const revalidate = 3600;
 
-const isLive = (b: Book) => b.live !== false && !!bookUrlFor(b);
+const isLive = isLiveBook;
 
 // Layout (Karl, 2026-10-03): no single-book hero. Pip alone at the top hid the
 // rest of the catalog — "people need to see that there is more than what they
@@ -72,6 +74,7 @@ function BookCard({ book, series }: { book: Book; series: BookSeries }) {
       >
         {inner}
       </a>
+      <AboutLink series={series} book={book} />
       <WatchLink book={book} />
       <BookListenButton book={book} />
     </div>
@@ -92,6 +95,21 @@ function WatchLink({ book }: { book: Book }) {
     >
       <span aria-hidden>▶</span> {book.watch.label}
     </a>
+  );
+}
+
+// The book's own page on Melori (Karl, 5 Dec 2026). A plain link under the
+// card, like WatchLink, so the cover still goes straight to the store. It is
+// also how Google finds each book's page from /books.
+function AboutLink({ series, book }: { series: BookSeries; book: Book }) {
+  return (
+    <Link
+      href={bookPagePath(series, book)}
+      data-testid="book-about"
+      className="mt-1.5 block text-[11px] font-semibold text-text-secondary hover:text-brand-primary hover:underline sm:text-xs"
+    >
+      About this book &rarr;
+    </Link>
   );
 }
 
@@ -127,6 +145,7 @@ function StandaloneCard({ book, series }: { book: Book; series: BookSeries }) {
           )}
         </h3>
         <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{series.description}</p>
+        {live && <AboutLink series={series} book={book} />}
         <WatchLink book={book} />
         <BookListenButton book={book} />
       </div>
@@ -186,7 +205,12 @@ export default function BooksPage() {
         {liveCount} books and counting, for kids, teens and grown readers. Tap any cover to get the book.
       </p>
 
-      <nav aria-label="Book groups" className="mt-5 flex flex-wrap gap-2">
+      {/* Free gift for an email (Karl, 5 Dec 2026). */}
+      <div className="mt-6 max-w-3xl">
+        <GiftSignup compact />
+      </div>
+
+      <nav aria-label="Book groups" className="mt-6 flex flex-wrap gap-2">
         {BOOK_GROUPS.map((g) => (
           <a
             key={g.id}

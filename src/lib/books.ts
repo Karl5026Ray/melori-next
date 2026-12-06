@@ -403,6 +403,12 @@ export const BOOK_SERIES: BookSeries[] = [
         blurb: "A yawn is a doorway. Some stories catch.",
         url: "https://play.google.com/store/books/details/Karl_Ray_YARN?id=L1oyEgAAQBAJ",
         coverSrc: "https://play.google.com/books/publisher/content/images/frontcover/L1oyEgAAQBAJ?fife=w600-h900",
+        // Chapter 29 read aloud (Karl, 6 Dec 2026: "Yes, Chapter 29 The Curve").
+        listen: {
+          label: "Listen to Chapter 29: The Curve",
+          src: "/audio/yarn-ch29-sample.mp3",
+          title: "YARN — Chapter 29: The Curve",
+        },
       },
     ],
   },

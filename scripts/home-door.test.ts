@@ -91,6 +91,11 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   check(!!wijb?.listen && fs.existsSync(path.join(root, "public", wijb.listen.src)), "Was It Just Business? Chapter 1 ships with the site");
   check(/SampleCardLink[\s\S]{0,80}book=\{wijbBook\}/.test(page) && /\/books\/was-it-just-business\/was-it-just-business/.test(page), "the homepage card plays Chapter 1 and opens the book page");
 }
+// YARN Chapter 29 sample (Karl, 6 Dec 2026).
+{
+  const yarn = BOOK_SERIES.find((s) => s.id === "yarn")?.books[0];
+  check(!!yarn?.listen && fs.existsSync(path.join(root, "public", yarn.listen.src)), "YARN Chapter 29 ships with the site");
+}
 
 // "/" is the homepage for everyone; members get Music instead of sign-up
 // (Karl, 2 Dec 2026).

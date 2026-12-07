@@ -66,7 +66,7 @@ export default async function MirrorPage() {
         initialVideos={items as never}
         initialCursor={nextCursor}
       />
-      <CreatePostButton />
+      <CreatePostButton placement="mirror" />
     </div>
   );
 }

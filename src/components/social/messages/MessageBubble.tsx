@@ -6,6 +6,7 @@ import { Message } from "@/types/social";
 import { formatTimeAgo } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 import { MESSAGE_MEDIA_BUCKET, REACTION_EMOJI } from "@/lib/messageMedia";
+import { ProfileLinkWrap } from "@/components/social/messages/ProfileLinkWrap";
 
 // Signed links for private message photos, shared across bubbles so scrolling
 // back and forth doesn't re-sign the same file. Links last an hour; we refresh
@@ -147,11 +148,17 @@ export function MessageBubble({
         }`}
       >
         {!isMe && (
-          <img
-            src={message.sender?.avatar_url || "/favicon.png"}
-            className="w-6 h-6 rounded-full mb-1 object-cover"
-            alt={message.sender?.display_name}
-          />
+          <ProfileLinkWrap
+            username={message.sender?.username}
+            name={message.sender?.display_name}
+            className="mb-1 shrink-0"
+          >
+            <img
+              src={message.sender?.avatar_url || "/favicon.png"}
+              className="w-6 h-6 rounded-full object-cover"
+              alt={message.sender?.display_name}
+            />
+          </ProfileLinkWrap>
         )}
         <div className={`relative flex flex-col ${isMe ? "items-end" : "items-start"}`}>
           <div

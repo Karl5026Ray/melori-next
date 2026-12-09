@@ -32,6 +32,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 import Link from "next/link";
+import { ProfileLinkWrap } from "@/components/social/messages/ProfileLinkWrap";
 
 // A message plus its client-side send state. `_status` is only set on messages
 // this client rendered optimistically; it is cleared once the server confirms.
@@ -70,7 +71,15 @@ async function preparePhoto(file: File): Promise<{ blob: Blob; type: string; wid
 
 const PAGE_SIZE = 50;
 
-const MESSAGE_SELECT = `*, sender:profiles!messages_sender_id_fkey(id, display_name, avatar_url, role, verified), reactions:message_reactions(user_id, emoji)`;
+const MESSAGE_SELECT = `*, sender:profiles!messages_sender_id_fkey(id, username, display_name, avatar_url, role, verified), reactions:message_reactions(user_id, emoji)`;
+
+// Messages that arrive live over realtime come without the sender embed that
+// MESSAGE_SELECT adds, so their avatar showed the fallback and could not link
+// to the profile. In a 1:1 chat the other sender is always otherUser.
+function withSender(msg: Message, otherUser: Profile | null): Message {
+  if (msg.sender || !otherUser || msg.sender_id !== otherUser.id) return msg;
+  return { ...msg, sender: otherUser } as Message;
+}
 // The FK hint on `sender` is deliberate: name the exact join so a future
 // table linking messages to profiles can never make this embed ambiguous
 // (PGRST201 — that took every thread down on 2026-10-06).
@@ -798,28 +807,34 @@ export default function ChatPage() {
         >
           <ArrowLeft className="w-5 h-5" />
         </Link>
-        <div className="relative">
-          <img
-            src={otherUser?.avatar_url || "/favicon.png"}
-            className="w-10 h-10 rounded-full object-cover"
-            alt=""
-          />
-          {presence.online && (
-            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-melori-success rounded-full border-2 border-melori-void" />
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-sm truncate">
-            {otherUser?.display_name || "Unknown"}
-          </h3>
-          {presence.label && (
-            <p
-              className={`text-xs ${presence.online ? "text-melori-success" : "text-melori-muted"}`}
-            >
-              {presence.label}
-            </p>
-          )}
-        </div>
+        <ProfileLinkWrap
+          username={otherUser?.username}
+          name={otherUser?.display_name}
+          className="flex flex-1 min-w-0 items-center gap-3"
+        >
+          <div className="relative">
+            <img
+              src={otherUser?.avatar_url || "/favicon.png"}
+              className="w-10 h-10 rounded-full object-cover"
+              alt=""
+            />
+            {presence.online && (
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-melori-success rounded-full border-2 border-melori-void" />
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-bold text-sm truncate">
+              {otherUser?.display_name || "Unknown"}
+            </h3>
+            {presence.label && (
+              <p
+                className={`text-xs ${presence.online ? "text-melori-success" : "text-melori-muted"}`}
+              >
+                {presence.label}
+              </p>
+            )}
+          </div>
+        </ProfileLinkWrap>
 
         {/* Voice call */}
         <button
@@ -885,7 +900,7 @@ export default function ChatPage() {
         {messages.map((msg) => (
           <MessageBubble
             key={msg.id}
-            message={msg}
+            message={withSender(msg, otherUser)}
             isMe={msg.sender_id === user?.id}
             myId={user?.id}
             onDelete={deleteMessage}

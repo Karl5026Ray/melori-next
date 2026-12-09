@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   X,
+  ArrowLeft,
   Download,
   Camera,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Share2,
   Trash2,
   Plus,
@@ -82,7 +82,6 @@ export default function GalleryViewer({
     key: string;
     copied: boolean;
   } | null>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
   const shareTimerRef = useRef<number | null>(null);
 
   const router = useRouter();
@@ -126,6 +125,7 @@ export default function GalleryViewer({
   }
 
   function addPhotosTo(folderKey: string) {
+    if (openKey) backToMain();
     setUploadTarget(folderKey === "unfiled" ? null : folderKey);
     requestAnimationFrame(() =>
       ownerBarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -193,31 +193,41 @@ export default function GalleryViewer({
 
   const openGroup = groups.find((g) => g.key === openKey) ?? null;
 
-  // Keep the last opened group mounted so the panel can animate closed instead
-  // of vanishing the instant its content unmounts.
-  const lastOpenRef = useRef(openGroup);
-  if (openGroup) lastOpenRef.current = openGroup;
-  const panelGroup = openGroup ?? lastOpenRef.current;
-
-  const lightboxItems = panelGroup?.items ?? [];
+  const lightboxItems = openGroup?.items ?? [];
   const active = activeIndex !== null ? (lightboxItems[activeIndex] ?? null) : null;
 
-  // A deep-linked folder scrolls into view on every viewport, once. Ordinary
-  // taps only scroll on narrow screens, where the panel opens below the fold.
-  const deepLinkScrollRef = useRef(openKey !== null);
+  // Karl, 9 Dec 2026: a category used to open as a panel BELOW the grid, so on a
+  // phone nothing visible changed and people didn't know it had opened. Now a
+  // category takes over the whole screen with a back arrow to the main page.
+  //
+  // Opening pushes a history entry, so the phone's own Back button also returns
+  // to the main page instead of leaving the gallery. pushedRef remembers that we
+  // pushed, so the on-screen back arrow can use history.back() too.
+  const pushedRef = useRef(false);
+
+  useEffect(() => {
+    const onPop = () => {
+      const key = new URL(window.location.href).searchParams.get(FOLDER_QUERY_PARAM);
+      const match = key ? groups.find((g) => g.shareKey === key || g.key === key) : null;
+      pushedRef.current = false;
+      setActiveIndex(null);
+      setOpenKey(match?.key ?? null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [groups]);
+
+  // While a category is open: start it at the top, stop the page behind it
+  // scrolling, and let Escape close it (the lightbox handles its own keys).
+  const categoryScrollRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!openKey) return;
-    const fromDeepLink = deepLinkScrollRef.current;
-    deepLinkScrollRef.current = false;
-    const frame = requestAnimationFrame(() => {
-      if (fromDeepLink || window.innerWidth < 640) {
-        panelRef.current?.scrollIntoView({
-          behavior: fromDeepLink ? "auto" : "smooth",
-          block: "start",
-        });
-      }
-    });
-    return () => cancelAnimationFrame(frame);
+    categoryScrollRef.current?.scrollTo({ top: 0 });
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
   }, [openKey]);
 
   // Keep the address bar in sync with the open folder so the page can always be
@@ -239,9 +249,26 @@ export default function GalleryViewer({
     [],
   );
 
-  function toggleGroup(key: string) {
+  function openCategory(key: string) {
+    const group = groups.find((g) => g.key === key);
+    if (!group) return;
     setActiveIndex(null);
-    setOpenKey((current) => (current === key ? null : key));
+    const url = new URL(window.location.href);
+    url.searchParams.set(FOLDER_QUERY_PARAM, group.shareKey);
+    window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    pushedRef.current = true;
+    setOpenKey(key);
+  }
+
+  function backToMain() {
+    setActiveIndex(null);
+    if (pushedRef.current) {
+      window.history.back(); // popstate closes the category
+      return;
+    }
+    // Arrived on a ?folder= deep link: there is no gallery page behind it in
+    // history, so close in place and let the URL sync drop the param.
+    setOpenKey(null);
   }
 
   function flashShareResult(key: string, copied: boolean) {
@@ -355,9 +382,8 @@ export default function GalleryViewer({
                   >
                     <button
                       type="button"
-                      onClick={() => toggleGroup(group.key)}
-                      aria-expanded={isOpen}
-                      aria-controls="gallery-category-panel"
+                      onClick={() => openCategory(group.key)}
+                      aria-label={`Open ${group.name}, ${group.items.length} photo${group.items.length === 1 ? "" : "s"}`}
                       className="block w-full text-left"
                     >
                       <div className="relative aspect-square overflow-hidden bg-brand-muted">
@@ -369,11 +395,7 @@ export default function GalleryViewer({
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand-background/80 text-text-primary">
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform duration-300 ${
-                              isOpen ? "rotate-180" : ""
-                            }`}
-                          />
+                          <ChevronRight className="h-4 w-4" />
                         </span>
                       </div>
                       <div className="p-3">
@@ -410,60 +432,66 @@ export default function GalleryViewer({
               })}
             </div>
 
-            <div
-              id="gallery-category-panel"
-              ref={panelRef}
-              inert={!openGroup}
-              className={`grid transition-all duration-300 ease-out ${
-                openGroup
-                  ? "mt-6 grid-rows-[1fr] opacity-100"
-                  : "grid-rows-[0fr] opacity-0"
-              }`}
-            >
-              <div className="overflow-hidden">
-                {panelGroup && (
-                  <section aria-label={panelGroup.name}>
-                    <div className="mb-4 flex items-center justify-between gap-3">
-                      <h2 className="text-lg font-semibold text-text-primary">
-                        {panelGroup.name}
-                      </h2>
-                      <div className="flex flex-wrap items-center justify-end gap-2">
-                        {isOwner && (
-                          <button
-                            type="button"
-                            onClick={() => addPhotosTo(panelGroup.key)}
-                            className="flex items-center gap-1.5 rounded-full bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-primary-dark"
-                          >
-                            <Plus className="h-3.5 w-3.5" /> Add photos here
-                          </button>
-                        )}
-                        {shareState?.key === panelGroup.key && (
-                          <span
-                            role="status"
-                            className="text-xs font-semibold text-text-secondary"
-                          >
-                            {shareState.copied ? "Link copied" : "Copy failed"}
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => shareGroup(panelGroup)}
-                          aria-label={`Share ${panelGroup.name}`}
-                          className="flex items-center gap-1.5 rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-brand-primary hover:text-text-primary focus-visible:ring-2 focus-visible:ring-brand-primary"
-                        >
-                          <Share2 className="h-3.5 w-3.5" /> Share
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleGroup(panelGroup.key)}
-                          className="flex items-center gap-1.5 rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-brand-primary hover:text-text-primary"
-                        >
-                          <X className="h-3.5 w-3.5" /> Close
-                        </button>
-                      </div>
-                    </div>
+          </>
+        )}
+      </div>
+
+      {openGroup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={openGroup.name}
+          ref={categoryScrollRef}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && activeIndex === null) backToMain();
+          }}
+          className="fixed inset-0 z-[70] overflow-y-auto bg-brand-background"
+        >
+          <div className="sticky top-0 z-10 border-b border-brand-border bg-brand-background/95 backdrop-blur">
+            <div className="mx-auto flex max-w-6xl items-center gap-2 px-2 py-2 sm:px-4">
+              <button
+                type="button"
+                onClick={backToMain}
+                autoFocus
+                aria-label={`Back to ${galleryName}`}
+                className="flex h-11 items-center gap-2 rounded-full pl-2 pr-4 text-sm font-semibold text-text-primary hover:bg-brand-surface focus-visible:ring-2 focus-visible:ring-brand-primary"
+              >
+                <ArrowLeft className="h-5 w-5" />
+                <span className="hidden sm:inline">All photos</span>
+              </button>
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate text-lg font-semibold">{openGroup.name}</h2>
+                <p className="text-xs text-text-secondary">
+                  {openGroup.items.length} photo{openGroup.items.length === 1 ? "" : "s"}
+                </p>
+              </div>
+              {shareState?.key === openGroup.key && (
+                <span role="status" className="text-xs font-semibold text-text-secondary">
+                  {shareState.copied ? "Link copied" : "Copy failed"}
+                </span>
+              )}
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => addPhotosTo(openGroup.key)}
+                  className="flex h-11 items-center gap-1.5 rounded-full bg-brand-primary px-3 text-xs font-semibold text-white hover:bg-brand-primary-dark"
+                >
+                  <Plus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Add photos here</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => shareGroup(openGroup)}
+                aria-label={`Share ${openGroup.name}`}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border text-text-secondary hover:border-brand-primary hover:text-text-primary focus-visible:ring-2 focus-visible:ring-brand-primary"
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                      {panelGroup.items.map((img, idx) => (
+                      {openGroup.items.map((img, idx) => (
                         <figure
                           key={img.id}
                           className="group relative overflow-hidden rounded-xl border border-brand-border bg-brand-surface"
@@ -507,13 +535,10 @@ export default function GalleryViewer({
                         </figure>
                       ))}
                     </div>
-                  </section>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
+
 
       {active && (
         <div

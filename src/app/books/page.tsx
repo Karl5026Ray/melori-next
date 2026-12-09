@@ -75,9 +75,26 @@ function BookCard({ book, series }: { book: Book; series: BookSeries }) {
         {inner}
       </a>
       <AboutLink series={series} book={book} />
+      <TrailerLink series={series} book={book} />
       <WatchLink book={book} />
       <BookListenButton book={book} />
     </div>
+  );
+}
+
+// The book's trailer (Karl, 8 Dec 2026: "add these as links to the books under
+// about the book"). Goes to the book's own page, where the clip plays inline,
+// so the cover still goes straight to the store.
+function TrailerLink({ series, book }: { series: BookSeries; book: Book }) {
+  if (!book.clip) return null;
+  return (
+    <Link
+      href={`${bookPagePath(series, book)}#trailer`}
+      data-testid="book-trailer"
+      className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-primary hover:underline sm:text-xs"
+    >
+      <span aria-hidden>▶</span> Watch the trailer
+    </Link>
   );
 }
 

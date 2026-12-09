@@ -12,6 +12,7 @@ export function BookClip({ book }: { book: Book }) {
   if (!book.clip) return null;
   return (
     <video
+      id="trailer"
       data-testid="book-clip"
       src={book.clip.src}
       poster={book.clip.poster}
@@ -23,7 +24,7 @@ export function BookClip({ book }: { book: Book }) {
         hushShows();
         if (player.isPlaying) player.pause();
       }}
-      className="mt-6 aspect-video w-full rounded-xl bg-black shadow-lg"
+      className="mt-6 scroll-mt-24 aspect-video w-full rounded-xl bg-black shadow-lg"
     />
   );
 }

@@ -235,6 +235,12 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "The Table",
+        // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
+        clip: {
+          src: "/video/say-it-out-loud-the-table-trailer.mp4",
+          poster: "/video/say-it-out-loud-the-table-trailer.jpg",
+          label: "The Table: the trailer",
+        },
         watch: { label: "Watch the read-along", href: "https://youtu.be/C7IEljl-KjE" },
         badge: "Book 1",
         blurb: "Tobi and Dae, and a family that doesn't approve.",
@@ -243,6 +249,12 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Plus One",
+        // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
+        clip: {
+          src: "/video/say-it-out-loud-plus-one-trailer.mp4",
+          poster: "/video/say-it-out-loud-plus-one-trailer.jpg",
+          label: "Plus One: the trailer",
+        },
         badge: "Book 2",
         blurb: "Kai and Sol, and the best friend who still calls her Sunny.",
         asin: "B0HL6NP6VB",
@@ -251,6 +263,12 @@ export const BOOK_SERIES: BookSeries[] = [
       {
         // Added 2026-10-26: Kindle eBook, live since 2026-10-21 (no paperback yet).
         title: "The Difference",
+        // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
+        clip: {
+          src: "/video/say-it-out-loud-the-difference-trailer.mp4",
+          poster: "/video/say-it-out-loud-the-difference-trailer.jpg",
+          label: "The Difference: the trailer",
+        },
         badge: "Book 3",
         blurb: "Dre and Imani, and what money was doing to them.",
         asin: "B0HNRBTP7W",
@@ -261,6 +279,12 @@ export const BOOK_SERIES: BookSeries[] = [
       // its own cover images to point at.
       {
         title: "Read Receipts",
+        // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
+        clip: {
+          src: "/video/say-it-out-loud-read-receipts-trailer.mp4",
+          poster: "/video/say-it-out-loud-read-receipts-trailer.jpg",
+          label: "Read Receipts: the trailer",
+        },
         badge: "Book 4",
         blurb: "Zion and Jas, and what's happening in their messages.",
         asin: "B0HQTV5VDS",

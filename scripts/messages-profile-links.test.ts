@@ -41,6 +41,9 @@ check(header.includes("otherUser?.avatar_url"), "header link contains the pictur
 check(header.includes("otherUser?.display_name"), "header link contains the name");
 check(/sender:profiles![a-z_]+\(id, username,/.test(convo), "message query selects sender username");
 
+check(convo.includes("message={withSender(msg, otherUser)}"), "live (realtime) messages get the sender filled in");
+check(/msg\.sender_id !== otherUser\.id/.test(convo), "sender is only filled for the other member's messages");
+
 console.log("message bubble wiring");
 const bubble = read("src/components/social/messages/MessageBubble.tsx");
 check(bubble.includes("username={message.sender?.username}"), "bubble avatar links via sender username");

@@ -72,6 +72,14 @@ async function preparePhoto(file: File): Promise<{ blob: Blob; type: string; wid
 const PAGE_SIZE = 50;
 
 const MESSAGE_SELECT = `*, sender:profiles!messages_sender_id_fkey(id, username, display_name, avatar_url, role, verified), reactions:message_reactions(user_id, emoji)`;
+
+// Messages that arrive live over realtime come without the sender embed that
+// MESSAGE_SELECT adds, so their avatar showed the fallback and could not link
+// to the profile. In a 1:1 chat the other sender is always otherUser.
+function withSender(msg: Message, otherUser: Profile | null): Message {
+  if (msg.sender || !otherUser || msg.sender_id !== otherUser.id) return msg;
+  return { ...msg, sender: otherUser } as Message;
+}
 // The FK hint on `sender` is deliberate: name the exact join so a future
 // table linking messages to profiles can never make this embed ambiguous
 // (PGRST201 — that took every thread down on 2026-10-06).
@@ -892,7 +900,7 @@ export default function ChatPage() {
         {messages.map((msg) => (
           <MessageBubble
             key={msg.id}
-            message={msg}
+            message={withSender(msg, otherUser)}
             isMe={msg.sender_id === user?.id}
             myId={user?.id}
             onDelete={deleteMessage}

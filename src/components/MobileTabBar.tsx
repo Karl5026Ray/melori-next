@@ -25,7 +25,7 @@ import {
   Drama,
   Share2,
 } from "lucide-react";
-import { CONNECT_NAV_ITEM, MIRROR_NAV_ITEM } from "@/lib/socialNav";
+import { CONNECT_NAV_ITEM, MIRROR_NAV_ITEM, TALENT_NAV_ITEM } from "@/lib/socialNav";
 import { useNativeApp } from "@/hooks/useNativeApp";
 import { isHiddenInNativeApp } from "@/lib/nativeHidden";
 import { KARL_PROFILE_PATH, PORTFOLIO_URL } from "@/lib/karlray";
@@ -200,11 +200,13 @@ export default function MobileTabBar() {
       icon: <Music className="h-5 w-5" />,
       desc: "The full catalog",
     },
+    // MM Talent took the Artists slot (Karl, 9 Dec 2026); the artists now sit at
+    // the bottom of the MM Talent page, one scroll away.
     {
-      label: "Artists",
-      href: "/artists",
+      label: TALENT_NAV_ITEM.label,
+      href: TALENT_NAV_ITEM.href,
       icon: <Users className="h-5 w-5" />,
-      desc: "Browse artists",
+      desc: "Creators & The Drop",
     },
     {
       label: "Radio",

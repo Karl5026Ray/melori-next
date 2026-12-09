@@ -97,5 +97,12 @@ const group = socialNav.slice(socialNav.indexOf("SOCIAL_NAV_ITEMS"), socialNav.i
 check(!/talent/.test(group), "four-item Social group untouched (phone layout)");
 check(/TALENT_NAV_ITEM/.test(read("src/components/social/layout/Sidebar.tsx")), "MM Talent in the desktop sidebar");
 
+const tab = read("src/components/MobileTabBar.tsx");
+check(/label: TALENT_NAV_ITEM\.label,\s*href: TALENT_NAV_ITEM\.href/.test(tab), "M menu: MM Talent sits where Artists was");
+check(!/label: "Artists",\s*href: "\/artists"/.test(tab), "M menu: old Artists tile replaced");
+const hub = read("src/app/social/talent/page.tsx");
+check(/fetch\("\/api\/artists"\)/.test(hub) && /<ArtistCard key=\{a\.id\} artist=\{a\} \/>/.test(hub), "artists listed at the bottom of MM Talent");
+check(/href="\/artists"/.test(hub), "MM Talent links to all artists");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

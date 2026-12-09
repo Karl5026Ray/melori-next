@@ -15,6 +15,8 @@ import {
   type RoleFamily,
 } from "@/lib/creativeRoles";
 import { MemberAvatar } from "@/components/social/talent/MemberAvatar";
+import ArtistCard from "@/components/ArtistCard";
+import type { Artist } from "@/types";
 import { RoleIcon } from "@/components/social/talent/RoleBadge";
 import { DROP_META, eventDateLabel, type TalentDrop, type TalentMember } from "@/components/social/talent/types";
 
@@ -28,6 +30,20 @@ export default function TalentHub() {
   const [myRoles, setMyRoles] = useState<string[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
   const [loading, setLoading] = useState(true);
+  const [artists, setArtists] = useState<Artist[]>([]);
+
+  // Artists on Melori, at the bottom of the page (MM Talent took the Artists
+  // slot in the M menu, Karl, 9 Dec 2026). Public list, no sign-in needed.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/artists")
+      .then((r) => (r.ok ? r.json() : { artists: [] }))
+      .then((j) => alive && setArtists(j.artists ?? []))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -191,6 +207,26 @@ export default function TalentHub() {
         >
           + Drop a song, flyer or video
         </Link>
+      </section>
+
+      <section className="flex flex-col gap-3" aria-labelledby="talent-artists">
+        <div className="flex items-center justify-between">
+          <h2 id="talent-artists" className="text-xl font-semibold">Artists on Melori</h2>
+          <Link href="/artists" className="inline-flex h-11 items-center text-sm font-semibold text-[#FF7A1A]">
+            All artists →
+          </Link>
+        </div>
+        {artists.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {artists.slice(0, 12).map((a) => (
+              <ArtistCard key={a.id} artist={a} />
+            ))}
+          </div>
+        ) : (
+          <Link href="/artists" className="flex h-12 items-center justify-center rounded-full border border-melori-border text-sm font-semibold">
+            Browse artists
+          </Link>
+        )}
       </section>
     </div>
   );

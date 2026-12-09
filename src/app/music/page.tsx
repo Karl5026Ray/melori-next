@@ -3,6 +3,8 @@ import { unstable_rethrow } from "next/navigation";
 import MusicPageClient from "@/components/MusicPageClient";
 import { getReleases } from "@/lib/data";
 import { getCatalogItems } from "@/lib/catalog";
+import { pickRanked } from "@/lib/musicLikes";
+import { getTopLikedKeys } from "@/lib/musicLikes.server";
 
 // ISR instead of `dynamic = 'force-dynamic'` — see issue #280 and the longer
 // note in src/app/page.tsx.
@@ -46,6 +48,10 @@ export default async function MusicPage() {
     return [];
   });
   const items = await getCatalogItems(releases);
+  // "Most liked this week" (Karl, 8 Dec 2026): the week's most-♪'d albums and
+  // singles. Refreshed with the page (revalidate = 60); empty until there are
+  // likes, and then the row simply doesn't render.
+  const topLiked = pickRanked(items, await getTopLikedKeys(7, 24), 8);
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
@@ -53,7 +59,7 @@ export default async function MusicPage() {
       <p className="mt-2 mb-8 text-text-secondary">
         Browse every release on MELORI Music.
       </p>
-      <MusicPageClient items={items} />
+      <MusicPageClient items={items} topLiked={topLiked} />
     </div>
   );
 }

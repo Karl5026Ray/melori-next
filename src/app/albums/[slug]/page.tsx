@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import MusicLikeButton from "@/components/MusicLikeButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CoverImage from "@/components/CoverImage";
@@ -86,7 +87,10 @@ export default async function AlbumDetailPage(
             // Any explicit track marks the release, as on other music apps.
             explicit={tracks.some((t) => t.explicit)}
           />
-          <h1 className="mt-4 text-2xl font-bold">{release.title}</h1>
+          <div className="mt-4 flex items-start justify-between gap-3">
+            <h1 className="text-2xl font-bold">{release.title}</h1>
+            <MusicLikeButton itemKey={`release:${release.id}`} title={release.title} size="lg" />
+          </div>
           {artist && (
             <Link
               href={`/artists/${artist.slug}`}

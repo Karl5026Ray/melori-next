@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MusicLikeButton from "@/components/MusicLikeButton";
 import { notFound } from "next/navigation";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getArtistRefsByProfileId } from "@/lib/catalog";
@@ -125,6 +126,9 @@ export default async function StudioTrackPage(
             <span>{track.title}</span>
             <ExplicitBadge explicit={track.explicit} className="h-5 min-w-5 text-xs" />
           </h1>
+          <div className="mt-2">
+            <MusicLikeButton itemKey={`studio_track:${track.id}`} title={track.title} size="lg" />
+          </div>
           {artistRef ? (
             <Link
               href={`/artists/${artistRef.slug}`}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import CoverImage from "@/components/CoverImage";
 import PlayCount from "@/components/PlayCount";
 import ExplicitBadge from "@/components/ExplicitBadge";
+import MusicLikeButton from "@/components/MusicLikeButton";
 import type { CatalogItem } from "@/lib/catalog";
 
 // One card for every kind of catalog item — legacy releases and artist
@@ -61,7 +62,8 @@ export default function CatalogCard({ item }: { item: CatalogItem }) {
           )}
         </div>
 
-        <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-brand-primary/10 px-2 py-0.5 text-[11px] font-medium text-brand-primary">
+        <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-brand-primary/10 px-2 py-0.5 text-[11px] font-medium text-brand-primary">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="11"
@@ -74,6 +76,9 @@ export default function CatalogCard({ item }: { item: CatalogItem }) {
           </svg>
           Free to play
         </span>
+        {/* ♪ likes — a sibling of the links, never inside one (see note above). */}
+        <MusicLikeButton itemKey={item.key} title={item.title} />
+        </div>
       </div>
     </div>
   );

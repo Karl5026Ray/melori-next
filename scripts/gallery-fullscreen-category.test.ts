@@ -34,6 +34,8 @@ check(/onClick=\{backToMain\}[\s\S]{0,400}<ArrowLeft/.test(src), "back arrow wir
 check(/history\.pushState\(/.test(src) && /addEventListener\("popstate"/.test(src), "phone Back button returns to the main page");
 check(/history\.back\(\)/.test(src), "on-screen back arrow uses the same history entry");
 check(/document\.body\.style\.overflow = "hidden"/.test(src), "page behind doesn't scroll while a category is open");
+check(/\}, \[shownKey\]\);/.test(src), "scroll lock follows the category actually on screen");
+check(/if \(openKey && !openGroup\) setOpenKey\(null\)/.test(src), "an emptied category closes itself");
 const lightboxZ = src.match(/fixed inset-0 z-\[(\d+)\] flex items-center justify-center/);
 check(lightboxZ && Number(lightboxZ[1]) > 70, "lightbox opens above the category view");
 

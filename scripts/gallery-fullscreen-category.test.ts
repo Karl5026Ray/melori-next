@@ -31,6 +31,7 @@ check(!/gallery-category-panel/.test(src) && !/toggleGroup/.test(src), "old belo
 check(/openGroup && \(\s*<div\s+role="dialog"/.test(src), "open category renders as a dialog");
 check(/className="fixed inset-0 z-\[75\][^"]*"/.test(src), "category view covers the whole screen, above the bottom tab bar (z-70)");
 check(/pt-\[env\(safe-area-inset-top,0px\)\]/.test(src), "top bar starts below the phone clock / notch");
+check(/pl-\[env\(safe-area-inset-left,0px\)\]/.test(src), "phone on its side: top bar clears the notch on the left");
 check(/onClick=\{backToMain\}[\s\S]{0,300}Back to all photos/.test(src), "full-width Back to all photos bar at the bottom");
 check(/onClick=\{backToMain\}[\s\S]{0,400}<ArrowLeft/.test(src), "back arrow wired to backToMain");
 check(/history\.pushState\(/.test(src) && /addEventListener\("popstate"/.test(src), "phone Back button returns to the main page");

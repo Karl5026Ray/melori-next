@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/social/providers/AuthProvider";
-import { MIRROR_NAV_ITEM, SOCIAL_NAV_ITEMS } from "@/lib/socialNav";
+import { MIRROR_NAV_ITEM, SOCIAL_NAV_ITEMS, TALENT_NAV_ITEM } from "@/lib/socialNav";
 import {
   Radio,
   Video,
@@ -14,6 +14,7 @@ import {
   Sparkles,
   Clapperboard,
   Drama,
+  BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,6 +42,7 @@ const navItems = [
   { href: "/social/profile", label: "Profile", icon: User },
   // Mirror sits outside the Social group now (its slot went to MM Auditions).
   { href: MIRROR_NAV_ITEM.href, label: MIRROR_NAV_ITEM.label, icon: Sparkles },
+  { href: TALENT_NAV_ITEM.href, label: TALENT_NAV_ITEM.label, icon: BadgeCheck },
   ...SOCIAL_NAV_ITEMS.map((item) => ({
     href: item.href,
     label: item.label,

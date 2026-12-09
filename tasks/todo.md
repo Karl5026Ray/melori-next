@@ -1,3 +1,32 @@
+# MM Talent — creator badges + The Drop, 9 Dec 2026 (BUILT on feat/mm-talent)
+
+Source: MM Talent design canvas (badge system, hub, The Drop, claim flow), 9 Dec 2026.
+Rules from Karl: every member is already approved; a badge only shows what you do.
+Picking a badge is what opens The Drop. No gold check (it read as approval).
+
+## Facts checked
+- 112 was taken in the repo by 112_creator_welcome (PR #542) but is NOT in the live
+  ledger. MM Talent is 113. Flagged to Karl: creator welcome migration never applied.
+- Mirror reads social_videos, not feed_items (plan corrected): video drops insert a
+  social_videos row too, so they show in Mirror. Songs/events stay in The Drop.
+- Social group is capped at 4 for phones: MM Talent goes in the Community rail and
+  desktop sidebar (TALENT_NAV_ITEM), not the group.
+
+## Build
+- [x] 113_mm_talent.sql applied to ouvovhwizsuhjxxmccex; ledger shows 113_mm_talent,
+      RLS on, 3 policies, expiry trigger present.
+- [x] src/lib/creativeRoles.ts (roles, normalize, badge size, drop input rules).
+- [x] RoleBadge + MemberAvatar + DropCard components.
+- [x] APIs: /api/social/talent (hub), /roles (GET/PUT), /drops (GET/POST/DELETE), /flyer-upload.
+- [x] Pages: /social/talent, /social/talent/claim, /social/talent/drop.
+- [x] Badge on profile pages; your own empty corner links to the claim flow.
+- [ ] Phase 2: badge on avatars in Mirror cards, messages, rooms.
+- [ ] M menu (phone) entry: needs Karl's call on where it goes (4-item cap).
+
+## Review
+- tsc clean; test:unit passes incl. new scripts/mm-talent.test.ts (42 checks).
+- Local next build blocked in sandbox (Google Fonts unreachable); Vercel preview builds it.
+
 # New signed-out homepage, 2 Dec 2026 (BUILT on feat/new-homepage)
 
 Source: Karl's "Melori Homepage Build List" (2 Dec 2026).

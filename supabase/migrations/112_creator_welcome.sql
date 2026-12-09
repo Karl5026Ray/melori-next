@@ -23,6 +23,28 @@ create table if not exists public.creator_welcome_sent (
 alter table public.creator_welcome_sent enable row level security;
 revoke all on public.creator_welcome_sent from anon, authenticated;
 
+-- Published artists still owed a welcome, oldest first. Done in SQL so the
+-- cron never depends on how many rows a client query returns (Supabase caps
+-- a select at 1,000 rows by default).
+create or replace function public.creator_welcome_pending(p_limit int default 20)
+returns table (id integer, name text, slug text, profile_id uuid)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select a.id, a.name, a.slug, a.profile_id
+    from public.artists a
+   where a.is_published = true
+     and a.profile_id is not null
+     and not exists (select 1 from public.creator_welcome_sent s where s.artist_id = a.id)
+   order by a.id
+   limit greatest(1, least(coalesce(p_limit, 20), 100));
+$$;
+
+revoke all on function public.creator_welcome_pending(int) from public, anon, authenticated;
+grant execute on function public.creator_welcome_pending(int) to service_role;
+
 insert into public.creator_welcome_sent (artist_id, note)
 select a.id, 'seeded at launch'
   from public.artists a

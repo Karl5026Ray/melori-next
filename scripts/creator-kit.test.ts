@@ -69,6 +69,8 @@ async function main() {
   expect("kit page kept out of search", read("src/app/artists/[slug]/kit/page.tsx").includes("index: false"), true);
   const m = read("supabase/migrations/112_creator_welcome.sql");
   expect("ledger has RLS on", m.includes("enable row level security"), true);
+  expect("pending list is computed in SQL (no 1,000-row cap)", cron.includes('rpc("creator_welcome_pending"') && !cron.includes('.from("artists")'), true);
+  expect("pending function is service-role only", m.includes("grant execute on function public.creator_welcome_pending(int) to service_role"), true);
   expect("ledger has no client policies", /create policy/i.test(m), false);
   expect("existing pages seeded so they are not emailed", m.includes("is_published = true"), true);
 

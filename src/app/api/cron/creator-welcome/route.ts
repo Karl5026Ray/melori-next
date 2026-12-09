@@ -31,26 +31,15 @@ async function handle(req: NextRequest) {
   if (!resend) return NextResponse.json({ error: "RESEND_API_KEY not configured" }, { status: 503 });
 
   const db = getSupabaseAdmin();
-  const { data: sent, error: sentErr } = await db.from("creator_welcome_sent").select("artist_id");
-  if (sentErr) {
+  // The pending list is computed in SQL (migration 112), so it never depends
+  // on the 1,000-row cap a client select would hit.
+  const { data: pending, error } = await db.rpc("creator_welcome_pending", { p_limit: BATCH });
+  if (error) {
     // Migration 112 not applied yet: do nothing rather than email everyone.
-    console.error("creator-welcome: ledger unavailable", sentErr.message);
+    console.error("creator-welcome: pending list unavailable", error.message);
     return NextResponse.json({ error: "ledger unavailable" }, { status: 503 });
   }
-  const done = new Set((sent ?? []).map((r) => (r as { artist_id: number }).artist_id));
-
-  const { data: artists, error } = await db
-    .from("artists")
-    .select("id, name, slug, profile_id")
-    .eq("is_published", true)
-    .not("profile_id", "is", null)
-    .order("id", { ascending: true });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-  const todo = (artists ?? [])
-    .map((a) => a as { id: number; name: string; slug: string; profile_id: string })
-    .filter((a) => !done.has(a.id))
-    .slice(0, BATCH);
+  const todo = (pending ?? []) as { id: number; name: string; slug: string; profile_id: string }[];
 
   const results: { artist: number; ok: boolean; reason?: string }[] = [];
   for (const a of todo) {

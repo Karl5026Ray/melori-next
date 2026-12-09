@@ -131,6 +131,19 @@ run("embed URL is built from the id on the privacy-enhanced host", () => {
     new URL(idle).searchParams.get("autoplay"),
     "0",
   );
+  assertEq(
+    "keeps YouTube's own controls by default",
+    new URL(idle).searchParams.has("controls"),
+    false,
+  );
+  // Mirror cards draw their own sound/text buttons, so the feed hides
+  // YouTube's chrome to stop the two sets overlapping.
+  const bare = youtubeEmbedUrl(ID, { autoplay: true, muted: true, hideControls: true });
+  assertEq(
+    "hideControls sets controls=0",
+    new URL(bare).searchParams.get("controls"),
+    "0",
+  );
 });
 
 console.log(

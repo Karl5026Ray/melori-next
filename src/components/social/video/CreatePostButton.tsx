@@ -129,7 +129,19 @@ function pickAudioMime(): string {
   return candidates.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
 }
 
-export default function CreatePostButton() {
+// Where the round + sits.
+//   "default" — fixed to the screen, bottom right (the /social/video page).
+//   "mirror"  — anchored to the Mirror feed's own frame, top right, under each
+//               card's sound and text buttons. Fixed to the screen it landed
+//               right on top of the card's Share button, and it drifted onto
+//               the ⋮ menu when the Android beta banner was closed, because
+//               the cards move with that banner and a fixed button does not
+//               (Karl, 7 Dec 2026).
+type Placement = "default" | "mirror";
+
+export default function CreatePostButton({
+  placement = "default",
+}: { placement?: Placement } = {}) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -538,14 +550,31 @@ export default function CreatePostButton() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={handleFabClick}
-        aria-label="Post to feed"
-        className="fixed bottom-44 right-4 md:bottom-28 md:right-8 z-[60] flex items-center justify-center w-14 h-14 rounded-full btn-primary shadow-2xl shadow-melori-purple/40 hover:scale-105 transition"
-      >
-        <Plus className="w-7 h-7" />
-      </button>
+      {placement === "mirror" ? (
+        // Same box as MirrorFeed's `.mirror-viewport`, so `top-28` is always
+        // measured from the top of the visible card. No z-index on the
+        // wrapper: it must not open a stacking context, and pointer events
+        // pass through it to the video underneath.
+        <div className="mirror-viewport pointer-events-none absolute inset-x-0 top-0">
+          <button
+            type="button"
+            onClick={handleFabClick}
+            aria-label="Post to feed"
+            className="pointer-events-auto absolute top-28 right-4 md:fixed md:top-auto md:bottom-28 md:right-8 z-[60] flex items-center justify-center w-14 h-14 rounded-full btn-primary shadow-2xl shadow-melori-purple/40 hover:scale-105 transition"
+          >
+            <Plus className="w-7 h-7" />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={handleFabClick}
+          aria-label="Post to feed"
+          className="fixed bottom-44 right-4 md:bottom-28 md:right-8 z-[60] flex items-center justify-center w-14 h-14 rounded-full btn-primary shadow-2xl shadow-melori-purple/40 hover:scale-105 transition"
+        >
+          <Plus className="w-7 h-7" />
+        </button>
+      )}
 
       {open && (
         <div

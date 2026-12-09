@@ -132,7 +132,7 @@ export default function Header() {
       const role = (data as { role?: string } | null)?.role;
       const admin = role === "admin";
       setIsAdmin(admin);
-      // Surface the Artist Studio link only for artist accounts (admins too).
+      // Artist-only links (Dashboard). Artist Studio itself shows for everyone.
       setIsArtist(role === "artist" || admin);
       setDisplayName(
         (data as { display_name?: string; full_name?: string; username?: string } | null)
@@ -325,23 +325,24 @@ export default function Header() {
                     Edit Profile
                   </button>
                   <div className="border-t border-brand-border" />
+                  {/* Artist Studio is open to every signed-in member (StudioGuard
+                      only checks for a session, and new accounts are role
+                      "free"), so its link is too. Dashboard stays artist-only. */}
+                  <Link
+                    href="/studio"
+                    onClick={() => setAccountOpen(false)}
+                    className="block px-4 py-2.5 text-text-secondary transition-colors hover:bg-white/5 hover:text-brand-primary"
+                  >
+                    Artist Studio
+                  </Link>
                   {isArtist && (
-                    <>
-                      <Link
-                        href="/studio"
-                        onClick={() => setAccountOpen(false)}
-                        className="block px-4 py-2.5 text-text-secondary transition-colors hover:bg-white/5 hover:text-brand-primary"
-                      >
-                        Artist Studio
-                      </Link>
-                      <Link
-                        href="/dashboard"
-                        onClick={() => setAccountOpen(false)}
-                        className="block px-4 py-2.5 text-text-secondary transition-colors hover:bg-white/5 hover:text-brand-primary"
-                      >
-                        Dashboard
-                      </Link>
-                    </>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setAccountOpen(false)}
+                      className="block px-4 py-2.5 text-text-secondary transition-colors hover:bg-white/5 hover:text-brand-primary"
+                    >
+                      Dashboard
+                    </Link>
                   )}
                   <Link
                     href="/settings"
@@ -606,23 +607,22 @@ export default function Header() {
                 <p className="truncate pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-text-secondary/60">
                   {displayName ?? "Account"}
                 </p>
+                {/* Every signed-in member can use Artist Studio — see above. */}
+                <Link
+                  href="/studio"
+                  onClick={() => setOpen(false)}
+                  className="block py-2.5 text-text-secondary transition-colors hover:text-brand-primary"
+                >
+                  Artist Studio
+                </Link>
                 {isArtist && (
-                  <>
-                    <Link
-                      href="/studio"
-                      onClick={() => setOpen(false)}
-                      className="block py-2.5 text-text-secondary transition-colors hover:text-brand-primary"
-                    >
-                      Artist Studio
-                    </Link>
-                    <Link
-                      href="/dashboard"
-                      onClick={() => setOpen(false)}
-                      className="block py-2.5 text-text-secondary transition-colors hover:text-brand-primary"
-                    >
-                      Dashboard
-                    </Link>
-                  </>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="block py-2.5 text-text-secondary transition-colors hover:text-brand-primary"
+                  >
+                    Dashboard
+                  </Link>
                 )}
                 <Link
                   href="/social/profile"

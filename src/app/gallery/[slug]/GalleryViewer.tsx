@@ -453,9 +453,11 @@ export default function GalleryViewer({
           onKeyDown={(e) => {
             if (e.key === "Escape" && activeIndex === null) backToMain();
           }}
-          className="fixed inset-0 z-[70] overflow-y-auto bg-brand-background"
+          className="fixed inset-0 z-[75] overflow-y-auto bg-brand-background"
         >
-          <div className="sticky top-0 z-10 border-b border-brand-border bg-brand-background/95 backdrop-blur">
+          {/* Karl, 9 Dec 2026: in the app the back arrow sat under the phone's clock and
+              couldn't be tapped. The bar now starts below the status bar / notch. */}
+          <div className="sticky top-0 z-10 border-b border-brand-border bg-brand-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur">
             <div className="mx-auto flex max-w-6xl items-center gap-2 px-2 py-2 sm:px-4">
               <button
                 type="button"
@@ -543,6 +545,16 @@ export default function GalleryViewer({
                         </figure>
                       ))}
                     </div>
+          </div>
+          {/* A long, easy-to-hit way back at the bottom too (above the home bar). */}
+          <div className="sticky bottom-0 z-10 border-t border-brand-border bg-brand-background/95 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] pt-3 backdrop-blur">
+            <button
+              type="button"
+              onClick={backToMain}
+              className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-brand-primary text-base font-semibold text-white focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ArrowLeft className="h-5 w-5" /> Back to all photos
+            </button>
           </div>
         </div>
       )}

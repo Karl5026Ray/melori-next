@@ -29,7 +29,9 @@ const src = fs.readFileSync(
 check(/onClick=\{\(\) => openCategory\(group\.key\)\}/.test(src), "category tile opens the full-screen view");
 check(!/gallery-category-panel/.test(src) && !/toggleGroup/.test(src), "old below-the-grid panel is gone");
 check(/openGroup && \(\s*<div\s+role="dialog"/.test(src), "open category renders as a dialog");
-check(/className="fixed inset-0 z-\[70\][^"]*"/.test(src), "category view covers the whole screen");
+check(/className="fixed inset-0 z-\[75\][^"]*"/.test(src), "category view covers the whole screen, above the bottom tab bar (z-70)");
+check(/pt-\[env\(safe-area-inset-top,0px\)\]/.test(src), "top bar starts below the phone clock / notch");
+check(/onClick=\{backToMain\}[\s\S]{0,300}Back to all photos/.test(src), "full-width Back to all photos bar at the bottom");
 check(/onClick=\{backToMain\}[\s\S]{0,400}<ArrowLeft/.test(src), "back arrow wired to backToMain");
 check(/history\.pushState\(/.test(src) && /addEventListener\("popstate"/.test(src), "phone Back button returns to the main page");
 check(/history\.back\(\)/.test(src), "on-screen back arrow uses the same history entry");
@@ -37,7 +39,7 @@ check(/document\.body\.style\.overflow = "hidden"/.test(src), "page behind doesn
 check(/\}, \[shownKey\]\);/.test(src), "scroll lock follows the category actually on screen");
 check(/if \(openKey && !openGroup\) setOpenKey\(null\)/.test(src), "an emptied category closes itself");
 const lightboxZ = src.match(/fixed inset-0 z-\[(\d+)\] flex items-center justify-center/);
-check(lightboxZ && Number(lightboxZ[1]) > 70, "lightbox opens above the category view");
+check(lightboxZ && Number(lightboxZ[1]) > 75, "lightbox opens above the category view");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

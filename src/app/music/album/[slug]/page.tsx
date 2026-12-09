@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import MusicLikeButton from "@/components/MusicLikeButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CoverImage from "@/components/CoverImage";
@@ -81,7 +82,10 @@ export default async function StudioAlbumPage(props: {
           <p className="text-xs uppercase tracking-wide text-text-secondary">
             Album
           </p>
-          <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{album.title}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-bold sm:text-4xl">{album.title}</h1>
+            <MusicLikeButton itemKey={`studio_album:${album.id}`} title={album.title} size="lg" />
+          </div>
 
           {album.artist ? (
             <Link

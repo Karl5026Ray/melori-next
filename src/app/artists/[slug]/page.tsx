@@ -17,6 +17,8 @@ import CatalogCard from "@/components/CatalogCard";
 import NativeVideoPlayer from "@/components/NativeVideoPlayer";
 import { getSupabaseCatalogReader } from "@/lib/supabase/admin";
 import { ARTIST_FRONT_DOORS, activePins } from "@/lib/artistFrontDoor";
+import { formatLikeCount } from "@/lib/musicLikes";
+import { getLikeCounts } from "@/lib/musicLikes.server";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +60,31 @@ type ArtistVideo = {
   description: string | null;
   thumbnail_url: string | null;
 };
+
+// Total ♪ likes across everything this artist has: every catalog card on the
+// page, plus every one of their published songs (a song inside an album can be
+// liked on its own page, and that counts toward the artist too).
+async function getArtistLikeTotal(
+  catalogKeys: string[],
+  profileId: string | null,
+): Promise<number> {
+  const keys = new Set(catalogKeys);
+  if (profileId) {
+    const { data } = await getSupabaseCatalogReader()
+      .from("studio_tracks")
+      .select("id")
+      .eq("profile_id", profileId)
+      .eq("status", "published")
+      .eq("moderation_status", "clean");
+    for (const row of (data as Array<{ id: string }> | null) ?? []) {
+      keys.add(`studio_track:${row.id}`);
+    }
+  }
+  const counts = await getLikeCounts(Array.from(keys));
+  let total = 0;
+  counts.forEach((n) => (total += n));
+  return total;
+}
 
 // Native (uploaded) videos attached to this artist. YouTube rows stay on
 // /video; only files Melori hosts play here, through NativeVideoPlayer.
@@ -114,6 +141,12 @@ export default async function ArtistDetailPage(
     })),
     ...studioItems,
   ];
+
+  const likeTotal = await getArtistLikeTotal(
+    catalogItems.map((i) => i.key),
+    artist.profile_id ?? null,
+  ).catch(() => 0);
+  const likeLabel = formatLikeCount(likeTotal);
 
   // Start here + links out + support (src/lib/artistFrontDoor.ts). Only
   // artists with an entry get these; everyone else renders as before.
@@ -181,6 +214,17 @@ export default async function ArtistDetailPage(
               text={`Check out ${artist.name} on MELORI MUSIC — stream their music free and support them directly.`}
               label={`Share ${artist.name}`}
             />
+            {likeLabel && (
+              <span
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-primary/40 bg-brand-primary/10 px-2.5 py-1 text-sm font-medium text-brand-primary"
+                title={`${likeTotal} likes across ${artist.name}'s music`}
+                data-testid="artist-like-total"
+              >
+                <span aria-hidden>♪</span>
+                <span className="tabular-nums">{likeLabel}</span>
+                <span className="sr-only">likes</span>
+              </span>
+            )}
           </div>
         </div>
 

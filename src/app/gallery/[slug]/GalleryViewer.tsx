@@ -220,15 +220,23 @@ export default function GalleryViewer({
   // While a category is open: start it at the top, stop the page behind it
   // scrolling, and let Escape close it (the lightbox handles its own keys).
   const categoryScrollRef = useRef<HTMLDivElement | null>(null);
+  // Keyed on the group actually being on screen, not just openKey: deleting the
+  // last photo in a category removes the group while openKey still points at it.
+  const shownKey = openGroup?.key ?? null;
   useEffect(() => {
-    if (!openKey) return;
+    if (!shownKey) return;
     categoryScrollRef.current?.scrollTo({ top: 0 });
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [openKey]);
+  }, [shownKey]);
+
+  // A category that emptied out (last photo deleted) closes itself.
+  useEffect(() => {
+    if (openKey && !openGroup) setOpenKey(null);
+  }, [openKey, openGroup]);
 
   // Keep the address bar in sync with the open folder so the page can always be
   // shared or reloaded as-is. replaceState avoids a navigation (and the RSC

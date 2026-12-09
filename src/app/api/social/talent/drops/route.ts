@@ -8,7 +8,7 @@ import {
   canDrop,
   cleanText,
   DROP_KINDS,
-  isOwnFlyerUrl,
+  isOwnFlyerPath,
   meloriReleasePath,
   validEventDate,
   type DropKind,
@@ -49,7 +49,7 @@ const held = () =>
 
 // POST /api/social/talent/drops
 //   song : { kind, title, link, body? }            link = a release on Melori
-//   event: { kind, title, flyer_url, event_date, event_time?, venue?, city?, body? }
+//   event: { kind, title, flyer_path, event_date, event_time?, venue?, city?, body? }
 //   video: { kind, title?, youtube, body? }       also lands in Melori Mirror
 export async function POST(req: Request) {
   const guard = await requireAuth(req);
@@ -92,17 +92,19 @@ export async function POST(req: Request) {
   if (kind === "event") {
     const date = validEventDate(b.event_date);
     if (!date) return NextResponse.json({ error: "Add the event date (today or later)" }, { status: 400 });
-    if (!isOwnFlyerUrl(b.flyer_url, userId)) {
+    if (!isOwnFlyerPath(b.flyer_path, userId)) {
       return NextResponse.json({ error: "Upload the flyer first" }, { status: 400 });
     }
     if (!title) return NextResponse.json({ error: "Add the event name" }, { status: 400 });
-    row.flyer_url = b.flyer_url;
+    // Built here from the validated path, never taken from the client.
+    const flyerUrl = supabase.storage.from("covers").getPublicUrl(b.flyer_path).data.publicUrl;
+    row.flyer_url = flyerUrl;
     row.event_date = date;
     row.event_time = cleanText(b.event_time, 40);
     row.venue = cleanText(b.venue, 120);
     row.city = cleanText(b.city, 80);
     const text = [title, body, row.venue, row.city].filter(Boolean).join("\n");
-    const mod = await moderateTextAndImage(text, b.flyer_url as string);
+    const mod = await moderateTextAndImage(text, flyerUrl);
     if (mod.decision === "quarantine" || mod.decision === "review") return held();
   }
 

@@ -33,7 +33,7 @@ function Composer({ kind, onDone, onCancel }: { kind: Kind; onDone: (d: TalentDr
     setBusy(true);
     setError(null);
     try {
-      let flyer_url: string | undefined;
+      let flyer_path: string | undefined;
       if (kind === "event") {
         if (!flyer) throw new Error("Add the flyer image");
         const r = await authFetch("/api/social/talent/flyer-upload", {
@@ -47,12 +47,12 @@ function Composer({ kind, onDone, onCancel }: { kind: Kind; onDone: (d: TalentDr
           .from(u.bucket)
           .uploadToSignedUrl(u.path, u.token, flyer, { contentType: flyer.type });
         if (upErr) throw new Error(upErr.message);
-        flyer_url = u.publicUrl;
+        flyer_path = u.path;
       }
       const r = await authFetch("/api/social/talent/drops", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, ...f, flyer_url }),
+        body: JSON.stringify({ kind, ...f, flyer_path }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Could not post");

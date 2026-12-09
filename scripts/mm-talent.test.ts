@@ -12,7 +12,7 @@ import {
   badgeSize,
   canDrop,
   CREATIVE_ROLES,
-  isOwnFlyerUrl,
+  isOwnFlyerPath,
   MAX_ROLES,
   meloriReleasePath,
   normalizeRoles,
@@ -44,7 +44,8 @@ check(JSON.stringify(migIds) === JSON.stringify(CREATIVE_ROLES.map((r) => r.id).
 check(/cardinality\(creative_roles\) <= 2/.test(mig), "DB caps roles at two");
 check(/new\.event_date \+ 2/.test(mig), "events expire the day after they happen");
 check(/interval '21 days'/.test(mig), "other drops follow the 3-week rule");
-check(/cardinality\(p\.creative_roles\) > 0/.test(mig), "RLS: only badge holders insert");
+const mig114 = read("supabase/migrations/114_talent_drops_api_only_insert.sql");
+check(/drop policy if exists talent_drops_insert_badge_holder/.test(mig114), "no direct client inserts: drops only go through the API");
 
 console.log("badge size rule");
 check(badgeSize(128) > badgeSize(72), "badge scales with the avatar");
@@ -66,21 +67,24 @@ check(validEventDate("2026-12-08", today) === "2026-12-08", "yesterday (UTC) sti
 check(validEventDate("2026-11-01", today) === null, "past date refused");
 check(validEventDate("2026-02-30", today) === null, "impossible date refused");
 const uid = "11111111-2222-3333-4444-555555555555";
-check(isOwnFlyerUrl(`https://x.supabase.co/storage/v1/object/public/covers/talent-flyers/${uid}/1_f.png`, uid), "own flyer accepted");
-check(!isOwnFlyerUrl(`https://x.supabase.co/storage/v1/object/public/covers/talent-flyers/other/1_f.png`, uid), "someone else's flyer refused");
-check(!isOwnFlyerUrl("https://example.com/f.png", uid), "outside image refused");
+check(isOwnFlyerPath(`talent-flyers/${uid}/1_flyer.png`, uid), "own flyer path accepted");
+check(!isOwnFlyerPath(`talent-flyers/other/1_flyer.png`, uid), "someone else's flyer refused");
+check(!isOwnFlyerPath(`talent-flyers/${uid}/../x.png`, uid), "path tricks refused");
+check(!isOwnFlyerPath(`https://evil.example/storage/v1/object/public/covers/talent-flyers/${uid}/a.png`, uid), "full URLs refused (server builds the URL)");
 
 console.log("wiring");
 const drops = read("src/app/api/social/talent/drops/route.ts");
 check(/canDrop\(profile\?\.creative_roles\)/.test(drops), "POST /drops checks the badge");
 check(/from\("social_videos"\)[\s\S]*source: "youtube"/.test(drops), "video drops also land in Melori Mirror");
-check(/isOwnFlyerUrl\(b\.flyer_url, userId\)/.test(drops), "event drops only take the poster's own flyer");
+check(/isOwnFlyerPath\(b\.flyer_path, userId\)/.test(drops), "event drops only take the poster's own flyer path");
+check(/getPublicUrl\(b\.flyer_path\)/.test(drops) && /moderateTextAndImage\(text, flyerUrl\)/.test(drops), "flyer URL is built server-side and that URL is moderated");
 const roles = read("src/app/api/social/talent/roles/route.ts");
 check(/normalizeRoles\(/.test(roles) && /creative_roles: roles/.test(roles), "PUT /roles saves normalized roles");
 check(!/approv|pending|review/i.test(roles.replace(/^\/\/.*$/gm, "")), "no approval step in the roles API");
 const claim = read("src/app/social/talent/claim/page.tsx");
 check(/method: "PUT"/.test(claim) && /\/api\/social\/talent\/roles/.test(claim), "claim page saves through /roles");
 check(/RoleBadge roles=\{picked\}/.test(claim), "claim page previews the badge on your picture");
+check(/save\(\[\]\)/.test(claim), "Remove my badge actually saves an empty list");
 const profRoute = read("src/app/api/social/profile/[username]/route.ts");
 check(/creative_roles/.test(profRoute), "profile API returns creative_roles");
 const prof = read("src/app/social/profile/[username]/page.tsx");

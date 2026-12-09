@@ -16,6 +16,7 @@ export default function ClaimBadge() {
   const { user, refreshUser } = useAuth();
   const [step, setStep] = useState<Step>("start");
   const [picked, setPicked] = useState<string[]>([]);
+  const [hadBadge, setHadBadge] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,6 +28,7 @@ export default function ClaimBadge() {
       .then((j) => {
         if (Array.isArray(j.roles) && j.roles.length) {
           setPicked(j.roles);
+          setHadBadge(true);
           setStep("pick");
         }
       })
@@ -40,18 +42,22 @@ export default function ClaimBadge() {
       return next.length > MAX_ROLES ? next.slice(1) : next;
     });
 
-  const accept = async () => {
+  const accept = () => save(picked);
+
+  // Saves the given roles (an empty list removes the badge).
+  const save = async (roles: string[]) => {
     setSaving(true);
     setError(null);
     try {
       const r = await authFetch("/api/social/talent/roles", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roles: picked }),
+        body: JSON.stringify({ roles }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Could not save your badge");
       setPicked(j.roles);
+      setHadBadge(j.roles.length > 0);
       setStep("done");
       refreshUser().catch(() => {});
     } catch (e) {
@@ -153,11 +159,20 @@ export default function ClaimBadge() {
           >
             Continue
           </button>
-          {picked.length > 0 && (
-            <button type="button" onClick={() => setPicked([])} className="h-11 text-sm text-melori-muted">
-              Clear my badge
+          {hadBadge && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setPicked([]);
+                save([]);
+              }}
+              className="h-11 text-sm text-melori-muted"
+            >
+              Remove my badge
             </button>
           )}
+          {error && <p className="text-sm text-red-400">{error}</p>}
         </div>
       )}
 

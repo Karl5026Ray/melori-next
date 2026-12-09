@@ -146,10 +146,17 @@ export function flyerPathPrefix(userId: string): string {
   return `talent-flyers/${userId}/`;
 }
 
-export function isOwnFlyerUrl(url: unknown, userId: string): boolean {
-  if (typeof url !== "string") return false;
-  const marker = `/storage/v1/object/public/covers/${flyerPathPrefix(userId)}`;
-  return url.startsWith("https://") && url.includes(marker);
+/**
+ * The flyer path the upload route handed out: talent-flyers/<uid>/<name> with a
+ * safe file name. The API builds the public URL from this itself, so a client
+ * can never point moderation or the card at a URL of its choosing.
+ */
+export function isOwnFlyerPath(p: unknown, userId: string): p is string {
+  if (typeof p !== "string") return false;
+  const prefix = flyerPathPrefix(userId);
+  if (!p.startsWith(prefix)) return false;
+  const name = p.slice(prefix.length);
+  return /^[A-Za-z0-9._-]{1,80}$/.test(name) && !name.includes("..");
 }
 
 export function cleanText(input: unknown, max: number): string | null {

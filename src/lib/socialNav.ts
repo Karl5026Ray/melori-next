@@ -24,6 +24,15 @@ export const SOCIAL_NAV_ITEMS: SocialNavItem[] = [
   { label: "MM Cinema", href: "/social/cinema" },
 ];
 
+/**
+ * MM Talent — creator badges + The Drop (Karl, 9 Dec 2026). Like Mirror it sits
+ * outside the four-item Social group, so it doesn't break the phone layout.
+ */
+export const TALENT_NAV_ITEM: SocialNavItem = {
+  label: "MM Talent",
+  href: "/social/talent",
+};
+
 /** Melori Mirror — the For-you feed, its own destination outside the Social group. */
 export const MIRROR_NAV_ITEM: SocialNavItem = {
   label: "Melori Mirror",

@@ -47,6 +47,8 @@ const CONTEXT_TABLE: Array<{ ctx: NavContext; test: (path: string) => boolean }>
         { label: "MM Spaces", href: "/social/spaces" },
         { label: "MM Faces", href: "/social/live" },
         { label: "MM Auditions", href: "/social/auditions" },
+        // MM Talent (Karl, 9 Dec 2026): creator badges + The Drop.
+        { label: "MM Talent", href: "/social/talent" },
         { label: "Comments", href: "/social/community" },
         // Social video clips (distinct from music Videos under /video). Was
         // orphaned — reachable only from the mobile launcher — so surface it

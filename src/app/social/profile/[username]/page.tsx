@@ -14,6 +14,7 @@ import { MemberActions } from "@/components/social/MemberActions";
 import ProfileTabs from "@/components/social/profile/ProfileTabs";
 import SocialLinks from "@/components/social/profile/SocialLinks";
 import type { SocialLink } from "@/types/social";
+import { RoleBadge } from "@/components/social/talent/RoleBadge";
 import ProfileContentModal from "@/components/social/profile/ProfileContentModal";
 import type { TileContent } from "@/components/social/profile/ProfileContentTile";
 import { Loader2 } from "lucide-react";
@@ -23,6 +24,7 @@ type PublicProfile = {
   username: string;
   display_name: string;
   avatar_url: string | null;
+  creative_roles?: string[] | null;
   role: string;
   bio: string | null;
   verified: boolean;
@@ -118,12 +120,26 @@ export default function PublicProfilePage() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-8 flex items-start gap-4">
         <div className="shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={profile.avatar_url || "/favicon.png"}
-            className="h-32 w-32 rounded-full border-4 border-melori-void object-cover"
-            alt={profile.display_name}
-          />
+          <div className="relative h-32 w-32">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={profile.avatar_url || "/favicon.png"}
+              className="h-32 w-32 rounded-full border-4 border-melori-void object-cover"
+              alt={profile.display_name}
+            />
+            {/* MM Talent badge, bottom-right. Your own empty corner invites you to claim one. */}
+            {(profile.creative_roles?.length ?? 0) > 0 ? (
+              <RoleBadge roles={profile.creative_roles} avatarPx={128} />
+            ) : viewer?.isSelf ? (
+              <Link
+                href="/social/talent/claim"
+                aria-label="Claim your MM Talent badge"
+                className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-dashed border-[#FF7A1A] bg-black text-2xl text-[#FF7A1A]"
+              >
+                +
+              </Link>
+            ) : null}
+          </div>
           {/* Once you follow this person, their name appears (just the name,
               linked) directly under the photo section. */}
           {isFollowing && !viewer?.isSelf && (

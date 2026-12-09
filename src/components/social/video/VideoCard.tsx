@@ -635,11 +635,16 @@ function VideoCardBase({
                   loop: loopInPlace,
                   // Always on: the Melori sound button drives the player.
                   enableJsApi: true,
+                  // The card draws its own sound and text buttons top right.
+                  // With YouTube's chrome showing too, phones got two sets of
+                  // mute / CC buttons stacked on each other, and the bottom
+                  // scrub bar ran under the post's title (Karl, 7 Dec 2026).
+                  hideControls: true,
                 })}
                 title={video.title}
                 // Autoplay is only granted to a muted player. The Melori sound
                 // button (top right) unmutes it through the iframe API; YouTube's
-                // own control is partly covered by the card's overlays.
+                // own controls are hidden (controls=0) so they can't collide.
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 className="absolute inset-0 h-full w-full border-0"

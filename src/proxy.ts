@@ -160,6 +160,9 @@ const PUBLIC_PREFIXES = [
   "/albums/",
   "/music/album/",
   "/artists/",
+  // Creator kit QR short links (Karl, 8 Dec 2026): a stranger scanning a
+  // flyer must reach the artist, never the sign-in door.
+  "/go/",
   "/auth/",
   // Per-collection book share links and their cover previews (2026-11-29):
   // posted in Facebook groups, so strangers and Facebook's link-preview reader

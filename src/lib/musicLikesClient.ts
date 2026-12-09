@@ -20,6 +20,9 @@ const EMPTY: LikeState = { count: 0, liked: false, loaded: false };
 const store = new Map<string, LikeState>();
 const listeners = new Map<string, Set<() => void>>();
 const pending = new Set<string>();
+// Bumped on every tap, so a counts load that started before the tap can
+// tell its answer is stale and must not overwrite the tap's result.
+const versions = new Map<string, number>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 function emit(key: string) {
@@ -60,6 +63,7 @@ async function flush() {
   pending.clear();
   for (let i = 0; i < keys.length; i += MAX_LIKE_KEYS) {
     const batch = keys.slice(i, i + MAX_LIKE_KEYS);
+    const startedAt = new Map(batch.map((k) => [k, versions.get(k) ?? 0]));
     try {
       const res = await fetch(
         `/api/music/likes?keys=${encodeURIComponent(batch.join(","))}`,
@@ -69,6 +73,7 @@ async function flush() {
       const data = (await res.json()) as { counts?: Record<string, number>; liked?: string[] };
       const liked = new Set(data.liked ?? []);
       for (const k of batch) {
+        if ((versions.get(k) ?? 0) !== startedAt.get(k)) continue; // tapped meanwhile
         set(k, { count: data.counts?.[k] ?? 0, liked: liked.has(k), loaded: true });
       }
     } catch {
@@ -83,6 +88,8 @@ export type ToggleResult = "ok" | "signin" | "error";
  *  visitor isn't signed in, so the button can send them to sign in. */
 export async function toggleMusicLike(key: string): Promise<ToggleResult> {
   const before = getLikeState(key);
+  const version = (versions.get(key) ?? 0) + 1;
+  versions.set(key, version);
   const optimistic: LikeState = {
     liked: !before.liked,
     count: Math.max(0, before.count + (before.liked ? -1 : 1)),
@@ -96,16 +103,17 @@ export async function toggleMusicLike(key: string): Promise<ToggleResult> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key }),
     });
+    const stale = versions.get(key) !== version; // a later tap owns the state
     if (res.status === 401) {
-      set(key, before);
+      if (!stale) set(key, before);
       return "signin";
     }
     if (!res.ok) throw new Error(String(res.status));
     const data = (await res.json()) as { liked: boolean; count: number };
-    set(key, { liked: data.liked, count: data.count, loaded: true });
+    if (!stale) set(key, { liked: data.liked, count: data.count, loaded: true });
     return "ok";
   } catch {
-    set(key, before);
+    if (versions.get(key) === version) set(key, before);
     return "error";
   }
 }

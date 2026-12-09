@@ -85,6 +85,8 @@ const client = read("src/components/MusicPageClient.tsx");
 expect("row titled Most liked this week", client.includes("Most liked this week"), true);
 expect("row hidden while searching", client.includes("!query.trim()"), true);
 expect("artist page shows the total", read("src/app/artists/[slug]/page.tsx").includes('data-testid="artist-like-total"'), true);
+const likesClient = read("src/lib/musicLikesClient.ts");
+expect("a counts load started before a tap cannot overwrite it", likesClient.includes("tapped meanwhile"), true);
 const route = read("src/app/api/music/likes/route.ts");
 expect("POST requires sign-in", route.includes("requireAuth(req)"), true);
 expect("POST checks the item is public", route.includes("isLikeableItem(target)"), true);

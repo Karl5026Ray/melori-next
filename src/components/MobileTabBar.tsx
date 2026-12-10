@@ -200,14 +200,23 @@ export default function MobileTabBar() {
       icon: <Music className="h-5 w-5" />,
       desc: "The full catalog",
     },
-    // MM Talent took the Artists slot (Karl, 9 Dec 2026); the artists now sit at
-    // the bottom of the MM Talent page, one scroll away.
-    {
-      label: TALENT_NAV_ITEM.label,
-      href: TALENT_NAV_ITEM.href,
-      icon: <Users className="h-5 w-5" />,
-      desc: "Creators & The Drop",
-    },
+    // MM Talent took the Artists slot for members (Karl, 9 Dec 2026); the
+    // artists now sit at the bottom of the MM Talent page, one scroll away.
+    // MM Talent is members-only, so signed-out visitors keep the public
+    // Artists directory here instead of hitting the sign-up wall.
+    user
+      ? {
+          label: TALENT_NAV_ITEM.label,
+          href: TALENT_NAV_ITEM.href,
+          icon: <Users className="h-5 w-5" />,
+          desc: "Creators & The Drop",
+        }
+      : {
+          label: "Artists",
+          href: "/artists",
+          icon: <Users className="h-5 w-5" />,
+          desc: "Browse artists",
+        },
     {
       label: "Radio",
       href: radioHref(Boolean(user)),

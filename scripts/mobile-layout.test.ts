@@ -51,10 +51,9 @@ check(
 // scripts/mm-talent.test.ts). The original guard stays: Profile must not come
 // back as a tile.
 check(
-  "MM Talent holds the old Artists quick tile slot and Profile has not come back",
-  nav.includes(
-    'label: TALENT_NAV_ITEM.label,\n      href: TALENT_NAV_ITEM.href,\n      icon: <Users className="h-5 w-5" />,\n      desc: "Creators & The Drop"',
-  ) && !nav.includes('label: "Profile"'),
+  "MM Talent holds the Artists slot for members (signed-out keep public Artists) and Profile has not come back",
+  /user\s*\?\s*\{\s*label: TALENT_NAV_ITEM\.label,\s*href: TALENT_NAV_ITEM\.href,[\s\S]{0,200}:\s*\{\s*label: "Artists",\s*href: "\/artists"/.test(nav) &&
+    !nav.includes('label: "Profile"'),
 );
 check(
   "Karl Ray's profile replaces Mission as a direct top-level M Menu item",

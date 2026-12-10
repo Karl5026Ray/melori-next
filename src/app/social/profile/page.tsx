@@ -7,6 +7,7 @@ import { Camera, Loader2, MapPin, Users } from "lucide-react";
 import EditProfileModal from "@/components/social/EditProfileModal";
 import WelcomeToPage from "@/components/social/profile/WelcomeToPage";
 import ProfileTabs from "@/components/social/profile/ProfileTabs";
+import { ProfileRadioSwitch } from "@/components/social/profile/ProfileRadio";
 import SocialMenuButton from "@/components/social/SocialMenuButton";
 import SocialLinks from "@/components/social/profile/SocialLinks";
 import ProfileContentModal from "@/components/social/profile/ProfileContentModal";
@@ -245,6 +246,10 @@ export default function ProfilePage() {
             <span className="text-melori-muted">Following</span>
           </div>
         </div>
+
+        {/* Radio on my page (migration 116): the same switch as on the
+            public profile, since "My Profile" links land here. */}
+        <ProfileRadioSwitch profileId={view.id} username={view.username} />
 
         {/* Tabbed profile experience: Reels · Photos · Liked · Shared · Saves ·
             Friends · Family · Birthday · Settings */}

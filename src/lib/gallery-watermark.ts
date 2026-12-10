@@ -72,9 +72,15 @@ export interface WatermarkedImages {
 // scratch — on a 12 MB phone photo that's 3× the decode cost and 3× the
 // peak memory. .clone() forks the decoded state so preview + thumb share
 // one decode.
+//
+// `watermark: false` makes the same preview + thumbnail with no stamp: used for
+// galleries whose photo_galleries.watermark_previews is off (the public
+// portfolio, Karl, 9 Dec 2026). Private client galleries keep the default.
 export async function generateWatermarkedImages(
   sourceBuffer: Buffer,
+  opts: { watermark?: boolean } = {},
 ): Promise<WatermarkedImages> {
+  const stamp = opts.watermark !== false;
   // failOn: "none" tolerates minor JPEG corruption we occasionally see from
   // Canon Camera Connect transfers — without it, sharp throws on the whole
   // file instead of decoding what it can.
@@ -93,7 +99,7 @@ export async function generateWatermarkedImages(
       fit: "inside",
       withoutEnlargement: true,
     })
-    .composite([{ input: watermarkSvg(previewWidth, previewHeight), blend: "over" }])
+    .composite(stamp ? [{ input: watermarkSvg(previewWidth, previewHeight), blend: "over" }] : [])
     .jpeg({ quality: 88, progressive: true, mozjpeg: true })
     .toBuffer();
 
@@ -107,7 +113,7 @@ export async function generateWatermarkedImages(
       fit: "inside",
       withoutEnlargement: true,
     })
-    .composite([{ input: watermarkSvg(thumbWidth, thumbHeight), blend: "over" }])
+    .composite(stamp ? [{ input: watermarkSvg(thumbWidth, thumbHeight), blend: "over" }] : [])
     .jpeg({ quality: 78 })
     .toBuffer();
 

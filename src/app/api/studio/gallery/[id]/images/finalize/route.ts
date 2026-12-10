@@ -113,7 +113,7 @@ export async function POST(
 
   const { data: gallery, error: galErr } = await supabase
     .from("photo_galleries")
-    .select("id, photographer_id")
+    .select("id, photographer_id, watermark_previews")
     .eq("id", galleryId)
     .maybeSingle();
 
@@ -142,8 +142,11 @@ export async function POST(
   const photographerId = gallery.photographer_id as string;
   const sourceKey = `${photographerId}/${galleryId}/${imageId}/source`;
   const storageKey = `${photographerId}/${galleryId}/${imageId}/original.jpg`;
-  const previewKey = `${photographerId}/${galleryId}/${imageId}/preview.jpg`;
-  const thumbnailKey = `${photographerId}/${galleryId}/${imageId}/thumb.jpg`;
+  // Clean galleries (watermark_previews off) name their previews "-clean" so the
+  // rebuild tool and the owner panel can tell stamped from unstamped at a glance.
+  const clean = gallery.watermark_previews === false;
+  const previewKey = `${photographerId}/${galleryId}/${imageId}/preview${clean ? "-clean" : ""}.jpg`;
+  const thumbnailKey = `${photographerId}/${galleryId}/${imageId}/thumb${clean ? "-clean" : ""}.jpg`;
 
   // Download the browser-uploaded raw file. Anything that ended up at the
   // temp path was authenticated via a signed URL scoped to this gallery,
@@ -197,7 +200,9 @@ export async function POST(
   let watermarked: { previewBuffer: Buffer; thumbnailBuffer: Buffer };
   try {
     originalJpeg = await normalizeOriginalJpeg(sourceBuffer);
-    watermarked = await generateWatermarkedImages(sourceBuffer);
+    watermarked = await generateWatermarkedImages(sourceBuffer, {
+      watermark: !clean,
+    });
   } catch (err) {
     console.error("finalize sharp failed", imageId, err);
     return NextResponse.json(

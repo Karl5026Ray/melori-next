@@ -192,7 +192,9 @@ export function isIPhoneUserAgent(ua: string | null | undefined): boolean {
   return typeof ua === "string" && /iPhone|iPad|iPod/.test(ua);
 }
 
-export const BANNER_DISMISS_KEY = "melori.androidBetaBanner.dismissed";
+// New key (2026-12-10): the strip changed from "join the beta" to "add to home
+// screen", so people who dismissed the old one get to see the new one once.
+export const BANNER_DISMISS_KEY = "melori.androidInstallBanner.dismissed";
 
 export function shouldShowAndroidBetaBanner(opts: {
   userAgent: string | null | undefined;

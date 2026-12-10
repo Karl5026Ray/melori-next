@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import FooterLinks from "@/components/FooterLinks";
 import { getSocialLinks, type SocialPlatform } from "@/lib/socialLinks";
+import { APP_STORE_URL } from "@/lib/appLinks";
 
 // Social icons. The destinations themselves live in src/lib/socialLinks.ts and
 // render only when a real profile exists — bare platform home pages ("https://
@@ -74,6 +75,29 @@ export default function Footer() {
           ))}
         </div>
         )}
+      </div>
+
+      {/* Get the app. Website only: native-app.css hides .web-only inside the
+          iOS/Android app, where pointing at the store would make no sense. */}
+      <div className="web-only border-t border-brand-border" data-get-the-app>
+        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <span className="text-sm font-semibold">Get the Melori app</span>
+          <a
+            href={APP_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download Melori Music on the App Store"
+            className="inline-flex w-fit items-center rounded-lg border border-white/80 bg-black px-3 py-1.5 leading-tight text-white transition-opacity hover:opacity-85"
+          >
+            <span className="flex flex-col">
+              <span className="text-[10px]">Download on the</span>
+              <span className="text-[15px] font-semibold">App Store</span>
+            </span>
+          </a>
+          <span className="text-xs text-text-secondary">
+            Android: add melori.org to your home screen. Google Play coming soon.
+          </span>
+        </div>
       </div>
 
       <div className="border-t border-brand-border">

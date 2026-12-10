@@ -1,17 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { isNativeApp } from "@/lib/native-app";
 import { BANNER_DISMISS_KEY, shouldShowAndroidBetaBanner } from "@/lib/androidBeta";
 
-type ClientInfo = { userAgent: string; nativeApp: boolean; dismissed: boolean };
+type ClientInfo = {
+  userAgent: string;
+  nativeApp: boolean;
+  dismissed: boolean;
+  installed: boolean;
+};
+
+/** Chrome's install event. Not in the DOM typings. */
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
 
 /**
- * A thin, dismissible strip for Android phones browsing the website — never
- * inside the native app (MeloriApp UA / window.Capacitor / data-native-app),
+ * A thin, dismissible strip for Android phones browsing the website: Melori
+ * isn't on Google Play yet, so it offers "Add to Home screen" instead. The site
+ * installs as an app (src/app/manifest.ts). Where Chrome hands us its install
+ * prompt, the button opens it; otherwise the strip says where the menu item is.
+ *
+ * Never inside the native app (MeloriApp UA / window.Capacitor /
+ * data-native-app), never once it is already installed (standalone display),
  * never on iOS or desktop, never on /android itself or /admin.
  *
  * Decided after mount only: the server render (and the first client render)
@@ -21,6 +36,8 @@ type ClientInfo = { userAgent: string; nativeApp: boolean; dismissed: boolean };
 export default function AndroidBetaBanner() {
   const pathname = usePathname();
   const [info, setInfo] = useState<ClientInfo | null>(null);
+  const [canPrompt, setCanPrompt] = useState(false);
+  const promptRef = useRef<InstallPromptEvent | null>(null);
 
   useEffect(() => {
     let dismissed = false;
@@ -35,10 +52,29 @@ export default function AndroidBetaBanner() {
     } catch {
       nativeApp = false;
     }
-    setInfo({ userAgent: navigator.userAgent, nativeApp, dismissed });
+    let installed = false;
+    try {
+      installed = window.matchMedia("(display-mode: standalone)").matches;
+    } catch {
+      installed = false;
+    }
+    setInfo({ userAgent: navigator.userAgent, nativeApp, dismissed, installed });
+
+    const onPrompt = (e: Event) => {
+      e.preventDefault(); // keep Chrome's own mini-bar away; our button opens it
+      promptRef.current = e as InstallPromptEvent;
+      setCanPrompt(true);
+    };
+    const onInstalled = () => setInfo((i) => (i ? { ...i, installed: true } : i));
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
 
-  if (!info || !shouldShowAndroidBetaBanner({ ...info, pathname })) return null;
+  if (!info || info.installed || !shouldShowAndroidBetaBanner({ ...info, pathname })) return null;
 
   const dismiss = () => {
     setInfo({ ...info, dismissed: true });
@@ -49,19 +85,42 @@ export default function AndroidBetaBanner() {
     }
   };
 
+  const install = async () => {
+    const evt = promptRef.current;
+    if (!evt) return;
+    promptRef.current = null;
+    setCanPrompt(false);
+    try {
+      await evt.prompt();
+      await evt.userChoice;
+    } catch {
+      // the browser refused; the menu route in the text still works
+    }
+  };
+
   return (
-    <div
-      data-android-beta-banner
-      className="bg-brand-surface border-b border-brand-border text-sm"
-    >
+    <div data-android-install-banner className="bg-brand-surface border-b border-brand-border text-sm">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
-        <Link
-          href="/android?src=banner"
-          className="flex-1 min-w-0 text-[13px] leading-snug text-text-secondary hover:text-text-primary"
-        >
-          Get the Melori Android app early{" "}
-          <span className="font-semibold text-brand-primary">→ Join the beta</span>
-        </Link>
+        <p className="flex-1 min-w-0 text-[13px] leading-snug text-text-secondary">
+          {canPrompt ? (
+            <>Put Melori on your home screen. Google Play coming soon.</>
+          ) : (
+            <>
+              Get the Melori app: tap <span className="font-semibold text-text-primary">⋮</span>, then{" "}
+              <span className="font-semibold text-brand-primary">Add to Home screen</span>. Google Play coming
+              soon.
+            </>
+          )}
+        </p>
+        {canPrompt && (
+          <button
+            type="button"
+            onClick={install}
+            className="shrink-0 rounded-full bg-brand-primary px-3 py-1 text-[13px] font-semibold text-black hover:opacity-90"
+          >
+            Install
+          </button>
+        )}
         <button
           type="button"
           onClick={dismiss}

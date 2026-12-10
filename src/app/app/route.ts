@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { appLinkTarget } from "@/lib/appLinks";
 
 // GET /app — the one link printed on flyers and QR codes. iPhone → App Store,
-// Android → Play (or the beta signup until Play is public), anything else →
+// Android → Play (or the website until Play is public), anything else →
 // the site. See src/lib/appLinks.ts. Public: listed in PUBLIC_EXACT
 // (src/proxy.ts), or a stranger scanning a flyer would meet the signup door.
 export const dynamic = "force-dynamic";

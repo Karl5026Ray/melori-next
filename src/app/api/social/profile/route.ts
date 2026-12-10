@@ -180,6 +180,17 @@ export async function PATCH(req: NextRequest) {
       update.social_links = cleaned;
     }
   }
+  if ("page_radio" in body) {
+    // Radio on my page (migration 116): visitors hear this member's songs
+    // after their first tap.
+    if (typeof body.page_radio !== "boolean") {
+      return NextResponse.json(
+        { error: "page_radio must be true or false" },
+        { status: 400 },
+      );
+    }
+    update.page_radio = body.page_radio;
+  }
   if ("notifications_email" in body) {
     if (typeof body.notifications_email !== "boolean") {
       return NextResponse.json(

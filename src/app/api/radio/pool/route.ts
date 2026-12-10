@@ -6,6 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // GET /api/radio/pool?mode=foryou|all[&clean=1]
 //
 // `clean=1` drops tracks marked explicit (the homepage hero asks for this,
@@ -53,6 +55,21 @@ export async function GET(request: Request) {
     const mode = url.searchParams.get("mode") === "foryou" ? "foryou" : "all";
     const clean = url.searchParams.get("clean") === "1";
     const keep = (t: { explicit?: boolean }) => !clean || !t.explicit;
+
+    // `owner=<profile uuid>`: one member's own songs, for the radio on their
+    // profile page (migration 116). Same published, moderated pool, filtered
+    // to the tracks that profile owns. An empty list tells the page to fall
+    // back to Melori Radio.
+    const owner = url.searchParams.get("owner");
+    if (owner !== null) {
+      if (!UUID_RE.test(owner)) {
+        return NextResponse.json({ error: "owner must be a profile id" }, { status: 400 });
+      }
+      const tracks = (await getRadioPool()).filter(
+        (t) => t.ownerProfileId === owner && keep(t),
+      );
+      return NextResponse.json({ tracks, personalized: false, mode: "owner", clean });
+    }
 
     if (mode === "all") {
       const tracks = (await getRadioPool()).filter(keep);

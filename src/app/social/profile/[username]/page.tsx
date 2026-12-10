@@ -18,6 +18,7 @@ import { RoleBadge } from "@/components/social/talent/RoleBadge";
 import ProfileContentModal from "@/components/social/profile/ProfileContentModal";
 import type { TileContent } from "@/components/social/profile/ProfileContentTile";
 import { Loader2 } from "lucide-react";
+import { ProfileRadioBar, ProfileRadioSwitch } from "@/components/social/profile/ProfileRadio";
 
 type PublicProfile = {
   id: string;
@@ -31,6 +32,7 @@ type PublicProfile = {
   followers_count: number;
   following_count: number;
   social_links: SocialLink[] | null;
+  page_radio?: boolean | null;
 };
 
 type ViewerState = {
@@ -226,6 +228,14 @@ export default function PublicProfilePage() {
           <span className="text-melori-muted">Following</span>
         </div>
       </div>
+
+      {/* Radio on this page (migration 116): the owner's switch, or the
+          visitor's bar when the owner turned it on. */}
+      {viewer?.isSelf ? (
+        <ProfileRadioSwitch profileId={profile.id} initialOn={!!profile.page_radio} />
+      ) : profile.page_radio ? (
+        <ProfileRadioBar profileId={profile.id} displayName={profile.display_name} />
+      ) : null}
 
       {/* Public tab bar: owner-only tabs (Liked/Saves/Family/Settings) are
           hidden automatically by the tabs endpoint's isOwner flag. */}

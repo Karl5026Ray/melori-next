@@ -226,15 +226,23 @@ export default function GalleryViewer({
   // While a category is open: start it at the top, stop the page behind it
   // scrolling, and let Escape close it (the lightbox handles its own keys).
   const categoryScrollRef = useRef<HTMLDivElement | null>(null);
+  // Keyed on the group actually being on screen, not just openKey: deleting the
+  // last photo in a category removes the group while openKey still points at it.
+  const shownKey = openGroup?.key ?? null;
   useEffect(() => {
-    if (!openKey) return;
+    if (!shownKey) return;
     categoryScrollRef.current?.scrollTo({ top: 0 });
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [openKey]);
+  }, [shownKey]);
+
+  // A category that emptied out (last photo deleted) closes itself.
+  useEffect(() => {
+    if (openKey && !openGroup) setOpenKey(null);
+  }, [openKey, openGroup]);
 
   // Keep the address bar in sync with the open folder so the page can always be
   // shared or reloaded as-is. replaceState avoids a navigation (and the RSC
@@ -453,9 +461,13 @@ export default function GalleryViewer({
           onKeyDown={(e) => {
             if (e.key === "Escape" && activeIndex === null) backToMain();
           }}
-          className="fixed inset-0 z-[70] overflow-y-auto bg-brand-background"
+          className="fixed inset-0 z-[75] overflow-y-auto bg-brand-background"
         >
-          <div className="sticky top-0 z-10 border-b border-brand-border bg-brand-background/95 backdrop-blur">
+          {/* Karl, 9 Dec 2026: in the app the back arrow sat under the phone's clock and
+              couldn't be tapped, worst with the phone turned on its side, where the
+              notch moves to the left edge. The bar now clears the status bar and
+              the notch on every side. */}
+          <div className="sticky top-0 z-10 border-b border-brand-border bg-brand-background/95 pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] backdrop-blur">
             <div className="mx-auto flex max-w-6xl items-center gap-2 px-2 py-2 sm:px-4">
               <button
                 type="button"
@@ -543,6 +555,16 @@ export default function GalleryViewer({
                         </figure>
                       ))}
                     </div>
+          </div>
+          {/* A long, easy-to-hit way back at the bottom too (above the home bar). */}
+          <div className="sticky bottom-0 z-10 border-t border-brand-border bg-brand-background/95 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] pl-[calc(env(safe-area-inset-left,0px)+1rem)] pr-[calc(env(safe-area-inset-right,0px)+1rem)] pt-3 backdrop-blur">
+            <button
+              type="button"
+              onClick={backToMain}
+              className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-brand-primary text-base font-semibold text-white focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ArrowLeft className="h-5 w-5" /> Back to all photos
+            </button>
           </div>
         </div>
       )}

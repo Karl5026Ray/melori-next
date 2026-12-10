@@ -45,11 +45,15 @@ check(
 // longer first — Music leads the row now — but the thing this was
 // really guarding is that Profile does not come back as a tile, since "You" in
 // the bottom tab bar already goes there.
+// Superseded 9 Dec 2026 (Karl): "MM Talent can be where Artist link is... add
+// the artist links at the bottom of the Talent page." MM Talent now holds the
+// Artists tile's slot (artists live at the bottom of /social/talent, pinned in
+// scripts/mm-talent.test.ts). The original guard stays: Profile must not come
+// back as a tile.
 check(
-  "Artists is an M Menu quick tile and Profile has not come back",
-  nav.includes(
-    'label: "Artists",\n      href: "/artists",\n      icon: <Users className="h-5 w-5" />,\n      desc: "Browse artists"',
-  ) && !nav.includes('label: "Profile"'),
+  "MM Talent holds the Artists slot for members (signed-out keep public Artists) and Profile has not come back",
+  /user\s*\?\s*\{\s*label: TALENT_NAV_ITEM\.label,\s*href: TALENT_NAV_ITEM\.href,[\s\S]{0,200}:\s*\{\s*label: "Artists",\s*href: "\/artists"/.test(nav) &&
+    !nav.includes('label: "Profile"'),
 );
 check(
   "Karl Ray's profile replaces Mission as a direct top-level M Menu item",
@@ -59,7 +63,8 @@ check(
     nav.includes("{renderTile(karlLink)}") &&
     !nav.includes('href: "/mission"') &&
     !nav.includes('label: "More"') &&
-    nav.match(/label: "Artists"/g)?.length === 1,
+    // No duplicate Artists tile (the one tile became MM Talent on 9 Dec 2026).
+    (nav.match(/label: "Artists"/g)?.length ?? 0) <= 1,
 );
 // THE M MENU. Karl, 2026-09-07: "the store is still in the M menu, place home
 // there with all of the music."

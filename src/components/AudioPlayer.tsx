@@ -9,6 +9,8 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 import { formatTime } from "@/lib/format";
 import { isMediaRoomRoute } from "@/lib/mediaRoomRoute";
 import { useTransportVisible } from "@/components/player/useTransportVisible";
+import ShareButton from "@/components/ShareButton";
+import { songShare } from "@/lib/songLinks";
 
 function PlayPauseIcon({ playing }: { playing: boolean }) {
   if (playing) {
@@ -245,6 +247,21 @@ function DesktopBar() {
               )}
               <span className="hidden text-xs font-semibold sm:inline">Radio</span>
             </button>
+
+            {/* Share the song that's playing (Karl, 10 Dec 2026): copy its link
+                for The Drop, or send it anywhere. Hidden for host clips. */}
+            {(() => {
+              const share = current ? songShare(current) : null;
+              return share ? (
+                <ShareButton
+                  url={share.url}
+                  title={share.title}
+                  text={share.text}
+                  label={`Share ${share.title}`}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-brand-primary"
+                />
+              ) : null;
+            })()}
 
             {/* Volume — hidden on very small screens */}
             <div className="ml-1 hidden items-center gap-2 sm:flex">

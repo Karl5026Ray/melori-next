@@ -1,6 +1,6 @@
 import Link from "next/link";
 import MusicLikeButton from "@/components/MusicLikeButton";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getArtistRefsByProfileId } from "@/lib/catalog";
 import StudioTrackPlayButton from "./StudioTrackPlayButton";
@@ -68,6 +68,26 @@ async function getPublishedStudioTrack(
   return { ...(raw as StudioTrackDetail), profile };
 }
 
+// Catalog songs (legacy `tracks`, numeric ids) have no page of their own; the
+// share link /music/<id> (src/lib/songLinks.ts) forwards to the song's album.
+// Same publish + moderation gates as the stream route, so an unpublished or
+// flagged song 404s instead of revealing its album.
+async function legacyAlbumPath(id: string): Promise<string | null> {
+  if (!/^\d{1,12}$/.test(id)) return null;
+  const supabase = getSupabaseAdmin();
+  const { data } = await supabase
+    .from("tracks")
+    .select("id, release:releases!inner(slug, is_published)")
+    .eq("id", Number(id))
+    .eq("is_published", true)
+    .or("moderation_status.is.null,moderation_status.eq.clean")
+    .maybeSingle();
+  const rel = data ? (data as unknown as { release: { slug: string | null; is_published: boolean } | { slug: string | null; is_published: boolean }[] }).release : null;
+  const r = Array.isArray(rel) ? rel[0] : rel;
+  if (!r || r.is_published === false || !r.slug) return null;
+  return `/albums/${encodeURIComponent(r.slug)}`;
+}
+
 function formatDuration(seconds: number | null): string {
   if (!seconds || seconds <= 0) return "";
   const m = Math.floor(seconds / 60);
@@ -81,6 +101,11 @@ export default async function StudioTrackPage(
   }
 ) {
   const params = await props.params;
+  if (/^\d+$/.test(params.id)) {
+    const album = await legacyAlbumPath(params.id);
+    if (album) redirect(album);
+    notFound();
+  }
   const track = await getPublishedStudioTrack(params.id);
   if (!track) notFound();
 

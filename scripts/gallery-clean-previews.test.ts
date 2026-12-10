@@ -38,6 +38,8 @@ check(/generateWatermarkedImages\(source, \{ watermark: false \}\)/.test(rebuild
 check(/fail\("no clean original on file"\)/.test(rebuild) && /fail\("clean original could not be found"\)/.test(rebuild), "missing originals are reported, not patched");
 check(!/inpaint|remove.?watermark.?pixels|blur\(/i.test(rebuild), "no software 'cleaning' of watermarked pixels");
 
+check(/gallery\.cover_image_key === row\.thumbnail_key[\s\S]{0,200}update\(\{ cover_image_key: coverNext \}\)/.test(rebuild), "gallery cover follows its photo to the clean copy");
+
 console.log("new uploads");
 const lib = read("src/lib/gallery-watermark.ts");
 check(/const stamp = opts\.watermark !== false;/.test(lib) && (lib.match(/stamp \?/g) ?? []).length === 2, "pipeline can skip the stamp on preview and thumbnail");

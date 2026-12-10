@@ -44,7 +44,7 @@ export async function POST(
   const supabase = getSupabaseAdmin();
   const { data: gallery } = await supabase
     .from("photo_galleries")
-    .select("id, photographer_id, watermark_previews")
+    .select("id, photographer_id, watermark_previews, cover_image_key")
     .eq("id", galleryId)
     .maybeSingle();
   if (!gallery) return NextResponse.json({ error: "Gallery not found" }, { status: 404 });
@@ -103,6 +103,22 @@ export async function POST(
         .update({ preview_key: keys.preview, thumbnail_key: keys.thumbnail })
         .eq("id", row.id);
       if (updErr) throw new Error(updErr.message);
+      // The gallery cover is stored as a preview/thumbnail key; follow the photo
+      // to its clean copy so cover cards don't stay stamped.
+      const coverNext =
+        gallery.cover_image_key === row.thumbnail_key
+          ? keys.thumbnail
+          : gallery.cover_image_key === row.preview_key
+            ? keys.preview
+            : null;
+      if (coverNext) {
+        const { error: covErr } = await supabase
+          .from("photo_galleries")
+          .update({ cover_image_key: coverNext })
+          .eq("id", galleryId);
+        if (covErr) throw new Error(covErr.message);
+        gallery.cover_image_key = coverNext;
+      }
       processed++;
     } catch (e) {
       fail(`could not rebuild: ${(e as Error).message}`.slice(0, 200));

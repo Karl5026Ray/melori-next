@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { canOpenShareSheet, shareLink } from "@/lib/nativeShare";
+import { copyText } from "@/lib/songLinks";
 
 /**
  * ShareButton — a compact "share" arrow that lets a visitor share the Melori
@@ -29,6 +30,8 @@ interface ShareButtonProps {
   text?: string;
   // Accessible label for the trigger button.
   label?: string;
+  // Replaces the trigger's default round-border styling (the player bars).
+  className?: string;
 }
 
 export default function ShareButton({
@@ -36,6 +39,7 @@ export default function ShareButton({
   title,
   text,
   label,
+  className,
 }: ShareButtonProps = {}) {
   const SHARE_URL = url ?? DEFAULT_URL;
   const SHARE_TITLE = title ?? DEFAULT_TITLE;
@@ -45,9 +49,11 @@ export default function ShareButton({
   const [copied, setCopied] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [coords, setCoords] = useState<{ top: number; left: number } | null>(
-    null,
-  );
+  // `bottom` instead of `top` when the menu opens upward (a trigger in a
+  // bar at the bottom of the screen, like the player).
+  const [coords, setCoords] = useState<
+    { top?: number; bottom?: number; left: number } | null
+  >(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -68,7 +74,12 @@ export default function ShareButton({
         Math.max(8, r.left + r.width / 2 - MENU_W / 2),
         window.innerWidth - MENU_W - 8,
       );
-      setCoords({ top: r.bottom + 8, left });
+      const openUp = r.top > window.innerHeight / 2;
+      setCoords(
+        openUp
+          ? { bottom: window.innerHeight - r.top + 8, left }
+          : { top: r.bottom + 8, left },
+      );
     };
     place();
     window.addEventListener("resize", place);
@@ -120,12 +131,11 @@ export default function ShareButton({
   };
 
   const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(SHARE_URL);
+    // copyText falls back to a hidden textarea where the Clipboard API is
+    // missing or refused (some app webviews).
+    if (await copyText(SHARE_URL)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard blocked — leave the link visible for manual copy.
     }
   };
 
@@ -154,7 +164,10 @@ export default function ShareButton({
         aria-label={ARIA_LABEL}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border text-text-primary transition-colors hover:bg-white/5"
+        className={
+          className ??
+          "flex h-11 w-11 items-center justify-center rounded-full border border-brand-border text-text-primary transition-colors hover:bg-white/5"
+        }
       >
         {/* Share arrow icon */}
         <svg
@@ -184,7 +197,7 @@ export default function ShareButton({
         <div
           ref={menuRef}
           role="menu"
-          style={{ position: "fixed", top: coords.top, left: coords.left, width: MENU_W }}
+          style={{ position: "fixed", top: coords.top, bottom: coords.bottom, left: coords.left, width: MENU_W }}
           className="z-[100] rounded-2xl border border-brand-border bg-brand-surface p-2 shadow-xl"
         >
           <p className="px-2 py-1 text-xs font-semibold text-text-secondary">

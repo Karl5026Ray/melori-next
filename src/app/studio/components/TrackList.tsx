@@ -1,5 +1,7 @@
 "use client";
 
+import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { songUrl } from "@/lib/songLinks";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { authFetch } from "@/lib/authClient";
@@ -436,6 +438,15 @@ export default function TrackList() {
                         >
                           View
                         </Link>
+                        {/* Copy the song's link for The Drop or anywhere else
+                            (Karl, 10 Dec 2026). Published songs only: a draft's
+                            page 404s for everyone else. */}
+                        {track.status === "published" && (
+                          <CopyLinkButton
+                            url={songUrl(`/music/${track.id}`)}
+                            className="rounded-lg px-3 py-2 text-sm sm:px-4"
+                          />
+                        )}
                         <button
                           onClick={() => deleteTrack(track.id, track.title)}
                           disabled={deletingId === track.id}

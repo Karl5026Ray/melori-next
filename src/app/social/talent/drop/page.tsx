@@ -12,6 +12,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/social/providers/AuthProvider";
 import { DropCard } from "@/components/social/talent/DropCard";
 import { DROP_META, type TalentDrop } from "@/components/social/talent/types";
+import { CopyLinkButton } from "@/components/CopyLinkButton";
 
 type Kind = TalentDrop["kind"];
 type Filter = "all" | Kind;
@@ -20,11 +21,64 @@ const KINDS: Kind[] = ["song", "event", "video"];
 const input =
   "h-11 w-full rounded-xl border border-melori-border bg-black px-3 text-sm text-melori-text placeholder:text-melori-muted";
 
+type MySong = { key: string; title: string; artist: string | null; cover: string | null; path: string; url: string };
+
+// Your own published songs, one tap to fill the song form (Karl, 10 Dec 2026:
+// "needs to be easier"). Copy link sends the same link anywhere else.
+function MySongs({ onPick, picked }: { onPick: (s: MySong) => void; picked: string | null }) {
+  const [songs, setSongs] = useState<MySong[] | null>(null);
+  useEffect(() => {
+    let active = true;
+    authFetch("/api/social/talent/my-songs", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { songs: [] }))
+      .then((d: { songs?: MySong[] }) => active && setSongs(d.songs ?? []))
+      .catch(() => active && setSongs([]));
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (!songs) return <p className="text-xs text-melori-muted">Loading your songs…</p>;
+  if (!songs.length)
+    return (
+      <p className="text-xs text-melori-muted">
+        No published songs yet. Play any song on Melori and tap its share button to copy the link, then paste it below.
+      </p>
+    );
+  return (
+    <div>
+      <p className="mb-1.5 text-sm">Pick one of your songs</p>
+      <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto">
+        {songs.map((s) => (
+          <li
+            key={s.key}
+            className={`flex items-center gap-2 rounded-xl border p-2 ${
+              picked === s.key ? "border-[#FF7A1A]" : "border-melori-border"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.cover || "/favicon.png"} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
+            <span className="min-w-0 flex-1 truncate text-sm">{s.title}</span>
+            <CopyLinkButton url={s.url} label="Copy" />
+            <button
+              type="button"
+              onClick={() => onPick(s)}
+              className="rounded-full bg-[#FF7A1A] px-3 py-1.5 text-xs font-semibold text-black"
+            >
+              {picked === s.key ? "Picked" : "Use"}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Composer({ kind, onDone, onCancel }: { kind: Kind; onDone: (d: TalentDrop) => void; onCancel: () => void }) {
   const [f, setF] = useState<Record<string, string>>({});
   const [flyer, setFlyer] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
@@ -70,10 +124,26 @@ function Composer({ kind, onDone, onCancel }: { kind: Kind; onDone: (d: TalentDr
       <p className="text-[11px] font-bold tracking-widest" style={{ color: meta.color }}>{meta.tag}</p>
       {kind === "song" && (
         <>
-          <label className="text-sm">Song title<input required maxLength={120} className={input} onChange={set("title")} /></label>
+          <MySongs
+            picked={picked}
+            onPick={(s) => {
+              setPicked(s.key);
+              setF((p) => ({ ...p, title: s.title, link: s.url }));
+            }}
+          />
+          <label className="text-sm">Song title<input required maxLength={120} className={input} value={f.title ?? ""} onChange={set("title")} /></label>
           <label className="text-sm">
             Link to it on Melori
-            <input required className={input} placeholder="melorimusic.org/albums/…" onChange={set("link")} />
+            <input
+              required
+              className={input}
+              placeholder="Paste a song link, e.g. melorimusic.org/music/…"
+              value={f.link ?? ""}
+              onChange={(e) => {
+                setPicked(null);
+                set("link")(e);
+              }}
+            />
           </label>
         </>
       )}

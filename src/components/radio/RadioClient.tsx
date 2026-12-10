@@ -34,6 +34,8 @@ import AddToPlaylistSheet from "@/components/radio/AddToPlaylistSheet";
 import type { RadioTrack } from "@/lib/data";
 import { nextSong, stripVoice } from "@/lib/radioHosts";
 import { showSlug } from "@/lib/showsShared";
+import ShareButton from "@/components/ShareButton";
+import { songShare } from "@/lib/songLinks";
 
 type Mode = "foryou" | "all" | "playlists" | "shows";
 
@@ -192,6 +194,7 @@ export default function RadioClient() {
   const next = tuned ? nextSong(queue, index) : null;
   // Before tuning in, preview the first track of the loaded pool.
   const display = (tuned ? current : null) ?? pool[0] ?? null;
+  const shareNow = display ? songShare(display) : null;
   const audible = !muted && volume > 0;
   // Transport readouts belong to the on-air station only — before tuning in
   // they'd otherwise show the progress of whatever else the player last held.
@@ -381,6 +384,19 @@ export default function RadioClient() {
                     >
                       <ListPlus className="h-5 w-5" />
                     </button>
+                  )}
+                  {/* Share the song on air (Karl, 10 Dec 2026): copy its
+                      link for The Drop, or send it anywhere. */}
+                  {shareNow && (
+                    <div className="absolute bottom-3 right-3">
+                      <ShareButton
+                        url={shareNow.url}
+                        title={shareNow.title}
+                        text={shareNow.text}
+                        label={`Share ${shareNow.title}`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition-colors hover:bg-brand-primary"
+                      />
+                    </div>
                   )}
                 </div>
 

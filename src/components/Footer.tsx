@@ -95,7 +95,7 @@ export default function Footer() {
             </span>
           </a>
           <span className="text-xs text-text-secondary">
-            Android: add melori.org to your home screen. Google Play coming soon.
+            Android: open melorimusic.org in Chrome, tap ⋮, then Add to Home screen. Google Play coming soon.
           </span>
         </div>
       </div>

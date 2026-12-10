@@ -52,13 +52,17 @@ export default function AndroidBetaBanner() {
     } catch {
       nativeApp = false;
     }
+    // melori.org is the signup door, a separate origin from the app (see
+    // src/proxy.ts). Installing it would put the door, not Melori, on the
+    // home screen, so the strip only runs on the app's own domain.
+    const onDoorHost = /^(www\.)?melori\.org$/i.test(window.location.hostname);
     let installed = false;
     try {
       installed = window.matchMedia("(display-mode: standalone)").matches;
     } catch {
       installed = false;
     }
-    setInfo({ userAgent: navigator.userAgent, nativeApp, dismissed, installed });
+    setInfo({ userAgent: navigator.userAgent, nativeApp, dismissed: dismissed || onDoorHost, installed });
 
     const onPrompt = (e: Event) => {
       e.preventDefault(); // keep Chrome's own mini-bar away; our button opens it

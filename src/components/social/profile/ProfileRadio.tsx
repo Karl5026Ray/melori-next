@@ -77,8 +77,16 @@ export function ProfileRadioBar({
   profileId: string;
   displayName: string;
 }) {
-  const { playRadio, unlockPlayback, togglePlay, isPlaying, radioMode, radioStationKey, current } =
-    usePlayer();
+  const {
+    playRadio,
+    unlockPlayback,
+    togglePlay,
+    stopRadio,
+    isPlaying,
+    radioMode,
+    radioStationKey,
+    current,
+  } = usePlayer();
   const key = pageRadioKey(profileId);
   const [station, setStation] = useState<Station | null>(null);
   const [off, setOff] = useState(false);
@@ -196,7 +204,10 @@ export function ProfileRadioBar({
         onClick={() => {
           doneRef.current = true;
           writeOff(profileId);
-          if (onAir && isPlaying) togglePlay();
+          // Stop it even while the first song is still loading, so it can't
+          // start after the bar is gone (PlayerProvider drops a load that a
+          // newer selection, stopRadio included, has superseded).
+          if (onAir) stopRadio();
           setOff(true);
         }}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-melori-muted hover:bg-melori-purple/10"
@@ -209,14 +220,20 @@ export function ProfileRadioBar({
 
 // ---------------------------------------------------------------- owner switch
 
+// `initialOn` comes from the public profile read. Pages that don't have it
+// (/social/profile, whose user row comes from AuthProvider's fixed column
+// list) pass `username` instead and the switch reads it from the server route.
 export function ProfileRadioSwitch({
   profileId,
   initialOn,
+  username,
 }: {
   profileId: string;
-  initialOn: boolean;
+  initialOn?: boolean;
+  username?: string;
 }) {
-  const [on, setOn] = useState(initialOn);
+  const [on, setOn] = useState(!!initialOn);
+  const [ready, setReady] = useState(initialOn !== undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [songCount, setSongCount] = useState<number | null>(null);
@@ -233,6 +250,22 @@ export function ProfileRadioSwitch({
       active = false;
     };
   }, [profileId]);
+
+  useEffect(() => {
+    if (initialOn !== undefined || !username) return;
+    let active = true;
+    authFetch(`/api/social/profile/${encodeURIComponent(username)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { profile?: { page_radio?: boolean | null } } | null) => {
+        if (!active) return;
+        setOn(!!d?.profile?.page_radio);
+        setReady(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [initialOn, username]);
 
   const flip = async () => {
     const next = !on;
@@ -253,6 +286,8 @@ export function ProfileRadioSwitch({
       setSaving(false);
     }
   };
+
+  if (!ready) return null;
 
   const hint = !on
     ? "Off. Visitors to your page hear nothing."

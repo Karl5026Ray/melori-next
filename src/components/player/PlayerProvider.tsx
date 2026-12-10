@@ -681,6 +681,9 @@ export default function PlayerProvider({
       // A genuine load starts a new listen, so the previous one's play-count
       // bookkeeping is spent — replaying a track later counts again.
       countedRef.current.clear();
+      // A newer selection made while this load awaits its signed URL (another
+      // song, another station, or stopRadio) wins: this one must not start.
+      const gen = selectionGenRef.current;
       try {
         if (isVoice(track)) {
           // A host clip is a static file of our own — no signed URL to fetch.
@@ -711,6 +714,7 @@ export default function PlayerProvider({
         if (!res.ok) throw new Error("stream request failed");
         const data: { url?: string } = await res.json();
         if (!data.url) throw new Error("no stream url");
+        if (selectionGenRef.current !== gen) return;
 
         audio.src = data.url;
         // Read the src back rather than storing `data.url`: the setter resolves

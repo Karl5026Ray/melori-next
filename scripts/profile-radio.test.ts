@@ -73,5 +73,12 @@ check(/lim\.volume\.gain\.value = v;/.test(player) && !/audio\.volume = volume;/
 check(/audio\.muted \|\| volumeRef\.current === 0/.test(player), "play counting reads the listener's volume, not the element's");
 check(/lim\.ctx\.state !== "running"\) void lim\.ctx\.resume/.test(player), "a suspended limiter is resumed on play");
 
+// --- review fixes (PR #550) --------------------------------------------------
+check(/if \(onAir\) stopRadio\(\);/.test(comp), "X stops this page's station even while its first song loads");
+check(/const gen = selectionGenRef\.current;/.test(player) && /if \(!data\.url\) throw new Error\("no stream url"\);\s*if \(selectionGenRef\.current !== gen\) return;/.test(player), "a load superseded by a newer selection (or stopRadio) never starts");
+const mine = read("src/app/social/profile/page.tsx");
+check(/<ProfileRadioSwitch profileId=\{view\.id\} username=\{view\.username\} \/>/.test(mine), "the switch is also on /social/profile, where My Profile links go");
+check(!/page_radio/.test(read("src/components/social/providers/AuthProvider.tsx")), "AuthProvider's column list is untouched (an unknown column there signs everyone out)");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

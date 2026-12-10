@@ -11,6 +11,7 @@ import {
 import { authHeaders } from "@/lib/authClient";
 import { supabase } from "@/lib/supabase";
 import { maybeRequestReview } from "@/lib/appReview";
+import { attachLimiter, limiterSupported, type Limiter } from "@/lib/audioLimiter";
 import {
   isVoice,
   parseManifest,
@@ -234,6 +235,15 @@ export default function PlayerProvider({
   children: React.ReactNode;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Loudness limiter (src/lib/audioLimiter.ts). `limiterOkRef` is decided once,
+  // when the element is created; the graph itself is built on the first user
+  // gesture. While a limiter is attached the element stays at volume 1 and the
+  // listener's volume lives on limiterRef.current.volume.
+  const limiterOkRef = useRef(false);
+  const limiterRef = useRef<Limiter | null>(null);
+  // Mirrors `volume` for code that runs outside React's render (the element's
+  // event handlers and the gesture path).
+  const volumeRef = useRef(DEFAULT_VOLUME);
   // Tracks which track's signed URL is currently loaded into the <audio>.
   // Key of the track whose signed URL is loaded into the <audio>. Uses the
   // composite trackKey() so legacy and studio ids never collide.
@@ -376,7 +386,14 @@ export default function PlayerProvider({
   // makes ordering irrelevant: whoever needs the element first creates it.
   const getAudio = useCallback((): HTMLAudioElement | null => {
     if (typeof window === "undefined") return null;
-    if (!audioRef.current) audioRef.current = new Audio();
+    if (!audioRef.current) {
+      const el = new Audio();
+      // CORS mode must be set before the first src, or Web Audio would later
+      // output silence for that audio. Only where the limiter can run.
+      limiterOkRef.current = limiterSupported();
+      if (limiterOkRef.current) el.crossOrigin = "anonymous";
+      audioRef.current = el;
+    }
     const audio = audioRef.current;
     if (wiredRef.current) return audio;
     wiredRef.current = true;
@@ -407,7 +424,7 @@ export default function PlayerProvider({
       const key = loadedIdRef.current;
       if (!key || countedRef.current.has(key)) return;
       if (audio.src.startsWith("blob:")) return;
-      if (audio.muted || audio.volume === 0) return;
+      if (audio.muted || volumeRef.current === 0) return;
       const trackId = legacyIdFromKey(key);
       if (trackId === null) return;
 
@@ -436,6 +453,9 @@ export default function PlayerProvider({
       }
     };
     const onPlay = () => {
+      // A suspended limiter would play silence: wake it on every play.
+      const lim = limiterRef.current;
+      if (lim && lim.ctx.state !== "running") void lim.ctx.resume().catch(() => undefined);
       if (!isRealTrack()) return;
       setIsPlaying(true);
     };
@@ -498,12 +518,44 @@ export default function PlayerProvider({
     getAudio();
   }, [getAudio]);
 
+  // Set the listener's volume wherever it lives: on the limiter's gain node when
+  // one is attached (the element then stays at 1), else on the element.
+  const applyVolume = useCallback((audio: HTMLAudioElement, v: number) => {
+    const lim = limiterRef.current;
+    if (lim) {
+      audio.volume = 1;
+      lim.volume.gain.value = v;
+    } else {
+      audio.volume = v;
+    }
+  }, []);
+
+  // Build the limiter on the first user gesture and resume it on every one.
+  // Called from unlockPlayback, which every gesture-driven play path calls.
+  const engageLimiter = useCallback(() => {
+    if (!limiterOkRef.current) return;
+    if (limiterRef.current) {
+      if (limiterRef.current.ctx.state !== "running")
+        void limiterRef.current.ctx.resume().catch(() => undefined);
+      return;
+    }
+    const audio = getAudio();
+    if (!audio || !limiterOkRef.current) return;
+    limiterRef.current = attachLimiter(audio, volumeRef.current);
+    // Failed to build: never try again this session; play direct.
+    if (!limiterRef.current) {
+      limiterOkRef.current = false;
+      audio.volume = volumeRef.current;
+    }
+  }, [getAudio]);
+
   // Prime the element for programmatic playback from inside a real user gesture.
   // The first gesture of the session plays a 1-sample silent clip, which grants
   // the element session-long permission so our await-then-play load path works
   // on iOS. No-op once unlocked, and never interrupts a track that's already
   // playing.
   const unlockPlayback = useCallback(() => {
+    engageLimiter();
     if (unlockedRef.current) return;
     const audio = getAudio();
     if (!audio) return;
@@ -539,7 +591,7 @@ export default function PlayerProvider({
     } catch {
       restoreMuted();
     }
-  }, [getAudio]);
+  }, [getAudio, engageLimiter]);
 
   // --- restore last track + volume from localStorage (paused; no autoplay) ---
   useEffect(() => {
@@ -585,7 +637,8 @@ export default function PlayerProvider({
 
   // --- keep <audio> volume in sync + persist ---
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume;
+    volumeRef.current = volume;
+    if (audioRef.current) applyVolume(audioRef.current, volume);
     if (typeof window !== "undefined") {
       try {
         window.localStorage.setItem(VOLUME_KEY, String(volume));
@@ -593,7 +646,7 @@ export default function PlayerProvider({
         /* ignore */
       }
     }
-  }, [volume]);
+  }, [volume, applyVolume]);
 
   // --- persist last track / queue / index ---
   useEffect(() => {
@@ -634,7 +687,7 @@ export default function PlayerProvider({
           if (!track.src) throw new Error("voice clip has no src");
           audio.src = track.src;
           realSrcRef.current = audio.src;
-          audio.volume = volume;
+          applyVolume(audio, volume);
           audio.muted = mutedRef.current;
           loadedIdRef.current = trackKey(track);
           if (shouldPlay) {
@@ -664,7 +717,7 @@ export default function PlayerProvider({
         // and normalizes the value, and the listeners compare against the
         // getter, so the two must come from the same place to ever match.
         realSrcRef.current = audio.src;
-        audio.volume = volume;
+        applyVolume(audio, volume);
         audio.muted = mutedRef.current;
         loadedIdRef.current = trackKey(track);
         if (shouldPlay) {
@@ -706,7 +759,7 @@ export default function PlayerProvider({
         setIsLoading(false);
       }
     },
-    [volume],
+    [volume, applyVolume],
   );
 
   const activateIndex = useCallback(

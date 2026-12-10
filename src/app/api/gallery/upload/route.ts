@@ -4,6 +4,7 @@ import { authenticateApiKey } from "@/lib/gallery-auth";
 import { slugify } from "@/lib/slug";
 import { approvedOrigin } from "@/lib/approved-origin";
 import { getResend, MELORI_FROM, MELORI_REPLY_TO } from "@/lib/email";
+import { generateWatermarkedImages } from "@/lib/gallery-watermark";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -85,10 +86,13 @@ export async function POST(req: NextRequest) {
   // uploads append to it; otherwise create a fresh one with a unique slug.
   let galleryId: string;
   let slug: string;
+  // Galleries with watermark_previews off (the public portfolio) get clean
+  // previews rebuilt here from the clean original, whatever the CLI sent.
+  let cleanPreviews = false;
 
   const { data: existing } = await supabase
     .from("photo_galleries")
-    .select("id, slug")
+    .select("id, slug, watermark_previews")
     .eq("photographer_id", userId)
     .eq("name", galleryName)
     .maybeSingle();
@@ -96,6 +100,7 @@ export async function POST(req: NextRequest) {
   if (existing) {
     galleryId = existing.id as string;
     slug = existing.slug as string;
+    cleanPreviews = existing.watermark_previews === false;
   } else {
     slug = `${slugify(galleryName) || "gallery"}-${randomBytes(4).toString("hex")}`;
     const { data: created, error: galErr } = await supabase
@@ -153,14 +158,22 @@ export async function POST(req: NextRequest) {
     const imageId = crypto.randomUUID();
 
     const storageKey = `${userId}/${galleryId}/${imageId}.jpg`;
-    const previewKey = `${userId}/${galleryId}/${imageId}_preview.jpg`;
-    const thumbnailKey = `${userId}/${galleryId}/${imageId}_thumb.jpg`;
+    const tag = cleanPreviews ? "-clean" : "";
+    const previewKey = `${userId}/${galleryId}/${imageId}_preview${tag}.jpg`;
+    const thumbnailKey = `${userId}/${galleryId}/${imageId}_thumb${tag}.jpg`;
 
-    const [origBuf, prevBuf, thumbBuf] = await Promise.all([
+    const [origBuf, sentPrev, sentThumb] = await Promise.all([
       fileToBuffer(original),
       fileToBuffer(preview),
       fileToBuffer(thumb),
     ]);
+    let prevBuf = sentPrev;
+    let thumbBuf = sentThumb;
+    if (cleanPreviews) {
+      const clean = await generateWatermarkedImages(origBuf, { watermark: false });
+      prevBuf = clean.previewBuffer;
+      thumbBuf = clean.thumbnailBuffer;
+    }
 
     const { error: upErr } = await supabase.storage
       .from(ORIGINALS_BUCKET)

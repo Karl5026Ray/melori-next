@@ -63,6 +63,8 @@ export default function GalleryViewer({
   galleryName,
   clientName,
   allowDownloads,
+  cleanPreviews = false,
+  stampedLeft = 0,
   folders,
   images,
   initialFolder,
@@ -73,6 +75,10 @@ export default function GalleryViewer({
   galleryName: string;
   clientName: string | null;
   allowDownloads: boolean;
+  /** Gallery shows unwatermarked previews (the public portfolio). */
+  cleanPreviews?: boolean;
+  /** Photos in a clean gallery that still carry an old watermarked preview. */
+  stampedLeft?: number;
   folders: ViewerFolder[];
   images: ViewerImage[];
   initialFolder: string | null;
@@ -344,6 +350,8 @@ export default function GalleryViewer({
                 galleryId={galleryId}
                 folders={folders}
                 allowDownloads={allowDownloads}
+                cleanPreviews={cleanPreviews}
+                stampedLeft={stampedLeft}
                 uploadTarget={uploadTarget}
                 setUploadTarget={setUploadTarget}
               />

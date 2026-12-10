@@ -9,6 +9,7 @@ import { galleryCookieName, isGalleryUnlocked } from "@/lib/gallery-auth";
 import PasswordGate from "./PasswordGate";
 import GalleryViewer, { type ViewerFolder, type ViewerImage } from "./GalleryViewer";
 import { folderShareKeys, FOLDER_QUERY_PARAM } from "./share";
+import { isCleanPreviewKey } from "@/lib/gallery-clean";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ interface GalleryRow {
   allow_downloads: boolean;
   is_active: boolean;
   photographer_id: string;
+  watermark_previews: boolean | null;
 }
 
 async function getGallery(slug: string): Promise<GalleryRow | null> {
@@ -39,7 +41,7 @@ async function getGallery(slug: string): Promise<GalleryRow | null> {
     const { data, error } = await supabase
       .from("photo_galleries")
       .select(
-        "id, slug, name, client_name, password_hash, allow_downloads, is_active, photographer_id",
+        "id, slug, name, client_name, password_hash, allow_downloads, is_active, photographer_id, watermark_previews",
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -198,6 +200,15 @@ export default async function GalleryViewerPage(props: {
     filename: img.filename,
   }));
 
+  // Clean galleries (the public portfolio): how many photos still carry the old
+  // watermarked preview, so the owner panel can offer to rebuild them.
+  const cleanPreviews = gallery.watermark_previews === false;
+  const stampedLeft = cleanPreviews
+    ? (images ?? []).filter(
+        (img) => !(isCleanPreviewKey(img.preview_key) && isCleanPreviewKey(img.thumbnail_key)),
+      ).length
+    : 0;
+
   const viewerFolders: ViewerFolder[] = (folders ?? []).map((f) => ({
     id: f.id,
     name: f.name,
@@ -212,6 +223,8 @@ export default async function GalleryViewerPage(props: {
       galleryName={gallery.name}
       clientName={gallery.client_name}
       allowDownloads={gallery.allow_downloads}
+      cleanPreviews={cleanPreviews}
+      stampedLeft={stampedLeft}
       folders={viewerFolders}
       images={viewerImages}
       initialFolder={folderParamOf(searchParams)}

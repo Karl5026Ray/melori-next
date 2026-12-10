@@ -93,12 +93,16 @@ export function OwnerBar({
   galleryId,
   folders,
   allowDownloads,
+  cleanPreviews = false,
+  stampedLeft = 0,
   uploadTarget,
   setUploadTarget,
 }: {
   galleryId: string;
   folders: ViewerFolder[];
   allowDownloads: boolean;
+  cleanPreviews?: boolean;
+  stampedLeft?: number;
   /** undefined = panel closed; null = no folder; string = folder id. */
   uploadTarget: string | null | undefined;
   setUploadTarget: (target: string | null | undefined) => void;
@@ -110,6 +114,47 @@ export function OwnerBar({
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [pickerValue, setPickerValue] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
+  // Watermark removal (clean galleries only): rebuild previews from originals.
+  const [cleaning, setCleaning] = useState(false);
+  const [cleanLeft, setCleanLeft] = useState(stampedLeft);
+  const [cleanReport, setCleanReport] = useState<string | null>(null);
+  useEffect(() => setCleanLeft(stampedLeft), [stampedLeft]);
+
+  async function removeWatermarks() {
+    setCleaning(true);
+    setCleanReport(null);
+    const problems: string[] = [];
+    let cursor: string | null = null;
+    let fixed = 0;
+    try {
+      for (let guard = 0; guard < 200; guard++) {
+        const r: Response = await authFetch(`/api/studio/gallery/${galleryId}/rebuild-previews`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cursor }),
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || "Could not remove watermarks");
+        fixed += j.processed ?? 0;
+        for (const f of j.failed ?? []) {
+          problems.push(`${f.folder ?? "No folder"}: ${f.filename ?? f.id} (${f.reason})`);
+        }
+        setCleanLeft(j.remaining ?? 0);
+        if (j.done) break;
+        cursor = j.next_cursor;
+      }
+      setCleanReport(
+        problems.length
+          ? `Cleaned ${fixed}. These had no clean original and still show a watermark:\n${problems.join("\n")}`
+          : `Done: ${fixed} photo${fixed === 1 ? "" : "s"} now show without a watermark.`,
+      );
+      router.refresh();
+    } catch (e) {
+      setCleanReport((e as Error).message);
+    } finally {
+      setCleaning(false);
+    }
+  }
 
   useEffect(() => setDownloadsOn(allowDownloads), [allowDownloads]);
   useEffect(() => {
@@ -211,8 +256,32 @@ export function OwnerBar({
       <p className="mt-2 text-xs text-text-secondary">
         {downloadsOn
           ? "Visitors download full-resolution copies with melorimusic.org in the corner. Yours stay clean."
-          : "Visitors see watermarked previews only. You can still download any original."}
+          : cleanPreviews
+            ? "Visitors see clean previews (no watermark). You can still download any original."
+            : "Visitors see watermarked previews only. You can still download any original."}
       </p>
+
+      {cleanPreviews && (cleanLeft > 0 || cleanReport) && (
+        <div className="mt-3 rounded-xl border border-brand-border bg-brand-surface p-3">
+          {cleanLeft > 0 && (
+            <button
+              type="button"
+              onClick={removeWatermarks}
+              disabled={cleaning}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-primary px-4 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {cleaning
+                ? `Removing watermarks… ${cleanLeft} left`
+                : `Remove watermarks from ${cleanLeft} photo${cleanLeft === 1 ? "" : "s"}`}
+            </button>
+          )}
+          {cleanReport && (
+            <p role="status" className="mt-2 whitespace-pre-line text-xs text-text-secondary">
+              {cleanReport}
+            </p>
+          )}
+        </div>
+      )}
 
       {open && (
         <div className="mt-4 space-y-3">
@@ -281,7 +350,8 @@ export function OwnerBar({
                 <span className="font-semibold text-text-primary">
                   {targetName ?? "no folder"}
                 </span>
-                . Full resolution is kept; visitors see a watermarked preview.
+                . Full resolution is kept; visitors see{" "}
+                {cleanPreviews ? "a clean preview" : "a watermarked preview"}.
               </p>
             </>
           )}

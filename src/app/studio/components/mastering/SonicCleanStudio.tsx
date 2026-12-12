@@ -614,26 +614,40 @@ export default function SonicCleanStudio({ artistName }: { artistName?: string |
     setBusy("normalize");
     setStatus("Rendering the chain offline to measure it…");
     try {
-      const rendered = await renderOffline(e.buffer, paramsRef.current);
-      const measured = analyzeBuffer(rendered);
-      const needed = targetRef.current - measured.lufsEst;
-      const current = paramsRef.current.makeup;
-      const newMakeup = clamp(current + needed, -12, 18);
-      const applied = newMakeup - current;
-      const rounded = Math.round(newMakeup * 10) / 10;
-      commitParams({ ...paramsRef.current, makeup: rounded });
-      e.measuredProcessed = measured.lufsEst + applied;
+      // The limiter makes gain non-linear near the ceiling, so one guess can
+      // miss. Adjust makeup, re-render and re-measure (up to 4 passes) and
+      // report the loudness the final render actually measured.
+      const target = targetRef.current;
+      let p = paramsRef.current;
+      let measured = analyzeBuffer(await renderOffline(e.buffer, p));
+      const first = measured;
+      let capped = false;
+      for (let pass = 0; pass < 4 && Math.abs(target - measured.lufsEst) > 0.2; pass++) {
+        const wanted = p.makeup + (target - measured.lufsEst);
+        const next = Math.round(clamp(wanted, -12, 18) * 10) / 10;
+        capped = Math.abs(next - wanted) > 0.05;
+        if (next === p.makeup) break;
+        p = { ...p, makeup: next };
+        measured = analyzeBuffer(await renderOffline(e.buffer, p));
+        if (capped) break;
+      }
+      commitParams(p);
+      e.measuredProcessed = measured.lufsEst;
       setAB("processed"); // hear (and meter) the normalized result
       resetIntegrated();
       bumpMeters();
-      const capped = Math.abs(applied - needed) > 0.05;
+      const off = Math.abs(target - measured.lufsEst) > 0.5;
       setStatus(
         <>
-          Measured <strong className="text-[#c9a96e]">{measured.lufsEst.toFixed(1)} LUFS (est.)</strong>, peak{" "}
-          {measured.peakDb.toFixed(1)} dB. Makeup set to{" "}
-          <strong className="text-[#c9a96e]">{fmtSigned(rounded, 1)} dB</strong> to land on {targetRef.current} LUFS, with
-          the limiter holding the {paramsRef.current.ceiling.toFixed(1)} dBTP ceiling.
-          {capped ? " Makeup hit its range limit, so it may land slightly off target." : " Press play to confirm by ear."}
+          Started at <strong className="text-[#c9a96e]">{first.lufsEst.toFixed(1)} LUFS (est.)</strong>. Makeup set to{" "}
+          <strong className="text-[#c9a96e]">{fmtSigned(p.makeup, 1)} dB</strong>; the render now measures{" "}
+          <strong className="text-[#c9a96e]">{measured.lufsEst.toFixed(1)} LUFS</strong>, peak {measured.peakDb.toFixed(1)} dB, with
+          the limiter holding the {p.ceiling.toFixed(1)} dBTP ceiling.
+          {off
+            ? capped
+              ? " Makeup hit its range limit, so it can't reach the target."
+              : " The limiter is holding it short of the target, so this is as close as the ceiling allows."
+            : " Press play to confirm by ear."}
         </>,
       );
     } catch {

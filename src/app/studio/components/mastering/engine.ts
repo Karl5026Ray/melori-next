@@ -367,7 +367,7 @@ export function makeDemoBuffer(ctx: BaseAudioContext): AudioBuffer {
   return buffer;
 }
 
-/* ── WAV export with LIST INFO tags ─────────────────────────────────────── */
+/* ── WAV export with ID3 + LIST INFO tags ─────────────────────────────────────── */
 
 export interface WavTags {
   title?: string;
@@ -376,8 +376,61 @@ export interface WavTags {
 }
 
 /**
- * Stereo PCM WAV (16-bit with TPDF dither, or 24-bit) with the title, artist
- * and ISRC written as RIFF LIST/INFO chunks (INAM, IART, ISRC).
+ * ID3v2.3 tag (TIT2 title, TPE1 artist, TSRC ISRC) for an `id3 ` WAV chunk.
+ * TSRC is the standard ISRC field that taggers and distributors read; RIFF
+ * INFO has no real ISRC field (its "ISRC" id means "Source").
+ */
+export function buildId3Tag(tags: WavTags): Uint8Array | null {
+  const frames: Uint8Array[] = [];
+  const add = (id: string, value?: string) => {
+    if (!value) return;
+    const latin1 = Array.from(value).every((ch) => ch.charCodeAt(0) < 0x100 && ch.length === 1);
+    let body: Uint8Array;
+    if (latin1) {
+      body = new Uint8Array(1 + value.length);
+      body[0] = 0x00; // ISO-8859-1
+      for (let i = 0; i < value.length; i++) body[1 + i] = value.charCodeAt(i);
+    } else {
+      body = new Uint8Array(3 + value.length * 2);
+      body[0] = 0x01; // UTF-16 with BOM
+      body[1] = 0xff;
+      body[2] = 0xfe;
+      for (let i = 0; i < value.length; i++) {
+        const c = value.charCodeAt(i);
+        body[3 + i * 2] = c & 0xff;
+        body[4 + i * 2] = c >> 8;
+      }
+    }
+    const frame = new Uint8Array(10 + body.length);
+    for (let i = 0; i < 4; i++) frame[i] = id.charCodeAt(i);
+    new DataView(frame.buffer).setUint32(4, body.length, false); // v2.3: plain big-endian
+    frame.set(body, 10);
+    frames.push(frame);
+  };
+  add("TIT2", tags.title);
+  add("TPE1", tags.artist);
+  add("TSRC", tags.isrc);
+  if (!frames.length) return null;
+  const size = frames.reduce((n, f) => n + f.length, 0);
+  const tag = new Uint8Array(10 + size);
+  tag.set([0x49, 0x44, 0x33, 0x03, 0x00, 0x00], 0); // "ID3" v2.3.0, no flags
+  tag[6] = (size >> 21) & 0x7f; // syncsafe size
+  tag[7] = (size >> 14) & 0x7f;
+  tag[8] = (size >> 7) & 0x7f;
+  tag[9] = size & 0x7f;
+  let off = 10;
+  for (const f of frames) {
+    tag.set(f, off);
+    off += f.length;
+  }
+  return tag;
+}
+
+/**
+ * Stereo PCM WAV (16-bit with TPDF dither, or 24-bit). Title, artist and ISRC
+ * are written twice: as an `id3 ` chunk (ID3v2.3 TIT2/TPE1/TSRC, which is
+ * where taggers and distributors look for an ISRC) and as RIFF LIST/INFO
+ * (INAM, IART, plus ISRC for tools that read it from there).
  * `random` is injectable so tests can make the dither deterministic.
  */
 export function encodeWav(
@@ -403,7 +456,10 @@ export function encodeWav(
   const listBytes = infoChunks.length
     ? 8 + 4 + infoChunks.reduce((sum, c) => sum + 8 + c.padded, 0)
     : 0;
-  const totalBytes = 44 + listBytes + dataBytes;
+  const id3 = buildId3Tag(tags);
+  const id3Padded = id3 ? id3.length + (id3.length % 2) : 0;
+  const id3Bytes = id3 ? 8 + id3Padded : 0;
+  const totalBytes = 44 + listBytes + dataBytes + id3Bytes;
   const out = new ArrayBuffer(totalBytes);
   const view = new DataView(out);
   const bytes = new Uint8Array(out);
@@ -463,6 +519,13 @@ export function encodeWav(
         off += 3;
       }
     }
+  }
+
+  if (id3) {
+    writeStr("id3 ");
+    writeU32(id3.length);
+    bytes.set(id3, off);
+    off += id3Padded;
   }
   return out;
 }

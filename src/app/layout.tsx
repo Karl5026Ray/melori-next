@@ -14,6 +14,8 @@ import NativeAuthListener from "@/components/NativeAuthListener";
 import PlayerProvider from "@/components/player/PlayerProvider";
 import { NATIVE_UA_TOKEN } from "@/lib/nativePlatform";
 import { SITE_URL } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { siteJsonLd } from "@/lib/siteJsonLd";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -93,6 +95,8 @@ export default function RootLayout({
           name="impact-site-verification"
           {...({ value: "542b2cac-ff57-49fd-a8f9-daacddc8c54f" } as Record<string, string>)}
         />
+        {/* Who Melori is, for search engines and voice assistants. */}
+        <JsonLd data={siteJsonLd()} />
       </head>
       <body className="font-sans bg-brand-background text-text-primary min-h-screen flex flex-col overflow-x-hidden">
         <script dangerouslySetInnerHTML={{ __html: NATIVE_BOOTSTRAP }} />

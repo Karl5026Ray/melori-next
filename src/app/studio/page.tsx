@@ -5,7 +5,7 @@ import Link from "next/link";
 import TrackUploader from "./components/TrackUploader";
 import VideoUploader from "./components/VideoUploader";
 import VideoList from "./components/VideoList";
-import HumanizerWorkspace from "./components/humanizer/HumanizerWorkspace";
+import SonicCleanStudio from "./components/mastering/SonicCleanStudio";
 import TrackList from "./components/TrackList";
 import ReleaseScheduler from "./components/ReleaseScheduler";
 import ProfilePhotoUploader from "./components/ProfilePhotoUploader";
@@ -17,7 +17,7 @@ type Tab =
   | "upload"
   | "video"
   | "tracks"
-  | "humanizer"
+  | "sonicclean"
   | "superfans"
   | "schedule"
   | "profile";
@@ -41,12 +41,6 @@ export default function StudioPage() {
   // Artist display name for the studio header. Falls back to full_name /
   // email localpart so the header still personalizes when display_name isn't set.
   const [artistName, setArtistName] = useState<string | null>(null);
-  // Whether this artist has an explicit admin grant for the Humanizer's
-  // forensic-resistance layer. Read directly from humanizer_access with the
-  // browser (anon) client — RLS's "own access read" policy scopes this to the
-  // signed-in user's own row, so no dedicated API route is needed just to
-  // read this one flag.
-  const [canForensic, setCanForensic] = useState(false);
   // Admins can file Melori Radio shows from the uploader. /studio has no
   // SocialAuthProvider, so the role is read here like the rest of the profile.
   const [isAdminUser, setIsAdminUser] = useState(false);
@@ -69,13 +63,6 @@ export default function StudioPage() {
         profile?.full_name?.trim() ||
         (email ? email.split("@")[0] : null);
       setArtistName(resolved);
-
-      const { data: access } = await supabase
-        .from("humanizer_access")
-        .select("can_forensic")
-        .eq("user_id", uid)
-        .maybeSingle();
-      if (!cancelled) setCanForensic(access?.can_forensic === true);
     });
     return () => {
       cancelled = true;
@@ -165,7 +152,7 @@ export default function StudioPage() {
     { id: "upload", label: "Upload", icon: "📤" },
     { id: "video", label: "Video", icon: "🎬" },
     { id: "tracks", label: "My Tracks", icon: "🎵" },
-    { id: "humanizer", label: "Humanizer", icon: "🎛️" },
+    { id: "sonicclean", label: "Sonicclean", icon: "🎚️" },
     { id: "superfans", label: "Superfans", icon: "⭐" },
     { id: "schedule", label: "Schedule", icon: "📅" },
     { id: "profile", label: "Profile", icon: "🖼️" },
@@ -250,9 +237,7 @@ export default function StudioPage() {
           </>
         )}
         {activeTab === "tracks" && <TrackList />}
-        {activeTab === "humanizer" && (
-          <HumanizerWorkspace canForensic={canForensic} />
-        )}
+        {activeTab === "sonicclean" && <SonicCleanStudio artistName={artistName} />}
         {activeTab === "superfans" && <SuperfansPanel />}
         {activeTab === "schedule" && <ReleaseScheduler />}
         {activeTab === "profile" && (

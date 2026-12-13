@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 //      which cascades every table that references profiles(id) ON DELETE CASCADE.
 //   2. auth.admin.deleteUser removes the auth.users row (authoritative), which
 //      cascades the auth-schema rows and the tables hanging off auth.users(id)
-//      (follows, member_blocks, humanizer_access, …) and kills the login.
+//      (follows, member_blocks, …) and kills the login.
 // If the RPC is not yet present (migration not run), we fall back to nulling the
 // NO-ACTION references in JS and let the auth-user delete cascade the profile.
 
@@ -41,7 +41,6 @@ export const dynamic = "force-dynamic";
 const NO_ACTION_REFS: Array<{ table: string; column: string; action: "null" | "delete" }> = [
   { table: "audit_logs", column: "actor_id", action: "null" },
   { table: "tracks", column: "moderated_by", action: "null" },
-  { table: "humanizer_access", column: "granted_by", action: "null" },
   { table: "track_submissions", column: "profile_id", action: "delete" },
 ];
 

@@ -14,6 +14,7 @@ import NativeAuthListener from "@/components/NativeAuthListener";
 import PlayerProvider from "@/components/player/PlayerProvider";
 import { NATIVE_UA_TOKEN } from "@/lib/nativePlatform";
 import { SITE_URL } from "@/lib/site";
+import { APP_STORE_ID } from "@/lib/appLinks";
 import JsonLd from "@/components/JsonLd";
 import { siteJsonLd } from "@/lib/siteJsonLd";
 
@@ -53,6 +54,9 @@ export const metadata: Metadata = {
     title: "Melori",
     statusBarStyle: "black-translucent",
   },
+  // Safari's Smart App Banner ("Open" / "Get" bar for Melori Music) on iPhone.
+  // Safari only: WKWebView, so the native app itself, never shows it.
+  itunes: { appId: APP_STORE_ID },
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.png",
@@ -106,7 +110,7 @@ export default function RootLayout({
                 browser. Renders nothing and does nothing on the web. */}
             <NativeAuthListener />
             {/* Android web visitors only (never in the app, never iOS/desktop):
-                a dismissible "join the Android beta" strip. It sits above the
+                a dismissible "add Melori to your home screen" strip. It sits above the
                 sticky header so it scrolls away instead of eating screen. */}
             <AndroidBetaBanner />
             <Header />

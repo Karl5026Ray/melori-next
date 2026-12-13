@@ -2,9 +2,12 @@
 // scripts/app-link.test.ts — pins where melorimusic.org/app sends each phone.
 // Run:  npx tsx scripts/app-link.test.ts
 
-import { APP_STORE_URL, ANDROID_BETA_PATH, ANDROID_ON_PLAY_STORE, appLinkTarget } from "@/lib/appLinks";
+import { APP_STORE_ID, APP_STORE_URL, ANDROID_WEB_PATH, ANDROID_ON_PLAY_STORE, appLinkTarget } from "@/lib/appLinks";
 import { PLAY_INSTALL_URL } from "@/lib/androidBeta";
 import { isPublicPath } from "@/proxy";
+import { readFileSync } from "node:fs";
+
+const read = (f: string) => readFileSync(f, "utf8");
 
 let checks = 0;
 let failures = 0;
@@ -25,10 +28,12 @@ const DESKTOP =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
 check("App Store link is the live Melori Music listing", APP_STORE_URL === "https://apps.apple.com/app/id6792791603");
+check("Smart App Banner id matches the listing", APP_STORE_URL.endsWith(`id${APP_STORE_ID}`));
+check("root layout emits the Smart App Banner", read("src/app/layout.tsx").includes("itunes: { appId: APP_STORE_ID }"));
 check("iPhone goes to the App Store", appLinkTarget(IPHONE) === APP_STORE_URL);
 check(
-  "Android goes to Play when public, else the beta signup",
-  appLinkTarget(ANDROID) === (ANDROID_ON_PLAY_STORE ? PLAY_INSTALL_URL : ANDROID_BETA_PATH),
+  "Android goes to Play when public, else the website",
+  appLinkTarget(ANDROID) === (ANDROID_ON_PLAY_STORE ? PLAY_INSTALL_URL : ANDROID_WEB_PATH),
 );
 check("desktop goes to the site", appLinkTarget(DESKTOP) === "/");
 check("no user agent goes to the site", appLinkTarget(null) === "/");

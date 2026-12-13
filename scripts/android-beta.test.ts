@@ -210,7 +210,11 @@ check("isAndroidWebUserAgent agrees", isAndroidWebUserAgent(ANDROID_CHROME) && !
 check("iPhone detection for the /android note", isIPhoneUserAgent(IPHONE) && !isIPhoneUserAgent(ANDROID_CHROME));
 
 const banner = read("src/components/android/AndroidBetaBanner.tsx");
-check("banner links to /android?src=banner", banner.includes('href="/android?src=banner"'));
+check("banner offers Add to Home screen", banner.includes("Add to Home screen"));
+check("banner uses Chrome's install prompt when offered", banner.includes("beforeinstallprompt"));
+check("banner never runs on the melori.org signup door", banner.includes("onDoorHost"));
+check("banner hides once installed", banner.includes("(display-mode: standalone)"));
+check("banner no longer sends people to the closed beta", !banner.includes("/android?src=banner"));
 check("banner reads dismissal inside try/catch", /try\s*\{\s*dismissed = window\.localStorage\.getItem\(BANNER_DISMISS_KEY\)/.test(banner));
 check("banner writes dismissal inside try/catch", /try\s*\{\s*window\.localStorage\.setItem\(BANNER_DISMISS_KEY/.test(banner));
 check("banner uses the shared targeting helper", banner.includes("shouldShowAndroidBetaBanner("));

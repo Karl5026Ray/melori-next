@@ -12,6 +12,8 @@ import {
   isBlankPage,
   startDestination,
   welcomeName,
+  placeholderIdRange,
+  profileRoleLabel,
 } from "@/lib/profileSetup";
 import { safeNextPath } from "@/lib/mediaSetupMarker";
 
@@ -99,6 +101,27 @@ assertEq("flag key is namespaced", WELCOME_FLAG_KEY.startsWith("melori:"), true)
   assertEq("app deep-link success no longer soft-navigates", /router\.replace\(safeNextPath\(/.test(nativeAuth), false);
   assertEq("login success no longer soft-navigates", /router\.push\(next\)/.test(authForm), false);
   assertEq("a spent OAuth code is never exchanged twice (cold-start launch URL after the full reload)", /melori:oauth-code:/.test(nativeAuth) && /sessionStorage\.getItem\(seenKey\)/.test(nativeAuth), true);
+}
+
+// 13 Dec 2026: Apple/Google sign-ups got @user_c100fab9 handles (Ricardo
+// Rivers). Migration 118 gives them real handles; old links still resolve.
+{
+  assertEq("placeholder handle -> id range", JSON.stringify(placeholderIdRange("user_C100fab9")), JSON.stringify({
+    from: "c100fab9-0000-0000-0000-000000000000",
+    to: "c100fab9-ffff-ffff-ffff-ffffffffffff",
+  }));
+  assertEq("real handle has no id range", placeholderIdRange("ricardorivers"), null);
+  assertEq("not hex is not a placeholder", placeholderIdRange("user_zzzzzzzz"), null);
+  assertEq("Free is not shown as a title", profileRoleLabel("free"), null);
+  assertEq("artist still shown", profileRoleLabel("artist"), "artist");
+  assertEq("missing role shows nothing", profileRoleLabel(null), null);
+  const pub = read("src/app/social/profile/[username]/page.tsx");
+  const own = read("src/app/social/profile/page.tsx");
+  assertEq("no filler bio on member pages", /Independent music advocate/.test(pub + own), false);
+  const api = read("src/app/api/social/profile/[username]/route.ts");
+  assertEq("profile API resolves old placeholder links", /placeholderIdRange\(/.test(api), true);
+  const mig = read("supabase/migrations/118_real_usernames_for_oauth_signups.sql");
+  assertEq("sign-up never fails on a handle clash", /exception when unique_violation/.test(mig), true);
 }
 
 if (failures > 0) {

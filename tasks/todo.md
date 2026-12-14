@@ -1,3 +1,19 @@
+# Apple sign-up handles + member page polish, 13 Dec 2026 (fix/apple-signup-usernames)
+
+Trigger: Karl, "Ricardo Rivers' page is not right". Ricardo joined with Sign in with
+Apple; Apple sends no username, so handle_new_user() made @user_c100fab9. 82 live
+members had that placeholder. His .mov video is H.264 (checked with ffprobe), so the
+video was NOT the problem.
+
+- [x] 118: suggest_username(), handle_new_user() uses it + never fails on a clash, backfill
+- [x] Dry run in a rolled-back DO block: 80 renamed, 2 left (New User, Melori Music), no new dupes
+- [x] Old /social/profile/user_xxxxxxxx links resolve by id prefix (placeholderIdRange)
+- [x] No "Free" label, no "Independent music advocate" filler; own page nudges to add a bio
+- [x] test:profile-setup, test:migration-prefix, tsc
+- [ ] Karl's go-ahead -> apply 118 to ouvovhwizsuhjxxmccex, confirm ledger, merge, check live page
+- Noted, untouched: kinggmac85 / Kinggmac85 differ only by case (pre-existing).
+- Open question for Karl: follower counts differ from real follows on 68/154 profiles.
+
 # MM Talent — creator badges + The Drop, 9 Dec 2026 (BUILT on feat/mm-talent)
 
 Source: MM Talent design canvas (badge system, hub, The Drop, claim flow), 9 Dec 2026.

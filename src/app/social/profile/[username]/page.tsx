@@ -18,6 +18,7 @@ import { RoleBadge } from "@/components/social/talent/RoleBadge";
 import ProfileContentModal from "@/components/social/profile/ProfileContentModal";
 import type { TileContent } from "@/components/social/profile/ProfileContentTile";
 import { Loader2 } from "lucide-react";
+import { profileRoleLabel } from "@/lib/profileSetup";
 import { ProfileRadioBar, ProfileRadioSwitch } from "@/components/social/profile/ProfileRadio";
 
 type PublicProfile = {
@@ -163,12 +164,17 @@ export default function PublicProfilePage() {
             )}
           </div>
           <p className="mb-1.5 text-sm text-melori-muted">@{profile.username}</p>
-          <p className="mb-2 text-sm font-medium capitalize text-melori-purple">
-            {profile.role}
-          </p>
-          <p className="text-sm leading-relaxed text-melori-muted break-words">
-            {profile.bio || "Independent music advocate"}
-          </p>
+          {profileRoleLabel(profile.role) && (
+            <p className="mb-2 text-sm font-medium capitalize text-melori-purple">
+              {profileRoleLabel(profile.role)}
+            </p>
+          )}
+          {/* No filler line: an empty bio stays empty. */}
+          {profile.bio?.trim() && (
+            <p className="text-sm leading-relaxed text-melori-muted break-words">
+              {profile.bio}
+            </p>
+          )}
           <SocialLinks links={profile.social_links} className="mt-3" />
         </div>
 

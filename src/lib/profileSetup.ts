@@ -55,6 +55,33 @@ export function startDestination(input: {
   return DEFAULT_LANDING;
 }
 
+/** The handle handle_new_user() used to invent: user_ + first 8 of the id. */
+export const PLACEHOLDER_USERNAME_RE = /^user_([0-9a-f]{8})$/i;
+
+/**
+ * Old placeholder handle -> the id range it came from, so links shared before
+ * migration 118 still open the right page. null for any real handle.
+ */
+export function placeholderIdRange(username: string): { from: string; to: string } | null {
+  const m = PLACEHOLDER_USERNAME_RE.exec(username.trim());
+  if (!m) return null;
+  const p = m[1].toLowerCase();
+  return {
+    from: `${p}-0000-0000-0000-000000000000`,
+    to: `${p}-ffff-ffff-ffff-ffffffffffff`,
+  };
+}
+
+/**
+ * The plan label under a member's name. "Free" is a billing tier, not a title,
+ * and read as second-class on a public page, so it is not shown.
+ */
+export function profileRoleLabel(role: string | null | undefined): string | null {
+  const r = (role ?? "").trim();
+  if (!r || r.toLowerCase() === "free") return null;
+  return r;
+}
+
 /**
  * The name the welcome greets: display name, then a real username, then
  * "there". Auto-generated usernames (user_43a30cc3) are never shown.

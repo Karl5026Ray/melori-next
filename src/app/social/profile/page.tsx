@@ -13,6 +13,7 @@ import SocialLinks from "@/components/social/profile/SocialLinks";
 import ProfileContentModal from "@/components/social/profile/ProfileContentModal";
 import type { TileContent } from "@/components/social/profile/ProfileContentTile";
 import { authFetch } from "@/lib/authClient";
+import { profileRoleLabel } from "@/lib/profileSetup";
 
 export default function ProfilePage() {
   const { user, applyUser, refreshUser } = useAuth();
@@ -200,11 +201,14 @@ export default function ProfilePage() {
                 </span>
               )}
             </div>
-            <p className="text-melori-purple font-medium text-sm mb-2 capitalize">
-              {view.role}
-            </p>
-            <p className="text-melori-muted text-sm leading-relaxed break-words">
-              {view.bio || "Independent music advocate"}
+            {profileRoleLabel(view.role) && (
+              <p className="text-melori-purple font-medium text-sm mb-2 capitalize">
+                {profileRoleLabel(view.role)}
+              </p>
+            )}
+            {/* Your own page: an empty bio is a nudge, not a filler line. */}
+            <p className={`text-sm leading-relaxed break-words ${view.bio?.trim() ? "text-melori-muted" : "italic text-melori-muted/70"}`}>
+              {view.bio?.trim() || "Add a line about yourself so people know who you are."}
             </p>
             <SocialLinks links={view.social_links} className="mt-3" />
             {view.city && (

@@ -66,10 +66,10 @@ export default function OpenLetterPage() {
           <p>
             Since January 1, 2026, Proclamation 10998 has suspended visitor visas for Nigerian
             nationals. At the same time, the State Department&apos;s own visa bond program lists
-            Nigeria and already asks Nigerian visitors to post a $15,000 bond, which it says brings
-            back 97% of bonded travelers on time. The government has built an accountability tool
-            and then closed the door it was built for. And at $15,000 in cash, that tool is out of
-            reach for working Americans.
+            Nigeria and already asks Nigerian visitors to post a bond of up to $20,000, which it
+            says brings back 97% of bonded travelers on time. The government has built an
+            accountability tool and then closed the door it was built for. And at up to $20,000 in
+            cash, that tool is out of reach for working Americans.
           </p>
           <p className="font-semibold">
             I am not asking for the rules to be waived. I am asking for a way to take
@@ -80,7 +80,8 @@ export default function OpenLetterPage() {
         <section className="space-y-3">
           <h2 className="text-xl font-bold">What&apos;s broken</h2>
           <p className="text-text-secondary">
-            Four federal rules now stack on a Nigerian fiancée, and none of them gives the American
+            Four federal rules have hit couples like us in 2026. Courts have struck down two of them.
+            Proclamation 10998 and the visa bond still stand, and neither one gives the American
             citizen a way to take responsibility for her.
           </p>
           <div className={card}>
@@ -91,24 +92,28 @@ export default function OpenLetterPage() {
             </p>
           </div>
           <div className={card}>
-            <h3 className="font-semibold">Immigrant visa pause (since Jan 21, 2026)</h3>
+            <h3 className="font-semibold">Immigrant visa pause (Jan 21 to Aug 21, 2026)</h3>
             <p className="text-sm text-text-secondary">
-              Indefinitely pauses immigrant visas for 75 countries including Nigeria, so a couple
-              who marries abroad is stuck in the spousal line.
+              Paused immigrant visas for 75 countries including Nigeria. A federal court struck it
+              down on August 21, 2026, and the State Department says it is no longer in effect,
+              though the government has appealed. Proclamation 10998 still suspends immigrant visas
+              for Nigerians, including spouses.
             </p>
           </div>
           <div className={card}>
             <h3 className="font-semibold">USCIS memo PM-602-0194 (since Jan 1, 2026)</h3>
             <p className="text-sm text-text-secondary">
               Held final decisions on petitions tied to travel-ban nationals. A federal court found
-              the pause unlawful on June 5, 2026, but the government may appeal.
+              the pause unlawful on June 5, 2026, and USCIS says it is following that order while the
+              government appeals.
             </p>
           </div>
           <div className={card}>
-            <h3 className="font-semibold">Visa bond program (expanded Apr 2, 2026)</h3>
+            <h3 className="font-semibold">Visa bond program (permanent since Aug 3, 2026)</h3>
             <p className="text-sm text-text-secondary">
-              Requires a $15,000 bond for visitor visas. The State Department reports 97% of bonded
-              travelers return on time, yet the proclamation blocks Nigerians from using it.
+              Requires a bond of $10,000, $15,000 or $20,000 for visitor visas, set by the consular
+              officer. In March 2026 the State Department reported that 97% of bonded travelers
+              return on time, yet the proclamation blocks Nigerians from using it.
             </p>
           </div>
           <p className="text-text-secondary">
@@ -144,7 +149,7 @@ export default function OpenLetterPage() {
               <li>
                 A guarantee in place of a cash bond: if the visitor overstays, the citizen owes the
                 government the cost of removal, collected like any federal debt. Any cash bond is
-                scaled to income, never a flat $15,000.
+                scaled to income, never a flat amount of up to $20,000.
               </li>
               <li>Financial responsibility for the visitor&apos;s costs during the stay.</li>
             </ul>
@@ -219,6 +224,18 @@ export default function OpenLetterPage() {
             ;{" "}
             <a className={link} href="https://www.chidoluelaw.com/nigeria-fiance-visa-processing/">
               Chidolue Law Firm, Nigeria fiancé visa processing (Jun 2026)
+            </a>
+            ;{" "}
+            <a className={link} href="https://www.pbs.org/newshour/politics/u-s-will-make-visa-bond-program-permanent-affecting-mostly-african-countries">
+              PBS NewsHour / AP, visa bonds made permanent (Jul 2026)
+            </a>
+            ;{" "}
+            <a className={link} href="https://storage.courtlistener.com/recap/gov.uscourts.nysd.657161/gov.uscourts.nysd.657161.83.0_1.pdf">
+              CLINIC v. Rubio opinion, S.D.N.Y. (Aug 2026)
+            </a>
+            ;{" "}
+            <a className={link} href="https://www.uscis.gov/newsroom/alerts/court-order-on-hold-policies">
+              USCIS alert on the hold-policies court order (Jun 2026)
             </a>
             .
           </p>

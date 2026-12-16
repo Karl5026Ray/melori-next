@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  MIN_PUBLIC_SIGNATURE_COUNT,
   OPEN_LETTER_ROOM_PATH,
   OPEN_LETTER_SLUG,
   formatSignatureCount,
@@ -81,6 +82,11 @@ console.log("\nCount copy");
 check("singular", formatSignatureCount(1) === "1 person has signed");
 check("plural with comma", formatSignatureCount(1204) === "1,204 people have signed");
 check("junk becomes zero", formatSignatureCount(Number.NaN) === "0 people have signed");
+check("count stays hidden below 50", MIN_PUBLIC_SIGNATURE_COUNT === 50);
+check(
+  "form gates the count on the threshold",
+  read("src/components/openLetter/OpenLetterForm.tsx").includes("count >= MIN_PUBLIC_SIGNATURE_COUNT"),
+);
 
 // ---------------------------------------------------------------------------
 console.log("\nWiring");

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/authClient";
 import {
+  MIN_PUBLIC_SIGNATURE_COUNT,
   OPEN_LETTER_ROOM_PATH,
   formatSignatureCount,
   normalizeEmail,
@@ -97,7 +98,7 @@ export default function OpenLetterForm() {
   }
 
   const countLine =
-    count !== null && count > 0 ? (
+    count !== null && count >= MIN_PUBLIC_SIGNATURE_COUNT ? (
       <p className="text-sm text-brand-primary font-semibold mb-4" data-testid="ol-count">
         {formatSignatureCount(count)}
       </p>

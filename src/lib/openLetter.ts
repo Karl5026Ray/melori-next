@@ -113,6 +113,10 @@ export function mergeSignature(
   };
 }
 
+/** The page shows the count only once this many people have signed. A very low
+ *  number reads as no support to the press and congressional staff. */
+export const MIN_PUBLIC_SIGNATURE_COUNT = 50;
+
 /** "1 person has signed" / "1,204 people have signed". */
 export function formatSignatureCount(n: number): string {
   const safe = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;

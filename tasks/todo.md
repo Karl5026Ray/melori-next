@@ -1,3 +1,20 @@
+# Melori Brain + Ask Melori, 18 Dec 2026 (feat/melori-brain)
+
+Trigger: Karl, "just having the knowledge is good" — a checked, self-updating fact base
+instead of an AI host that talks all day. Must cost nothing ("money is not flowing").
+
+- [x] 119 checked against the live ledger (last applied: 118). pg_cron, pg_trgm present.
+- [x] Dry run of 119 in a rolled-back transaction: 546 facts synced (13 artists, 90
+      releases, 439 songs, 4 services); "who sings ride the wave", "kaiel r",
+      "headshot", "relaunch" all return the right fact first.
+- [x] /ask (public) + POST /api/ask: verified facts only, deduped, every question logged.
+- [x] /admin/brain + /api/admin/brain: True / Not true, add/edit facts, open questions, Sync now.
+- [x] test:melori-brain (34 checks) in test:unit; full test:unit + tsc clean.
+- [ ] Apply 119 to ouvovhwizsuhjxxmccex (approval prompt timed out once), confirm ledger + cron job.
+- [ ] Karl verifies the 6 starter facts on /admin/brain.
+- [ ] Merge, then check /ask live.
+- Later (free): link "Ask Melori" from the door/footer; Jade reads the same facts.
+
 # Apple sign-up handles + member page polish, 13 Dec 2026 (fix/apple-signup-usernames)
 
 Trigger: Karl, "Ricardo Rivers' page is not right". Ricardo joined with Sign in with

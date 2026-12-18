@@ -87,7 +87,8 @@
     "test:book-pages": "tsx scripts/book-pages.test.ts",
     "test:gift-signup": "tsx scripts/gift-signup.test.ts",
     "test:voice-search": "tsx scripts/voice-search.test.ts",
-    "test:indexnow": "tsx scripts/indexnow.test.ts"
+    "test:indexnow": "tsx scripts/indexnow.test.ts",
+    "test:buy-link": "tsx scripts/album-buy-link.test.ts"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.1",

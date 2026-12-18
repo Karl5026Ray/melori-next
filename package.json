@@ -88,6 +88,7 @@
     "test:gift-signup": "tsx scripts/gift-signup.test.ts",
     "test:voice-search": "tsx scripts/voice-search.test.ts",
     "test:indexnow": "tsx scripts/indexnow.test.ts",
+    "test:buy-link": "tsx scripts/album-buy-link.test.ts",
     "test:melori-brain": "tsx scripts/melori-brain.test.ts"
   },
   "dependencies": {

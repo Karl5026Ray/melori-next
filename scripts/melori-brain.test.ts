@@ -60,7 +60,7 @@ expect("default source", good.ok ? good.value.source_label : null, "Karl Ray, fo
 console.log("wiring");
 const root = path.join(__dirname, "..");
 const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
-const sql = read("supabase/migrations/119_melori_brain.sql");
+const sql = read("supabase/migrations/120_melori_brain.sql");
 expect("/ask is public in proxy", /"\/ask",/.test(read("src/proxy.ts")), true);
 expect("RLS on both tables", (sql.match(/enable row level security/g) ?? []).length, 2);
 expect("no client policies", /create policy/i.test(sql), false);

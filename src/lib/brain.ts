@@ -3,7 +3,7 @@
 // Melori Brain (Karl, 18 Dec 2026): checked facts about Melori that answer
 // questions without a paid AI. Pure helpers shared by /ask, POST /api/ask,
 // /admin/brain and /api/admin/brain, so they can be tested without a browser
-// or a database. Tables and functions: supabase/migrations/119_melori_brain.sql.
+// or a database. Tables and functions: supabase/migrations/120_melori_brain.sql.
 
 export const BRAIN_KINDS = ["artist", "release", "song", "event", "service", "platform", "faq"] as const;
 export type BrainKind = (typeof BRAIN_KINDS)[number];

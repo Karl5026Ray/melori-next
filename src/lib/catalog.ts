@@ -321,6 +321,8 @@ export interface StudioAlbumDetail {
   /** Search-result description (migration 098). Not shown on the page. */
   seoDescription: string | null;
   coverUrl: string | null;
+  /** Outside store page that sells it (migration 119). */
+  buyUrl: string | null;
   artist: ArtistRef | null;
   artistName: string;
   tracks: Array<{
@@ -338,7 +340,7 @@ export async function getStudioAlbumBySlug(
   const supabase = getSupabaseAdmin();
   const { data: album, error } = await supabase
     .from("studio_albums")
-    .select("id, profile_id, title, slug, description, seo_description, cover_url")
+    .select("id, profile_id, title, slug, description, seo_description, cover_url, buy_url")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -346,6 +348,7 @@ export async function getStudioAlbumBySlug(
   const row = album as StudioAlbumRow & {
     description: string | null;
     seo_description: string | null;
+    buy_url: string | null;
   };
 
   const { data: trackRows } = await supabase
@@ -372,6 +375,7 @@ export async function getStudioAlbumBySlug(
     description: row.description ?? null,
     seoDescription: row.seo_description ?? null,
     coverUrl: row.cover_url ?? tracks.find((t) => t.cover_url)?.cover_url ?? null,
+    buyUrl: row.buy_url ?? null,
     artist: refs.get(row.profile_id) ?? null,
     artistName:
       refs.get(row.profile_id)?.name ||

@@ -43,6 +43,8 @@ export interface Release {
   vps_release_id: number | null;
   /** Search-result description (migration 098). Not shown on the page. */
   seo_description?: string | null;
+  /** Outside store page that sells it (migration 119). */
+  buy_url?: string | null;
 }
 
 export interface Track {

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import CoverImage from "@/components/CoverImage";
 import { getStudioAlbumBySlug } from "@/lib/catalog";
 import JsonLd from "@/components/JsonLd";
+import GetMusicLink from "@/components/GetMusicLink";
 import { SITE_URL } from "@/lib/site";
 import StudioAlbumTracks from "./StudioAlbumTracks";
 
@@ -108,6 +109,7 @@ export default async function StudioAlbumPage(props: {
             {album.tracks.length} track{album.tracks.length === 1 ? "" : "s"} ·
             {" "}Free to play
           </p>
+          <GetMusicLink url={album.buyUrl} title={album.title} />
         </div>
       </div>
 

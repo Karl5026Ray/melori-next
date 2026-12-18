@@ -6,6 +6,7 @@ import CoverImage from "@/components/CoverImage";
 import PlayReleaseButton from "@/components/PlayReleaseButton";
 import TrackList from "@/components/TrackList";
 import JsonLd from "@/components/JsonLd";
+import GetMusicLink from "@/components/GetMusicLink";
 import { getReleaseBySlug } from "@/lib/data";
 import { redactMediaPaths } from "@/lib/publicTrack";
 import { SITE_URL } from "@/lib/site";
@@ -109,6 +110,9 @@ export default async function AlbumDetailPage(
             artistName={artist?.name ?? null}
             coverUrl={release.cover_art_url}
           />
+          <div>
+            <GetMusicLink url={release.buy_url} title={release.title} />
+          </div>
           {release.description && (
             <p className="mt-4 text-sm text-text-secondary">
               {release.description}

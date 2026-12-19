@@ -1,5 +1,6 @@
 "use client";
 
+import { ACCESS_LINE, SIGNUP_CTA } from "@/lib/signupCopy";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -85,7 +86,7 @@ function AuthInner() {
             <Music className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold mb-1">Welcome Back</h1>
-          <p className="text-melori-muted text-sm">The OS for independent music</p>
+          <p className="text-melori-muted text-sm">{ACCESS_LINE}</p>
         </div>
 
         <button
@@ -188,7 +189,7 @@ function AuthInner() {
             href="/register"
             className="text-melori-purple hover:underline font-medium"
           >
-            Sign Up
+            {SIGNUP_CTA}
           </Link>
         </p>
       </div>

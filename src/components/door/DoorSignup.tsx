@@ -11,9 +11,9 @@ import { START_PATH } from "@/lib/profileSetup";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
+import { ACCESS_LINE } from "@/lib/signupCopy";
 import { enterSignedIn } from "@/lib/enterSignedIn";
 import AgeAttestation, {
-  AGE_ATTESTATION_REQUIRED,
   ageAttestationMetadata,
 } from "@/components/auth/AgeAttestation";
 
@@ -42,6 +42,7 @@ export default function DoorSignup() {
   const [password, setPassword] = useState("");
   // Required "I am 16 or older" attestation (platform minimum age is 16).
   const [ageAttested, setAgeAttested] = useState(false);
+  const [ageMissing, setAgeMissing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<Phase>("form");
@@ -75,7 +76,8 @@ export default function DoorSignup() {
       return;
     }
     if (!ageAttested) {
-      setError(AGE_ATTESTATION_REQUIRED);
+      // Shown next to the checkbox (AgeAttestation `missing`), not as a banner.
+      setAgeMissing(true);
       return;
     }
 
@@ -140,10 +142,7 @@ export default function DoorSignup() {
     <div className="mx-auto max-w-md">
       <div className="text-center">
         <h2 className="text-3xl font-bold leading-tight">Create your account</h2>
-        <p className="mt-2 text-sm text-[#999]">
-          All the music, free to every member. Live rooms, cinema nights, and a
-          room full of creators &mdash; your catalog opens the moment you sign in.
-        </p>
+        <p className="mt-2 text-sm text-[#999]">{ACCESS_LINE}</p>
       </div>
 
         {error && (
@@ -184,11 +183,12 @@ export default function DoorSignup() {
             />
             <AgeAttestation
               checked={ageAttested}
+              missing={ageMissing}
               onChange={setAgeAttested}
               termsHref={`${APP_ORIGIN}/terms`}
               privacyHref={`${APP_ORIGIN}/privacy`}
             />
-            <button type="submit" disabled={loading || !ageAttested} className={ctaClass}>
+            <button type="submit" disabled={loading} className={ctaClass}>
               {loading ? "Creating…" : "Create free account"}
             </button>
           </form>

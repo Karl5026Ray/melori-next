@@ -94,8 +94,6 @@ test("a signed-out room link keeps the room for after sign-in", async ({ page })
     "href",
     `/social/auth${carried}`,
   );
-  await expect(page.getByRole("link", { name: /create your free account/i }).first()).toHaveAttribute(
-    "href",
-    `/register${carried}`,
-  );
+  // The one signup phrase (src/lib/signupCopy.ts), on the button that carries the room.
+  await expect(page.locator(`a[href="/register${carried}"]`).first()).toHaveText("Create free account");
 });

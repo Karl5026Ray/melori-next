@@ -1,5 +1,6 @@
 "use client";
 
+import { SIGNUP_CTA } from "@/lib/signupCopy";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { isCinemaLiveRoomRoute } from "@/lib/cinemaRoomRoute";
@@ -259,10 +260,10 @@ export default function MobileTabBar() {
   // landed on the same form read as a paywall on the way in. One tile, one
   // destination. There are no plans now; every account is the same account.
   const signupLink: LaunchItem = {
-    label: "Sign up",
+    label: SIGNUP_CTA,
     href: "/register",
     icon: <UserPlus className="h-5 w-5" />,
-    desc: "Create an account",
+    desc: "Free, in under a minute",
   };
 
   // Photography was a category holding two tiles that both opened the

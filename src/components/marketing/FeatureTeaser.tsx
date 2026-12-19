@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { SIGNUP_CTA } from "@/lib/signupCopy";
 import Link from "next/link";
 import TeaserAuthLinks from "@/components/marketing/TeaserAuthLinks";
 
@@ -11,7 +12,7 @@ function TeaserAuthLinksFallback() {
         href="/register"
         className="rounded-full bg-brand-primary px-7 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-primary-dark"
       >
-        Create your free account
+        {SIGNUP_CTA}
       </Link>
       <Link
         href="/social/auth"
@@ -187,7 +188,7 @@ export default function FeatureTeaser({
               href="/register"
               className="mt-5 inline-block rounded-full bg-brand-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-dark"
             >
-              Create your free account
+              {SIGNUP_CTA}
             </Link>
           </div>
         </div>

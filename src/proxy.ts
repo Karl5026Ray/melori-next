@@ -102,6 +102,9 @@ const PUBLIC_EXACT = new Set([
   // The Android beta-tester signup. Most testers have no account yet, and
   // the Play Store opt-in flow depends on them reaching this page.
   "/android",
+  // Ask Melori (Melori Brain, 2026-12-18): answers only from verified, public
+  // facts. Its box posts to the public /api/ask.
+  "/ask",
   // One link for the app on any phone (2026-10-17): flyers and QR codes.
   "/app",
   // In-app feedback + star ratings (2026-12-03): testers rate without signing in.

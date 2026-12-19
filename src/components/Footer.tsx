@@ -110,6 +110,20 @@ export default function Footer() {
             </Link>
           </span>
           <span className="mt-1 block">© 2026 MELORI MUSIC. All rights reserved.</span>
+          {/* Kokoro-82M is Apache-2.0 (code and weights): commercial use allowed with
+              credit. Jade's voice, Karl's pick 18 Dec 2026. */}
+          <span className="mt-1 block">
+            Jade&apos;s voice (Melori&apos;s AI host) is generated with{" "}
+            <a
+              href="https://huggingface.co/hexgrad/Kokoro-82M"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-dotted hover:text-brand-primary"
+            >
+              Kokoro-82M
+            </a>{" "}
+            (Apache-2.0).
+          </span>
         </div>
       </div>
     </footer>

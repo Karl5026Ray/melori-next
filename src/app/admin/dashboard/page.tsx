@@ -297,6 +297,14 @@ export default function AdminDashboardPage() {
               Melori Brain
             </Link>
             <Link
+              href="/admin/contacts"
+              onClick={() => setSidebarOpen(false)}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-[#888] hover:bg-white/5 hover:text-white transition-all"
+            >
+              <span>📇</span>
+              Contacts
+            </Link>
+            <Link
               href="/admin/accounts"
               onClick={() => setSidebarOpen(false)}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-[#888] hover:bg-white/5 hover:text-white transition-all"

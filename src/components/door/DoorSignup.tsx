@@ -11,6 +11,7 @@ import { START_PATH } from "@/lib/profileSetup";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
+import { ACCESS_LINE } from "@/lib/signupCopy";
 import { enterSignedIn } from "@/lib/enterSignedIn";
 import AgeAttestation, {
   ageAttestationMetadata,
@@ -141,10 +142,7 @@ export default function DoorSignup() {
     <div className="mx-auto max-w-md">
       <div className="text-center">
         <h2 className="text-3xl font-bold leading-tight">Create your account</h2>
-        <p className="mt-2 text-sm text-[#999]">
-          All the music, free to every member. Live rooms, cinema nights, and a
-          room full of creators &mdash; your catalog opens the moment you sign in.
-        </p>
+        <p className="mt-2 text-sm text-[#999]">{ACCESS_LINE}</p>
       </div>
 
         {error && (

@@ -50,6 +50,7 @@ expect("hint line above the box", /AGE_ATTESTATION_HINT/.test(age), true);
 expect("no native required bubble", /\n\s+required\n/.test(age), false);
 
 console.log("one phrase everywhere");
+expect("join section uses the access line", /\{ACCESS_LINE\}/.test(read("src/components/door/DoorSignup.tsx")), true);
 const door = read("src/app/platform/page.tsx");
 expect("door: no 'Join free'", /Join free/.test(door), false);
 expect("door: hero uses Karl's line", /\{HERO_TITLE\}/.test(door) && /\{HERO_LINE\}/.test(door), true);

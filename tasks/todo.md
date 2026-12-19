@@ -1,3 +1,19 @@
+# Melori Brain + Ask Melori, 18 Dec 2026 (feat/melori-brain)
+
+Trigger: Karl, "just having the knowledge is good" — a checked, self-updating fact base
+instead of an AI host that talks all day. Must cost nothing ("money is not flowing").
+
+- [x] Renumbered to 120 after main added 119_album_buy_links (prefix collision avoided). pg_cron, pg_trgm present.
+- [x] Dry run of the migration in a rolled-back transaction: 546 facts synced (13 artists, 90
+      releases, 439 songs, 4 services); "who sings ride the wave", "kaiel r",
+      "headshot", "relaunch" all return the right fact first.
+- [x] /ask (public) + POST /api/ask: verified facts only, deduped, every question logged.
+- [x] /admin/brain + /api/admin/brain: True / Not true, add/edit facts, open questions, Sync now.
+- [x] test:melori-brain (34 checks) in test:unit; full test:unit + tsc clean.
+- [x] 120 applied 19 Dec 2026 (ledger 120_melori_brain, cron brain-nightly-sync 17 9 * * *); first sync 546 facts.
+- [ ] Karl verifies the 6 starter facts on /admin/brain.
+- [ ] Merge, then check /ask live.
+- Later (free): link "Ask Melori" from the door/footer; Jade reads the same facts.
 # Signup + one CTA + books gift list, 18 Dec 2026 (fix/signup-cta-books)
 
 From the Skip report (64/100, conversion weakest) and Karl + Tyrone's brief.

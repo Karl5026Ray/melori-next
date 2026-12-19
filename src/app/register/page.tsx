@@ -1,5 +1,6 @@
 "use client";
 
+import { ACCESS_LINE } from "@/lib/signupCopy";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -7,7 +8,6 @@ import { useIsNativeApp } from "@/components/NativeAppProvider";
 import { supabase } from "@/lib/supabase";
 import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import AgeAttestation, {
-  AGE_ATTESTATION_REQUIRED,
   ageAttestationMetadata,
 } from "@/components/auth/AgeAttestation";
 import { safeNextPath } from "@/lib/mediaSetupMarker";
@@ -55,6 +55,7 @@ function RegisterInner() {
   const [password, setPassword] = useState("");
   // Required "I am 16 or older" attestation (platform minimum age is 16).
   const [ageAttested, setAgeAttested] = useState(false);
+  const [ageMissing, setAgeMissing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -106,7 +107,8 @@ function RegisterInner() {
       return;
     }
     if (!ageAttested) {
-      setError(AGE_ATTESTATION_REQUIRED);
+      // Shown next to the checkbox (AgeAttestation `missing`), not as a banner.
+      setAgeMissing(true);
       return;
     }
 
@@ -183,6 +185,7 @@ function RegisterInner() {
           <p className="text-xs uppercase tracking-widest text-[#c9a96e]">Join Melori</p>
           <h1 className="text-3xl font-bold mt-1">Create your account</h1>
           <p className="text-sm text-[#888] mt-1">Google, Apple, or email. That&apos;s it.</p>
+          <p className="text-sm text-[#bbb] mt-2" data-testid="register-access">{ACCESS_LINE}</p>
         </div>
 
         {notice && (
@@ -237,12 +240,13 @@ function RegisterInner() {
               />
               <AgeAttestation
                 checked={ageAttested}
+                missing={ageMissing}
                 onChange={setAgeAttested}
                 termsHref="/terms"
                 privacyHref="/privacy"
               />
-              <button type="submit" disabled={loading || !ageAttested} className={ctaClass}>
-                {loading ? "Creating…" : "Create account"}
+              <button type="submit" disabled={loading} className={ctaClass}>
+                {loading ? "Creating…" : "Create free account"}
               </button>
             </form>
           </>

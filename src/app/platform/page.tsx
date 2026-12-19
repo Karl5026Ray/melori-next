@@ -33,6 +33,7 @@ import Link from "next/link";
 import { FeaturedSingleCard } from "@/components/door/FeaturedSingleCard";
 import { DoorHeroPhoto, DoorReason, DoorSessionMode } from "@/components/door/DoorClientBits";
 import { getHomeData } from "@/lib/homeDoor.server";
+import { ACCESS_LINE, HERO_LINE, HERO_TITLE, SIGN_IN_PATH, SIGNUP_CTA } from "@/lib/signupCopy";
 import {
   formatCount,
   homeBook,
@@ -177,7 +178,7 @@ export default async function MeloriHomePage() {
       icon: Music2,
       name: "Music",
       brand: trackCount ? `${formatCount(trackCount)} tracks` : "The catalog",
-      line: "Hear songs free on the Melori Radio show and the new single below, no account needed. Every full song is free to members.",
+      line: "Press play free on the Melori Radio show and the new single below. A free account unlocks every full song.",
       image: HOME_PLACEHOLDERS.music,
     },
     {
@@ -242,14 +243,14 @@ export default async function MeloriHomePage() {
           <span className="text-lg font-bold tracking-[0.3em]">MELORI</span>
         </a>
         <nav className="flex items-center gap-4 text-sm" aria-label="Account">
-          <a href={app("/login")} className="door-guest-only font-medium text-[#ccc] hover:text-white">
+          <a href={app(SIGN_IN_PATH)} className="door-guest-only font-medium text-[#ccc] hover:text-white">
             Sign in
           </a>
           <a
             href="#join"
             className="door-guest-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 font-semibold text-[#0a0a0a]"
           >
-            Join free
+            {SIGNUP_CTA}
           </a>
           {/* Members: the homepage is home, Music opens the collection. */}
           <a
@@ -266,20 +267,22 @@ export default async function MeloriHomePage() {
       {/* Hero: what Melori is, the creators, and a show you can play right now. */}
       <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-4 sm:px-6 md:grid-cols-2 md:items-center md:gap-12 md:pt-10">
         <div>
-          <p className={SECTION_LABEL}>More than music</p>
-          <h1 className="mt-3 text-4xl font-bold leading-[1.08] sm:text-5xl">
-            Independent creators share their work and go live.
-          </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#bbb] sm:text-lg">
-            Music, radio, live rooms, cinema nights, books and photography, all in one
-            place. Free to join.
+          {/* Karl's platform line (Karl + Tyrone brief, 18 Dec 2026): Melori stays a
+              platform. One clear first step (the gold button), the rooms named
+              right under the promise, and the same access line used everywhere
+              (src/lib/signupCopy.ts). */}
+          <h1 className="text-4xl font-bold leading-[1.08] sm:text-5xl">{HERO_TITLE}</h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#bbb] sm:text-lg">{HERO_LINE}</p>
+          <p className="mt-3 text-xs uppercase tracking-widest text-[#c9a96e]" data-testid="door-rooms">
+            Music · Radio · Live Rooms · Cinema · Books · Photography
           </p>
+          <p className="mt-3 max-w-xl text-sm text-[#ddd]" data-testid="door-access">{ACCESS_LINE}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="#join"
               className="door-guest-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-6 py-3 text-sm font-semibold text-[#0a0a0a]"
             >
-              Join free
+              {SIGNUP_CTA}
             </a>
             <a
               href={app("/music")}
@@ -302,7 +305,7 @@ export default async function MeloriHomePage() {
                 <ShowPlayer show={latestShow} compact />
               </div>
               <p className="mt-2 text-xs text-[#888]">
-                <span className="door-guest-only">Hear something you like? Every full song is free with a free account.</span>{" "}
+                <span className="door-guest-only">Hear something you like? A free account unlocks every full song.</span>{" "}
                 <a href={app("/shows")} className="text-[#c9a96e] hover:underline">
                   All shows
                 </a>

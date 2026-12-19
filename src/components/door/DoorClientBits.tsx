@@ -111,7 +111,7 @@ export function DoorReason() {
     <div className="mx-auto max-w-6xl px-4 pt-2">
       <div className="flex flex-wrap items-center justify-center gap-x-2 rounded-xl border border-melori-teal/30 bg-melori-teal/10 px-4 py-3 text-center text-sm font-semibold text-melori-teal">
         <p data-testid="door-reason">{reason}</p>
-        <a href="https://melorimusic.org/login" className="underline">
+        <a href="https://melorimusic.org/social/auth" className="underline">
           Sign in
         </a>
       </div>

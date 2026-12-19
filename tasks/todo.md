@@ -1,3 +1,15 @@
+# Signup + one CTA + books gift list, 18 Dec 2026 (fix/signup-cta-books)
+
+From the Skip report (64/100, conversion weakest) and Karl + Tyrone's brief.
+
+- [x] Signup button stays active on /platform join and /register; hint above the age box; an unticked box shows its reason next to the box (was: greyed-out button, no reason).
+- [x] One phrase "Create free account" (door header + hero, Header bar + drawer, mobile tile, sign-in page link, teaser links, /register button).
+- [x] One access line (src/lib/signupCopy.ts) on the door, /register and sign-in page; Karl's platform hero line, rooms named under it.
+- [x] Register title "Create Your Free Melori Account"; sign-in titles; /login canonical -> /social/auth (the path every flow and the app already use).
+- [x] /books gift form was NOT broken (submit "Send my gift" present, one real signup Dec 6). Added /admin/contacts + CSV so Karl can see the emails.
+- [x] test:signup-copy (28) in test:unit; full test:unit + tsc clean.
+- [ ] Karl reviews the preview, then merge.
+
 # Apple sign-up handles + member page polish, 13 Dec 2026 (fix/apple-signup-usernames)
 
 Trigger: Karl, "Ricardo Rivers' page is not right". Ricardo joined with Sign in with

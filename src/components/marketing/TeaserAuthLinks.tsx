@@ -1,5 +1,6 @@
 "use client";
 
+import { SIGNUP_CTA } from "@/lib/signupCopy";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -44,7 +45,7 @@ export default function TeaserAuthLinks() {
         href={`/register${carry}`}
         className="rounded-full bg-brand-primary px-7 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-primary-dark"
       >
-        Create your free account
+        {SIGNUP_CTA}
       </Link>
       <Link
         href={`/social/auth${carry}`}

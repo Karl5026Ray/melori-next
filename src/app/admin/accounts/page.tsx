@@ -178,7 +178,7 @@ export default function AdminAccountsPage() {
           member login on an admin account, not just the admin password.
         </p>
         <Link
-          href="/login?next=/admin/accounts"
+          href="/social/auth?next=/admin/accounts"
           className="inline-block rounded-md bg-melori-purple px-4 py-2 font-semibold text-white hover:opacity-90"
         >
           Sign in

@@ -13,7 +13,6 @@ import { supabase } from "@/lib/supabase";
 import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import { enterSignedIn } from "@/lib/enterSignedIn";
 import AgeAttestation, {
-  AGE_ATTESTATION_REQUIRED,
   ageAttestationMetadata,
 } from "@/components/auth/AgeAttestation";
 
@@ -42,6 +41,7 @@ export default function DoorSignup() {
   const [password, setPassword] = useState("");
   // Required "I am 16 or older" attestation (platform minimum age is 16).
   const [ageAttested, setAgeAttested] = useState(false);
+  const [ageMissing, setAgeMissing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<Phase>("form");
@@ -75,7 +75,8 @@ export default function DoorSignup() {
       return;
     }
     if (!ageAttested) {
-      setError(AGE_ATTESTATION_REQUIRED);
+      // Shown next to the checkbox (AgeAttestation `missing`), not as a banner.
+      setAgeMissing(true);
       return;
     }
 
@@ -184,11 +185,12 @@ export default function DoorSignup() {
             />
             <AgeAttestation
               checked={ageAttested}
+              missing={ageMissing}
               onChange={setAgeAttested}
               termsHref={`${APP_ORIGIN}/terms`}
               privacyHref={`${APP_ORIGIN}/privacy`}
             />
-            <button type="submit" disabled={loading || !ageAttested} className={ctaClass}>
+            <button type="submit" disabled={loading} className={ctaClass}>
               {loading ? "Creating…" : "Create free account"}
             </button>
           </form>

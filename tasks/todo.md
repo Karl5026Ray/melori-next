@@ -10,7 +10,7 @@ instead of an AI host that talks all day. Must cost nothing ("money is not flowi
 - [x] /ask (public) + POST /api/ask: verified facts only, deduped, every question logged.
 - [x] /admin/brain + /api/admin/brain: True / Not true, add/edit facts, open questions, Sync now.
 - [x] test:melori-brain (34 checks) in test:unit; full test:unit + tsc clean.
-- [ ] Apply 120 to ouvovhwizsuhjxxmccex (approval prompt timed out once), confirm ledger + cron job.
+- [x] 120 applied 19 Dec 2026 (ledger 120_melori_brain, cron brain-nightly-sync 17 9 * * *); first sync 546 facts.
 - [ ] Karl verifies the 6 starter facts on /admin/brain.
 - [ ] Merge, then check /ask live.
 - Later (free): link "Ask Melori" from the door/footer; Jade reads the same facts.

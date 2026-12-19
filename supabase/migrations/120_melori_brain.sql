@@ -336,7 +336,7 @@ insert into public.brain_facts (kind, title, subject, body, url, source_label, o
 select v.* from (values
   ('platform', 'What is Melori?', 'Melori',
    'Melori (melorimusic.org) is a creator platform for independent musicians, photographers, storytellers and podcasters.',
-   '/about', 'Karl Ray, founder', 'manual', 'pending'),
+   '/mission', 'Karl Ray, founder', 'manual', 'pending'),
   ('platform', 'Who founded Melori?', 'Karl Ray',
    'Melori was founded by Karl Ray, a Chicago producer, songwriter, author and photographer.',
    '/artists/karl-ray', 'Karl Ray, founder', 'manual', 'pending'),

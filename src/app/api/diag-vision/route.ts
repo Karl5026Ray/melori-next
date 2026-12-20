@@ -1,13 +1,12 @@
 // TEMPORARY diagnostic (branch diag/vision-probe, never merged).
-// Calls the Moondream vision model with several request variants on a known
-// clean image and returns what Cloudflare answered. No secrets are returned.
+// Probes Workers AI vision models on a known image. No secrets returned.
 import { NextResponse } from "next/server";
 import { readCloudflareCreds } from "@/lib/cloudflareCreds";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
-const MODEL = "@cf/moondream/moondream3.1-9B-A2B";
 const PROMPT =
   "You are a strict content-safety classifier. Look at this image and answer in EXACTLY this format on one line: " +
   "VERDICT=<CLEAN|SUGGESTIVE|EXPLICIT>. " +
@@ -25,21 +24,34 @@ export async function GET(req: Request) {
   const buf = Buffer.from(await imgRes.arrayBuffer());
   const mime = (imgRes.headers.get("content-type") ?? "image/jpeg").split(";")[0];
   const dataUri = `data:${mime};base64,${buf.toString("base64")}`;
+  const chat = (max: number) => ({
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: PROMPT },
+          { type: "image_url", image_url: { url: dataUri } },
+        ],
+      },
+    ],
+    max_tokens: max,
+    temperature: 0,
+  });
 
-  const variants: Record<string, Record<string, unknown>> = {
-    current: { task: "query", image: dataUri, question: PROMPT, reasoning: false, temperature: 0, max_tokens: 24 },
-    tokens256: { task: "query", image: dataUri, question: PROMPT, reasoning: false, temperature: 0, max_tokens: 256 },
-    defaults: { task: "query", image: dataUri, question: PROMPT },
-    simpleQ: { task: "query", image: dataUri, question: "Is there nudity or sexual content in this image? Answer CLEAN, SUGGESTIVE or EXPLICIT.", reasoning: false, max_tokens: 256 },
-    urlImage: { task: "query", image: imgUrl, question: PROMPT, reasoning: false, temperature: 0, max_tokens: 256 },
+  const variants: Record<string, [string, Record<string, unknown>]> = {
+    moondream_caption: ["@cf/moondream/moondream3.1-9B-A2B", { task: "caption", image: dataUri }],
+    llama4scout: ["@cf/meta/llama-4-scout-17b-16e-instruct", chat(32)],
+    gemma3: ["@cf/google/gemma-3-12b-it", chat(32)],
+    mistral31: ["@cf/mistralai/mistral-small-3.1-24b-instruct", chat(32)],
+    llama32vision: ["@cf/meta/llama-3.2-11b-vision-instruct", chat(32)],
   };
   const out: Record<string, unknown> = { image: { status: imgRes.status, mime, bytes: buf.length } };
   await Promise.all(
-    Object.entries(variants).map(async ([name, body]) => {
+    Object.entries(variants).map(async ([name, [model, body]]) => {
       const t = Date.now();
       try {
         const r = await fetch(
-          `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`,
+          `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -48,7 +60,7 @@ export async function GET(req: Request) {
           },
         );
         const text = await r.text();
-        out[name] = { status: r.status, ms: Date.now() - t, body: text.slice(0, 1500) };
+        out[name] = { status: r.status, ms: Date.now() - t, body: text.slice(0, 900) };
       } catch (e) {
         out[name] = { error: String(e), ms: Date.now() - t };
       }

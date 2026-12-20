@@ -232,9 +232,24 @@ export async function PATCH(req: NextRequest) {
       update.bio_moderation_reason = null;
     }
   }
-  for (const field of ["avatar_url", "banner_url"] as const) {
-    const url = typeof update[field] === "string" ? (update[field] as string) : "";
-    if (!url) continue;
+  // Only screen images that are actually changing. The edit-profile forms send
+  // the current avatar_url on every save, so re-screening it would make a bio
+  // or name edit depend on the vision model (and pay for it) for no reason.
+  const imageFields = (["avatar_url", "banner_url"] as const).filter(
+    (f) => typeof update[f] === "string" && update[f],
+  );
+  let savedImages: Partial<Record<"avatar_url" | "banner_url", string | null>> = {};
+  if (imageFields.length) {
+    const { data: current } = await getSupabaseAdmin()
+      .from("profiles")
+      .select("avatar_url, banner_url")
+      .eq("id", userId)
+      .maybeSingle();
+    savedImages = current ?? {};
+  }
+  for (const field of imageFields) {
+    const url = update[field] as string;
+    if (url === savedImages[field]) continue; // already on the profile
     const mod = await moderateImage(url);
     if (mod.decision === "quarantine") {
       await recordModeration({ contentType: field === "avatar_url" ? "avatar" : "banner", authorId: userId, result: mod, mediaUrl: url });

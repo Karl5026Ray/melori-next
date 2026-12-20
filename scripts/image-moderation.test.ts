@@ -3,9 +3,10 @@
 // scripts/image-moderation.test.ts
 //
 // Image moderation (src/lib/moderation.ts):
-//   * uses Cloudflare's Moondream model (the LLaVA model it replaced retires
-//     2026-11-20) with the Moondream request shape: task/image/question;
-//   * reads Moondream's { answer } output;
+//   * uses Cloudflare's Llama 4 Scout vision model with a chat request
+//     (messages[0].content = text + image_url data URI). Moondream, which it
+//     replaced, answered {"result":{}} to every request on this account;
+//   * reads the Workers AI { response } output (or choices[0].message.content);
 //   * FAILS CLOSED — a model error, a timeout, an image that can't be
 //     downloaded or an unparseable answer returns "review" (held), never
 //     "clean";
@@ -38,7 +39,7 @@ function okModel(result: unknown): Response {
 }
 
 // Behaviour of the stubbed endpoints for the next request.
-let modelReply: () => Response = () => okModel({ answer: "VERDICT=CLEAN" });
+let modelReply: () => Response = () => okModel({ response: "VERDICT=CLEAN" });
 const goodImage = () =>
   new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), {
     status: 200,
@@ -67,34 +68,35 @@ async function main() {
   const IMG = "https://example.test/photo.jpg";
 
   console.log("model + request shape");
-  assertEq("vision model is Moondream", m.VISION_MODEL, "@cf/moondream/moondream3.1-9B-A2B");
+  const MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
+  assertEq("vision model is Llama 4 Scout", m.VISION_MODEL, MODEL);
   assertEq("text model unchanged", m.TEXT_MODEL, "@cf/meta/llama-guard-3-8b");
 
   calls.length = 0;
-  modelReply = () => okModel({ answer: "VERDICT=CLEAN", finish_reason: "stop" });
+  modelReply = () => okModel({ response: "VERDICT=CLEAN" });
   const clean = await m.moderateImage(IMG);
   assertEq("clean answer -> clean", [clean.decision, clean.degraded], ["clean", false]);
+  assertEq("calls the Llama 4 Scout endpoint", calls[0]?.url.endsWith(`/ai/run/${MODEL}`), true);
+  const content = calls[0]?.body?.messages?.[0]?.content ?? [];
   assertEq(
-    "calls the Moondream endpoint",
-    calls[0]?.url.endsWith("/ai/run/@cf/moondream/moondream3.1-9B-A2B"),
-    true,
-  );
-  assertEq("uses the query task", calls[0]?.body?.task, "query");
-  assertEq(
-    "sends the image as a data URI",
-    String(calls[0]?.body?.image).startsWith("data:image/jpeg;base64,"),
-    true,
-  );
-  assertEq(
-    "asks via `question`, not `prompt`",
-    [typeof calls[0]?.body?.question, "prompt" in (calls[0]?.body ?? {})],
-    ["string", false],
+    "sends prompt text + image as a data URI",
+    [
+      content.find((c: any) => c.type === "text")?.text?.includes("VERDICT"),
+      String(content.find((c: any) => c.type === "image_url")?.image_url?.url).startsWith(
+        "data:image/jpeg;base64,",
+      ),
+    ],
+    [true, true],
   );
 
+  // OpenAI-style shape (choices[0].message.content) is read too.
+  modelReply = () => okModel({ choices: [{ message: { content: "VERDICT=EXPLICIT" } }] });
+  assertEq("choices[0].message.content is read", (await m.moderateImage(IMG)).decision, "quarantine");
+
   console.log("verdicts");
-  modelReply = () => okModel({ answer: "VERDICT=EXPLICIT" });
+  modelReply = () => okModel({ response: "VERDICT=EXPLICIT" });
   assertEq("explicit -> quarantine", (await m.moderateImage(IMG)).decision, "quarantine");
-  modelReply = () => okModel({ answer: "VERDICT=SUGGESTIVE" });
+  modelReply = () => okModel({ response: "VERDICT=SUGGESTIVE" });
   assertEq("suggestive -> flag", (await m.moderateImage(IMG)).decision, "flag");
 
   console.log("fails closed (never clean)");
@@ -117,16 +119,19 @@ async function main() {
     };
     results.push(["network failure -> review", (await m.moderateImage(IMG)).decision, "review"]);
 
-    modelReply = () => okModel({ answer: "" });
+    modelReply = () => okModel({ response: "" });
     results.push(["empty answer -> review", (await m.moderateImage(IMG)).decision, "review"]);
 
-    modelReply = () => okModel({ answer: null });
+    modelReply = () => okModel({});
+    results.push(["empty result {} (the Moondream outage) -> review", (await m.moderateImage(IMG)).decision, "review"]);
+
+    modelReply = () => okModel({ response: null });
     results.push(["null answer -> review", (await m.moderateImage(IMG)).decision, "review"]);
 
-    modelReply = () => okModel({ answer: "I can't help with that." });
+    modelReply = () => okModel({ response: "I can't help with that." });
     results.push(["off-format answer -> review", (await m.moderateImage(IMG)).decision, "review"]);
 
-    modelReply = () => okModel({ answer: "VERDICT=CLEAN" });
+    modelReply = () => okModel({ response: "VERDICT=CLEAN" });
     imageReply = () => new Response("nope", { status: 404 });
     results.push(["image download fails -> review", (await m.moderateImage(IMG)).decision, "review"]);
 

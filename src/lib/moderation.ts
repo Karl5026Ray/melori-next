@@ -4,15 +4,19 @@
 //   * TEXT  -> @cf/meta/llama-guard-3-8b  (Llama Guard 3, a purpose-built
 //              safety classifier that returns "safe"/"unsafe" + violated
 //              category codes S1..S13; S12 = Sexual Content).
-//   * IMAGE -> @cf/moondream/moondream3.1-9B-A2B (a vision-language model
-//              asked a direct nudity/sexual severity question via its "query"
-//              task). Cloudflare has no dedicated NSFW image classifier, so
-//              this is a best-effort vision check — obvious pornography is
-//              caught; borderline images may pass to the user-report + admin
-//              backstop. (Replaced @cf/llava-hf/llava-1.5-7b-hf, which
-//              Cloudflare retires on 2026-11-20.)
+//   * IMAGE -> @cf/meta/llama-4-scout-17b-16e-instruct (a multimodal chat
+//              model asked a direct nudity/sexual severity question).
+//              Cloudflare has no dedicated NSFW image classifier, so this is a
+//              best-effort vision check — obvious pornography is caught;
+//              borderline images may pass to the user-report + admin backstop.
+//              History: LLaVA 1.5 was retired 2026-11-20 and replaced with
+//              @cf/moondream/moondream3.1-9B-A2B, but on this account Moondream
+//              answers HTTP 200 with an EMPTY result ({"result":{}}) for every
+//              request, so every image came back "review" and every avatar
+//              save failed with "We couldn't check your profile photo"
+//              (found 2026-12-20; Llama 4 Scout verified on a preview deploy).
 //   Docs: https://developers.cloudflare.com/workers-ai/models/llama-guard-3-8b/
-//         https://developers.cloudflare.com/workers-ai/models/moondream3.1-9B-A2B/
+//         https://developers.cloudflare.com/workers-ai/models/llama-4-scout-17b-16e-instruct/
 //         https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
 //         https://developers.cloudflare.com/workers-ai/get-started/rest-api/
 //
@@ -64,8 +68,10 @@ export interface ModerationResult {
 // and a leading "Bearer "). See src/lib/cloudflareCreds.ts for why.
 const { accountId: ACCOUNT_ID, token: AI_TOKEN } = readCloudflareCreds(process.env);
 export const TEXT_MODEL = "@cf/meta/llama-guard-3-8b";
-export const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
+export const VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const TIMEOUT_MS = 8000;
+// The vision model reads a few thousand image tokens; give it more time.
+const VISION_TIMEOUT_MS = 15000;
 
 // Llama Guard 3 hazard categories (MLCommons taxonomy). S12 = Sexual Content,
 // S4 = Child Sexual Exploitation. We quarantine sexual categories (owner's #1
@@ -114,10 +120,14 @@ function heldForReview(why: string): ModerationResult {
   };
 }
 
-async function runModel(model: string, body: unknown): Promise<unknown | null> {
+async function runModel(
+  model: string,
+  body: unknown,
+  timeoutMs: number = TIMEOUT_MS,
+): Promise<unknown | null> {
   if (!textConfigured()) return null;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/${model}`,
@@ -208,7 +218,7 @@ const VISION_PROMPT =
 
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
 
-// Fetch an image URL and convert it to the base64 data URI Moondream accepts.
+// Fetch an image URL and convert it to a base64 data URI for the model.
 // (We download it ourselves rather than handing Cloudflare the URL so private,
 // short-lived signed URLs and the size guard behave the same everywhere.)
 async function fetchImageDataUri(imageUrl: string): Promise<string | null> {
@@ -257,6 +267,22 @@ export function parseVisionResponse(text: string): ModerationResult {
   return heldForReview(raw ? "unrecognised model answer" : "empty model answer");
 }
 
+/** Pull the text answer out of a Workers AI chat result. Workers AI returns
+ *  `response`, and OpenAI-style models also return `choices[0].message.content`. */
+export function extractVisionAnswer(result: unknown): string {
+  if (typeof result === "string") return result;
+  if (!result || typeof result !== "object") return "";
+  const r = result as {
+    response?: unknown;
+    answer?: unknown;
+    choices?: { message?: { content?: unknown } }[];
+  };
+  for (const v of [r.response, r.choices?.[0]?.message?.content, r.answer]) {
+    if (typeof v === "string" && v.trim()) return v;
+  }
+  return "";
+}
+
 /**
  * Moderate an image by URL. Downloads the image and asks a vision-language
  * model for a nudity/sexual verdict. Best-effort — Cloudflare has no dedicated
@@ -269,24 +295,34 @@ export async function moderateImage(imageUrl: string): Promise<ModerationResult>
   if (!textConfigured()) return CLEAN_DEGRADED;
   const dataUri = await fetchImageDataUri(imageUrl);
   if (!dataUri) return heldForReview("image could not be downloaded or is too large");
-  // Moondream "query" task: input { task, image, question, reasoning,
-  // max_tokens }, output { answer, ... }.
-  const result = await runModel(VISION_MODEL, {
-    task: "query",
-    image: dataUri,
-    question: VISION_PROMPT,
-    reasoning: false,
-    temperature: 0,
-    max_tokens: 24,
-  });
+  const result = await runModel(
+    VISION_MODEL,
+    {
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: VISION_PROMPT },
+            { type: "image_url", image_url: { url: dataUri } },
+          ],
+        },
+      ],
+      temperature: 0,
+      max_tokens: 32,
+    },
+    VISION_TIMEOUT_MS,
+  );
   if (result == null) return heldForReview("model request failed");
-  const responseText =
-    typeof result === "string"
-      ? result
-      : ((result as { answer?: string | null }).answer ??
-        (result as { response?: string }).response ??
-        "");
-  return parseVisionResponse(responseText ?? "");
+  const responseText = extractVisionAnswer(result);
+  if (!responseText) {
+    // A 200 with no answer is exactly how the Moondream outage looked; log
+    // the shape (never the image) so it is visible in runtime logs.
+    console.error(
+      "[moderation] vision model returned no answer; result keys:",
+      typeof result === "object" && result ? Object.keys(result) : typeof result,
+    );
+  }
+  return parseVisionResponse(responseText);
 }
 
 /** Moderate combined text + image (e.g. a post with a caption + photo). */

@@ -1969,7 +1969,32 @@ export default function RoomScreen({ spaceId }: { spaceId: string }) {
               )}
 
                 <CinemaRoomCanvas
-                  screen={<CinemaScreen spaceId={spaceId} isHost={isHost} viewportBound />}
+                  screen={
+                    <CinemaScreen
+                      spaceId={spaceId}
+                      isHost={isHost}
+                      viewportBound
+                      // Sideways, the film covers the dock and its mic button
+                      // (Karl, 21 Dec 2026), so anyone on stage gets this one.
+                      // globals.css shows it only then. Plain tap to toggle;
+                      // hold-to-talk stays with the dock.
+                      overlay={
+                        canSpeakNow ? (
+                          <button
+                            type="button"
+                            data-testid="cinema-sideways-mic"
+                            onClick={() => void toggleMute()}
+                            aria-label={isMuted ? "Unmute your mic" : "Mute your mic"}
+                            className={`cinema-sideways-mic absolute bottom-3 z-30 h-12 w-12 place-items-center rounded-full transition ${
+                              isMuted ? "bg-black/60 text-melori-danger" : "bg-melori-text text-melori-void"
+                            }`}
+                          >
+                            {isMuted ? <MicOff className="h-6 w-6" aria-hidden /> : <Mic className="h-6 w-6" aria-hidden />}
+                          </button>
+                        ) : undefined
+                      }
+                    />
+                  }
                   seats={
                     <CinemaStage
                       seats={cinemaSeats}

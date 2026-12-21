@@ -401,7 +401,7 @@ export function CinemaScreen({
         ref={frameRef}
         className={
           viewportBound
-            ? "relative min-h-0 flex-1 bg-black"
+            ? "cinema-media-fill relative min-h-0 flex-1 bg-black"
             : "relative aspect-[4/3] w-full bg-black sm:aspect-[16/10] md:aspect-video"
         }
         data-testid="cinema-media-area"
@@ -494,7 +494,7 @@ export function CinemaScreen({
           type="button"
           onClick={toggleFullscreen}
           aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-          className="absolute bottom-3 right-3 z-20 rounded-md p-1.5 text-white/45 transition hover:bg-black/50 hover:text-white"
+          className="cinema-landscape-hide absolute bottom-3 right-3 z-20 rounded-md p-1.5 text-white/45 transition hover:bg-black/50 hover:text-white"
           data-testid="cinema-fullscreen-control"
         >
           {isFullscreen ? (

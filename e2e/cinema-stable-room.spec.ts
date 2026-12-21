@@ -570,3 +570,35 @@ test.describe("Cinema stable room", () => {
     await expect(leave).toHaveCount(0);
   });
 });
+
+test.describe("Cinema turned sideways", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("the shared screen fills the phone and the room comes back upright", async ({ page }) => {
+    await seedSession(page);
+    await mockCinemaRoom(page);
+    await page.goto(`/social/cinema/${SPACE_ID}`, { waitUntil: "domcontentloaded" });
+    const media = page.getByTestId("cinema-media-area");
+    await expect(media).toBeVisible();
+    const upright = await media.boundingBox();
+    await media.locator("video").evaluate((el) => el.setAttribute("data-same-player", ""));
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(() => media.boundingBox()).toEqual({ x: 0, y: 0, width: 844, height: 390 });
+    // Nothing from the room sits on top of the film: all four corners and the
+    // centre belong to the screen.
+    const covered = await page.evaluate(() => {
+      const el = document.querySelector("[data-testid='cinema-media-area']")!;
+      return [[5, 5], [838, 5], [5, 384], [838, 384], [422, 195]].filter(
+        ([x, y]) => !el.contains(document.elementFromPoint(x!, y!)),
+      );
+    });
+    expect(covered).toEqual([]);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => media.boundingBox()).toEqual(upright);
+    // Same element throughout, so the film never restarts.
+    await expect(media.locator("video[data-same-player]")).toHaveCount(1);
+    await expect(page.getByTestId("cinema-control-dock")).toBeVisible();
+  });
+});

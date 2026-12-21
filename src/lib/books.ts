@@ -499,6 +499,17 @@ export const BOOK_GROUPS: BookGroup[] = [
   },
 ];
 
+// Say It Out Loud's five couples and the two books each one carries, for the
+// series' own page (Karl, 21 Dec 2026). scripts/say-it-out-loud.test.ts checks
+// that every book in the series belongs to exactly one couple.
+export const SIOL_COUPLES: { names: string; titles: string[] }[] = [
+  { names: "Tobi & Dae", titles: ["The Table", "First Try"] },
+  { names: "Kai & Sol", titles: ["Plus One", "The Break"] },
+  { names: "Dre & Imani", titles: ["The Difference", "One Hour Ahead"] },
+  { names: "Zion & Jas", titles: ["Read Receipts", "Five Years From Now"] },
+  { names: "Rome & Nia", titles: ["The Post", "Blank Wall"] },
+];
+
 /** A series by its id (also its share link: /books/<id>). */
 export function seriesById(id: string): BookSeries | undefined {
   return BOOK_SERIES.find((s) => s.id === id);

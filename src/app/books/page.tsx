@@ -192,6 +192,14 @@ function SeriesShelf({ series, today }: { series: BookSeries; today: string }) {
         )}
       </div>
       <p className="mt-1 max-w-2xl text-sm text-text-secondary">{series.description}</p>
+      {/* The one series with its own page so far (Karl, 21 Dec 2026). */}
+      {series.id === "say-it-out-loud" && (
+        <p className="mt-3 text-sm">
+          <Link href={`/books/${series.id}`} className="font-medium text-brand-primary hover:underline">
+            Meet the couples and watch the stories &rarr;
+          </Link>
+        </p>
+      )}
       {series.seasonal && today < series.seasonal.until && (
         <p className="mt-3 inline-block rounded-full bg-brand-primary/15 px-3 py-1.5 text-sm font-semibold text-brand-primary" data-testid="books-seasonal">
           {series.seasonal.line}

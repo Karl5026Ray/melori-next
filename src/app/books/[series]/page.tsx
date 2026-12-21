@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BooksPage from "../page";
+import SayItOutLoudPage from "@/components/books/SayItOutLoudPage";
 import ScrollToShelf from "@/components/books/ScrollToShelf";
 import { BOOK_SERIES, seriesById } from "@/lib/books";
 
@@ -38,6 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SeriesBooksPage({ params }: Props) {
   const series = seriesById((await params).series);
   if (!series) notFound();
+  // Its own page, not the catalog (Karl, 21 Dec 2026).
+  if (series.id === "say-it-out-loud") return <SayItOutLoudPage series={series} />;
   return (
     <>
       <BooksPage />

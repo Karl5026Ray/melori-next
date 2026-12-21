@@ -20,7 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
+    // Not "portrait": that pins the installed app upright, and Mirror goes full
+    // screen when the phone is turned sideways.
+    orientation: "any",
     background_color: "#111111",
     theme_color: "#ff8c00",
     categories: ["music", "entertainment", "social"],

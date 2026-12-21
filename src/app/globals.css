@@ -284,6 +284,26 @@ a {
   max-height: calc(100vh - var(--mirror-top) - var(--mirror-bottom));
   max-height: calc(100dvh - var(--mirror-top) - var(--mirror-bottom));
 }
+/* Phone turned sideways: the active Mirror post takes the whole screen (Karl,
+   21 Dec 2026), so a 1920x1080 video fills it top to bottom. The feed covers
+   the header and tab bar and keeps only the sound button; turning the phone
+   back restores everything. Playback never restarts: the same card stays
+   mounted and MirrorFeed re-anchors it after the resize.
+   The 3/2 floor keeps an Android keyboard, which also makes a portrait
+   viewport short, from counting as "sideways". Tablets and desktops are taller
+   than 500px and are left alone. */
+@media (min-aspect-ratio: 3/2) and (max-height: 500px) and (pointer: coarse) {
+  .mirror-feed {
+    --mirror-top: 0px;
+    --mirror-bottom: 0px;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: #000;
+  }
+  .mirror-feed .mirror-landscape-hide,
+  .mirror-viewport:not(.mirror-feed) { display: none; }
+}
 .msg-bubble-sent {
   background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
   border-bottom-right-radius: 4px;

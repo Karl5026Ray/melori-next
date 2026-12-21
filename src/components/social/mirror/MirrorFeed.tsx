@@ -69,6 +69,10 @@ export default function MirrorFeed({
   const manualNavigationTimerRef = useRef<number | null>(null);
   const automaticScrollTargetRef = useRef<number | null>(null);
   const pointerStartYRef = useRef<number | null>(null);
+  // Card height the scroll position was last measured against. Turning the
+  // phone changes it, and until the feed is re-anchored scrollTop / height
+  // points at the wrong card.
+  const pageHeightRef = useRef(0);
 
   useEffect(() => {
     videosRef.current = videos;
@@ -207,6 +211,9 @@ export default function MirrorFeed({
 
     const currentPage = () => {
       const vh = container.clientHeight || 1;
+      if (pageHeightRef.current && pageHeightRef.current !== vh) {
+        return activeIndexRef.current;
+      }
       const page = Math.round(container.scrollTop / vh);
       return Math.max(0, Math.min(page, renderLengthRef.current - 1));
     };
@@ -256,11 +263,23 @@ export default function MirrorFeed({
       clearSettledManualNavigation();
     };
 
+    // Rotating the phone resizes every card. Put the one being watched back in
+    // view so its video carries on instead of a neighbour starting.
+    pageHeightRef.current = container.clientHeight;
+    const resizeObserver = new ResizeObserver(() => {
+      const height = container.clientHeight;
+      if (!height || height === pageHeightRef.current) return;
+      container.scrollTop = activeIndexRef.current * height;
+      pageHeightRef.current = height;
+    });
+    resizeObserver.observe(container);
+
     container.addEventListener("scroll", onScroll, { passive: true });
     container.addEventListener("scrollend", onScrollEnd);
     // Compute once on mount / when the list length changes.
     compute();
     return () => {
+      resizeObserver.disconnect();
       container.removeEventListener("scroll", onScroll);
       container.removeEventListener("scrollend", onScrollEnd);
       if (rafRef.current != null) {
@@ -323,14 +342,16 @@ export default function MirrorFeed({
       // floating-transport clearance on mobile and the full player height on
       // desktop, so a card remains wholly visible while `dvh` tracks URL-bar
       // collapse.
-      className="mirror-viewport absolute inset-x-0 top-0 flex w-full flex-col bg-melori-void"
+      className="mirror-viewport mirror-feed absolute inset-x-0 top-0 flex w-full flex-col bg-melori-void"
     >
       {/* Community lives INSIDE the Mirror now (moved off the side nav). The
           shared toggle pill on the top-left keeps the right edge clear for
           each card's mute toggle; z-30 sits above the video but below any
           modal. Renders on /social/community too so tapping there navigates
           back to Mirror — one pill, two-way toggle. */}
-      <CommunityToggle />
+      <div className="mirror-landscape-hide">
+        <CommunityToggle />
+      </div>
 
       {videos.length === 0 ? (
         // Empty feed state (social_videos has no rows yet). Anchored to the

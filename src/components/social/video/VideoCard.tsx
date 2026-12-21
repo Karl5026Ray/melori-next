@@ -733,7 +733,7 @@ function VideoCardBase({
       )}
 
       <div
-        className={`absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60 pointer-events-none transition-opacity duration-700 ${
+        className={`mirror-landscape-hide absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60 pointer-events-none transition-opacity duration-700 ${
           showText ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -768,7 +768,7 @@ function VideoCardBase({
         aria-label={textOn ? "Hide text" : "Show text"}
         aria-pressed={textOn}
         data-testid="card-text-toggle"
-        className={`absolute ${isAudio ? "top-4" : "top-16"} right-4 z-30 p-2 bg-black/30 backdrop-blur rounded-full text-white`}
+        className={`mirror-landscape-hide absolute ${isAudio ? "top-4" : "top-16"} right-4 z-30 p-2 bg-black/30 backdrop-blur rounded-full text-white`}
       >
         {textOn ? <Captions className="w-5 h-5" /> : <CaptionsOff className="w-5 h-5" />}
       </button>
@@ -780,7 +780,7 @@ function VideoCardBase({
         // its links are inert so a stray tap can't open one blind.
         onPointerDown={wakeOverlay}
         aria-hidden={!showText}
-        className={`absolute bottom-28 md:bottom-20 left-4 right-20 text-white transition-opacity duration-700 ${
+        className={`mirror-landscape-hide absolute bottom-28 md:bottom-20 left-4 right-20 text-white transition-opacity duration-700 ${
           showText ? "opacity-100" : "opacity-0 [&_a]:pointer-events-none"
         }`}
       >
@@ -858,7 +858,7 @@ function VideoCardBase({
         </div>
       </div>
 
-      <div className="absolute right-4 bottom-28 md:bottom-20 flex flex-col items-center gap-6">
+      <div className="mirror-landscape-hide absolute right-4 bottom-28 md:bottom-20 flex flex-col items-center gap-6">
         <button
           onClick={handleLike}
           className="flex flex-col items-center gap-1 text-white"

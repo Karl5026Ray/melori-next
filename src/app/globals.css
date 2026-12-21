@@ -304,6 +304,15 @@ a {
   .mirror-feed .mirror-landscape-hide,
   .mirror-viewport:not(.mirror-feed) { display: none; }
 
+  /* MM Cinema: the room's shared screen. It only covers the room, so the
+     film, the voices and the host's sync carry on untouched. */
+  .cinema-media-fill {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+  }
+  .cinema-landscape-hide { display: none; }
+
   /* Every other player: the one being watched (see RotateToFill). */
   video[data-watching],
   iframe[data-watching] {

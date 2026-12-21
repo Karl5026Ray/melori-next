@@ -303,6 +303,22 @@ a {
   }
   .mirror-feed .mirror-landscape-hide,
   .mirror-viewport:not(.mirror-feed) { display: none; }
+
+  /* Every other player: the one being watched (see RotateToFill). */
+  video[data-watching],
+  iframe[data-watching] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 90;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: #000;
+    object-fit: contain !important;
+  }
 }
 .msg-bubble-sent {
   background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);

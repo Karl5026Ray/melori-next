@@ -16,4 +16,11 @@ assert.equal(card.match(/mirror-landscape-hide/g)?.length, 4, "text, shading and
 const sound = card.slice(card.indexOf('data-testid="card-sound-toggle"'), card.indexOf('data-testid="card-sound-toggle"') + 200);
 assert.doesNotMatch(sound, /mirror-landscape-hide/, "the sound button stays");
 assert.notEqual(manifest().orientation, "portrait", "the installed app may rotate");
+// Every other player (Karl: "fix all of the 1920x1080 videos to work as well").
+assert.match(read("src/app/layout.tsx"), /<RotateToFill \/>/, "runs on every page");
+assert.match(css, /video\[data-watching\],\s*iframe\[data-watching\]/, "the watched player fills the screen");
+for (const p of ["src/app/video/page.tsx", "src/components/social/talent/DropCard.tsx"]) {
+  assert.match(read(p), /enablejsapi=1[^\n]*\n\s*data-rotate-fill/, `${p}: YouTube player takes part`);
+}
+assert.match(read("src/components/books/SayItOutLoudPage.tsx"), /enableJsApi: true[^\n]*\n\s*data-rotate-fill/, "series page takes part");
 console.log("mirror-landscape: all assertions passed");

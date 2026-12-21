@@ -86,7 +86,8 @@ function Embed({ youtubeId, title }: { youtubeId: string; title: string }) {
   return (
     <iframe
       className="absolute inset-0 h-full w-full"
-      src={`https://www.youtube.com/embed/${youtubeId}`}
+      src={`https://www.youtube.com/embed/${youtubeId}?enablejsapi=1&playsinline=1`}
+      data-rotate-fill=""
       title={title}
       loading="lazy"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

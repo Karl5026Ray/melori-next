@@ -14,8 +14,9 @@ assert.equal(safeBuyUrl(""), null);
 const component = readFileSync("src/components/GetMusicLink.tsx", "utf8");
 assert.doesNotMatch(component, />[^<{]*(Amazon|Apple|iTunes)[^<]*</, "no store branding in the visible text");
 for (const page of ["src/app/albums/[slug]/page.tsx", "src/app/music/album/[slug]/page.tsx"]) {
-  assert.match(readFileSync(page, "utf8"), /<GetMusicLink /, `${page} shows the buy link`);
+  assert.match(readFileSync(page, "utf8"), /<GetMusicLink\s/, `${page} shows the buy link`);
 }
+assert.match(readFileSync("src/app/albums/[slug]/page.tsx", "utf8"), /single" \? "Get the song"/, "singles say Get the song");
 const migration = readFileSync("supabase/migrations/119_album_buy_links.sql", "utf8");
 assert.match(migration, /releases[\s\S]*buy_url[\s\S]*studio_albums[\s\S]*buy_url/);
 console.log("album buy link: ok");

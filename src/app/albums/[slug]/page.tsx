@@ -111,7 +111,11 @@ export default async function AlbumDetailPage(
             coverUrl={release.cover_art_url}
           />
           <div>
-            <GetMusicLink url={release.buy_url} title={release.title} />
+            <GetMusicLink
+              url={release.buy_url}
+              title={release.title}
+              label={release.release_type === "single" ? "Get the song" : "Get the album"}
+            />
           </div>
           {release.description && (
             <p className="mt-4 text-sm text-text-secondary">

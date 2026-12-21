@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import "./native-app.css";
+import RotateToFill from "@/components/RotateToFill";
 import Header from "@/components/Header";
 import AndroidBetaBanner from "@/components/android/AndroidBetaBanner";
 import Footer from "@/components/Footer";
@@ -126,6 +127,7 @@ export default function RootLayout({
             {/* The one-time go-live step. Renders nothing until a go-live
                 route asks for it (src/lib/goLiveGate.server.ts). */}
             <GoLiveSetupHost />
+            <RotateToFill />
           </PlayerProvider>
         </NativeAppProvider>
       </body>

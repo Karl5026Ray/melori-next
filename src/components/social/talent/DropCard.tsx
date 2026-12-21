@@ -45,7 +45,8 @@ export function DropCard({
       {drop.kind === "video" && drop.youtube_id && (
         <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${drop.youtube_id}`}
+            src={`https://www.youtube-nocookie.com/embed/${drop.youtube_id}?enablejsapi=1&playsinline=1`}
+            data-rotate-fill=""
             title={drop.title}
             className="h-full w-full"
             loading="lazy"

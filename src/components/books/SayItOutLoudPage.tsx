@@ -57,7 +57,8 @@ export default function SayItOutLoudPage({ series }: { series: BookSeries }) {
             {videos.map(({ book, video }) => (
               <figure key={book.title}>
                 <iframe
-                  src={youtubeEmbedUrl(video.id, { loop: false })}
+                  src={youtubeEmbedUrl(video.id, { loop: false, enableJsApi: true })}
+                  data-rotate-fill=""
                   title={`${book.title}, ${series.name}`}
                   loading="lazy"
                   allow="encrypted-media; picture-in-picture; fullscreen"

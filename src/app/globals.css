@@ -284,6 +284,7 @@ a {
   max-height: calc(100vh - var(--mirror-top) - var(--mirror-bottom));
   max-height: calc(100dvh - var(--mirror-top) - var(--mirror-bottom));
 }
+.cinema-sideways-mic { display: none; }
 /* Phone turned sideways: the active Mirror post takes the whole screen (Karl,
    21 Dec 2026), so a 1920x1080 video fills it top to bottom. The feed covers
    the header and tab bar and keeps only the sound button; turning the phone
@@ -312,6 +313,13 @@ a {
     z-index: 90;
   }
   .cinema-landscape-hide { display: none; }
+  /* The room's entrance fade makes it a stacking layer of its own, which let
+     the side menu show over the film until the fade ended. */
+  .cinema-room-shell { animation: none; }
+  .cinema-media-fill .cinema-sideways-mic {
+    display: grid;
+    right: max(0.75rem, env(safe-area-inset-right));
+  }
 
   /* Every other player: the one being watched (see RotateToFill). */
   video[data-watching],

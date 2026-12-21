@@ -601,4 +601,33 @@ test.describe("Cinema turned sideways", () => {
     await expect(media.locator("video[data-same-player]")).toHaveCount(1);
     await expect(page.getByTestId("cinema-control-dock")).toBeVisible();
   });
+
+  test("someone on stage can reach their mic sideways", async ({ page }) => {
+    await seedSession(page, hostProfile);
+    await mockCinemaRoom(page, hostProfile);
+    await page.goto(`/social/cinema/${SPACE_ID}`, { waitUntil: "domcontentloaded" });
+    const mic = page.getByTestId("cinema-sideways-mic");
+    // Upright, the dock's mic is the only one showing.
+    await expect(page.getByTestId("cinema-mic")).toBeVisible();
+    await expect(mic).toBeHidden();
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(mic).toBeVisible();
+    await expect(mic).toHaveAccessibleName(/^(Mute|Unmute) your mic$/);
+    const box = (await mic.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    // A 16:9 film is 693px wide here: the button sits in the black strip beside
+    // it, and nothing covers the button.
+    expect(box.x).toBeGreaterThanOrEqual(422 + 693 / 2);
+    await mic.click({ trial: true });
+  });
+
+  test("a listener gets no sideways mic", async ({ page }) => {
+    await seedSession(page);
+    await mockCinemaRoom(page);
+    await page.goto(`/social/cinema/${SPACE_ID}`, { waitUntil: "domcontentloaded" });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.getByTestId("cinema-media-area")).toBeVisible();
+    await expect(page.getByTestId("cinema-sideways-mic")).toHaveCount(0);
+  });
 });

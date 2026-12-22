@@ -4,6 +4,7 @@ import "./globals.css";
 import "./native-app.css";
 import RotateToFill from "@/components/RotateToFill";
 import Header from "@/components/Header";
+import ManagedAccountBar from "@/components/ManagedAccountBar";
 import AndroidBetaBanner from "@/components/android/AndroidBetaBanner";
 import Footer from "@/components/Footer";
 import AudioPlayer from "@/components/AudioPlayer";
@@ -115,6 +116,8 @@ export default function RootLayout({
                 sticky header so it scrolls away instead of eating screen. */}
             <AndroidBetaBanner />
             <Header />
+            {/* Only while a manager is inside an artist account (/my-artists). */}
+            <ManagedAccountBar />
             {/* Bottom clearance is route-aware: the main page clears the tab bar
                AND the transport, every other space only clears the tab bar. */}
             <MainContent>{children}</MainContent>

@@ -355,6 +355,13 @@ export default function Header() {
                   {isAdmin && (
                     <>
                       <Link
+                        href="/my-artists"
+                        onClick={() => setAccountOpen(false)}
+                        className="block px-4 py-2.5 text-text-secondary transition-colors hover:bg-white/5 hover:text-brand-primary"
+                      >
+                        My Artists
+                      </Link>
+                      <Link
                         href="/admin/dashboard"
                         onClick={() => setAccountOpen(false)}
                         className="block px-4 py-2.5 text-text-secondary transition-colors hover:bg-white/5 hover:text-brand-primary"
@@ -655,6 +662,13 @@ export default function Header() {
                 </Link>
                 {isAdmin && (
                   <>
+                    <Link
+                      href="/my-artists"
+                      onClick={() => setOpen(false)}
+                      className="block py-2.5 text-text-secondary transition-colors hover:text-brand-primary"
+                    >
+                      My Artists
+                    </Link>
                     <Link
                       href="/admin/dashboard"
                       onClick={() => setOpen(false)}

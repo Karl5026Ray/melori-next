@@ -1,3 +1,18 @@
+# My Artists: one sign-in for every artist, 22 Dec 2026 (feat/my-artists)
+
+Trigger: Karl, "because my artists are ai, I need an easier way to edit their pages and
+signing into those accounts." Gloria Joy, Kaiel, RAH, BINO, SHADAI, and now Jade.
+
+- [x] 121_managed_accounts: who runs which account. RLS on, no client policies, seeds Karl's five.
+- [x] /my-artists + GET/POST /api/my-artists: list, open, add an artist (admin only).
+- [x] POST /api/my-artists/switch: one-time token after link/active/not-admin checks; logged; rate limited.
+- [x] Bar on every page inside an artist account: "You're on SHADAI's account / Back to Karl Ray".
+- [x] No server route turns an artist session into Karl's (would make an artist login an admin login).
+- [x] Clicked through on a phone-size browser against a fake backend: open, back, add Jade. 401/403s checked.
+- [x] test:my-artists in test:unit; full test:unit + tsc clean.
+- [ ] Karl's yes, then apply 121 to production BEFORE merging (the page needs the table).
+- [ ] After merge: add Jade from the page, check one real switch and back.
+
 # Melori Brain + Ask Melori, 18 Dec 2026 (feat/melori-brain)
 
 Trigger: Karl, "just having the knowledge is good" — a checked, self-updating fact base

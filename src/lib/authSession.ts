@@ -13,8 +13,9 @@
 
 import { supabase } from "@/lib/supabase";
 import { authFetch } from "@/lib/authClient";
+import { clearManagerSession } from "@/lib/managedAccounts";
 
-async function clearAdminSessionCookie(): Promise<void> {
+export async function clearAdminSessionCookie(): Promise<void> {
   try {
     await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
   } catch {
@@ -37,7 +38,7 @@ async function clearAdminSessionCookie(): Promise<void> {
 // account deletion, and the social AuthProvider) calls signOutThisDevice() or
 // signOutAllDevices() below, so hooking it in exactly once here — rather than
 // in each caller — is what actually guarantees it always runs.
-async function endAnyHostedLiveRooms(): Promise<void> {
+export async function endAnyHostedLiveRooms(): Promise<void> {
   try {
     await authFetch("/api/social/spaces/end-all-hosted", { method: "POST" });
   } catch (err) {
@@ -47,6 +48,9 @@ async function endAnyHostedLiveRooms(): Promise<void> {
 
 /** Sign out of this device only. Sessions on other devices stay alive. */
 export async function signOutThisDevice(): Promise<void> {
+  // Signing out while inside a managed artist account signs the manager out of
+  // this browser too. Never leave their saved session behind.
+  clearManagerSession();
   await endAnyHostedLiveRooms();
   try {
     await supabase.auth.signOut({ scope: "local" });
@@ -62,6 +66,9 @@ export async function signOutThisDevice(): Promise<void> {
  * password reset.
  */
 export async function signOutAllDevices(): Promise<void> {
+  // Signing out while inside a managed artist account signs the manager out of
+  // this browser too. Never leave their saved session behind.
+  clearManagerSession();
   await endAnyHostedLiveRooms();
   try {
     await supabase.auth.signOut({ scope: "global" });

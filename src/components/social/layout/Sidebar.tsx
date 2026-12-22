@@ -1,5 +1,6 @@
 "use client";
 
+import { profileRoleLabel } from "@/lib/profileSetup";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/social/providers/AuthProvider";
@@ -106,10 +107,12 @@ export function Sidebar() {
                 <p className="text-sm font-medium truncate text-text-primary">
                   {user.display_name}
                 </p>
-                <p className="text-xs text-brand-primary flex items-center gap-1 capitalize">
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
-                  {user.role}
-                </p>
+                {profileRoleLabel(user.role) && (
+                  <p className="text-xs text-brand-primary flex items-center gap-1 capitalize">
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
+                    {profileRoleLabel(user.role)}
+                  </p>
+                )}
               </div>
             </div>
             <button

@@ -1,5 +1,6 @@
 "use client";
 
+import { profileRoleLabel } from "@/lib/profileSetup";
 import { useState, useRef, useEffect, memo } from "react";
 import Link from "next/link";
 import { SocialVideo } from "@/types/social";
@@ -812,9 +813,9 @@ function VideoCardBase({
               </span>
             </>
           )}
-          {video.user?.role && (
+          {profileRoleLabel(video.user?.role) && (
             <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full capitalize">
-              {video.user?.role}
+              {profileRoleLabel(video.user?.role)}
             </span>
           )}
         </div>

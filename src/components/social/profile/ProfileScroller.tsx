@@ -13,6 +13,7 @@
 // exported <ProfileScroller /> — it manages its own auth check, empty state,
 // and error states so the caller just drops it into a full-height flex box.
 
+import { profileRoleLabel } from "@/lib/profileSetup";
 import {
   useCallback,
   useEffect,
@@ -635,9 +636,15 @@ function ProfileSlide({
         </div>
 
         <p className="mt-2 text-sm text-melori-muted">
-          @{profile.username}{" "}
-          <span className="mx-1 opacity-50">·</span>
-          <span className="capitalize text-melori-purple">{profile.role}</span>
+          @{profile.username}
+          {profileRoleLabel(profile.role) && (
+            <>
+              <span className="mx-2 opacity-50">·</span>
+              <span className="capitalize text-melori-purple">
+                {profileRoleLabel(profile.role)}
+              </span>
+            </>
+          )}
         </p>
 
         {profile.bio && (

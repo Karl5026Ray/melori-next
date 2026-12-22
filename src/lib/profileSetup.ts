@@ -72,13 +72,17 @@ export function placeholderIdRange(username: string): { from: string; to: string
   };
 }
 
+/** Retired billing tiers that still sit in profiles.role on older accounts. */
+const RETIRED_TIERS = new Set(["free", "superfan", "snappd"]);
+
 /**
- * The plan label under a member's name. "Free" is a billing tier, not a title,
- * and read as second-class on a public page, so it is not shown.
+ * The label under a member's name. Melori has no paid tiers, so old plan names
+ * (Free, Superfan, Snappd) are never shown; "artist" and "admin" still are.
+ * Use this anywhere a role is printed instead of rendering profile.role raw.
  */
 export function profileRoleLabel(role: string | null | undefined): string | null {
   const r = (role ?? "").trim();
-  if (!r || r.toLowerCase() === "free") return null;
+  if (!r || RETIRED_TIERS.has(r.toLowerCase())) return null;
   return r;
 }
 

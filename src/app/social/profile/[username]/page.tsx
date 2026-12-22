@@ -57,10 +57,6 @@ export default function PublicProfilePage() {
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  // Whether the current viewer follows this profile. Seeded from the API and
-  // kept live by FollowButton's onChange so the "followed name under the photo"
-  // affordance appears/disappears immediately on follow/unfollow.
-  const [isFollowing, setIsFollowing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -82,7 +78,6 @@ export default function PublicProfilePage() {
         };
         setProfile(data.profile);
         setViewer(data.viewer);
-        setIsFollowing(!!data.viewer?.following);
       } catch {
         if (active) setNotFound(true);
       } finally {
@@ -120,8 +115,12 @@ export default function PublicProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="mb-8 flex items-start gap-4">
+    // w-full: this sits in a flex column, where mx-auto alone sizes it to its
+    // widest child (the tab strip) and pushes the page past a phone's edge.
+    <div className="mx-auto w-full max-w-3xl px-4 py-8">
+      {/* Photo beside the name only. The bio and the buttons get their own full-
+          width rows: sharing one row with them crushed the bio on a phone. */}
+      <div className="mb-4 flex items-center gap-4">
         <div className="shrink-0">
           <div className="relative h-32 w-32">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -143,84 +142,26 @@ export default function PublicProfilePage() {
               </Link>
             ) : null}
           </div>
-          {/* Once you follow this person, their name appears (just the name,
-              linked) directly under the photo section. */}
-          {isFollowing && !viewer?.isSelf && (
-            <Link
-              href={`/social/profile/${profile.username}`}
-              className="mt-2 block w-32 truncate text-center text-sm font-semibold text-melori-purple hover:underline"
-            >
-              {profile.display_name}
-            </Link>
-          )}
         </div>
-        <div className="mb-2 min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-bold">{profile.display_name}</h2>
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <h2 className="min-w-0 break-words text-2xl font-bold leading-tight">{profile.display_name}</h2>
             {profile.verified && (
               <span className="rounded-full bg-melori-purple/10 px-2 py-0.5 text-xs font-medium text-melori-purple">
                 Verified
               </span>
             )}
           </div>
-          <p className="mb-1.5 text-sm text-melori-muted">@{profile.username}</p>
+          <p className="truncate text-sm text-melori-muted">@{profile.username}</p>
           {profileRoleLabel(profile.role) && (
-            <p className="mb-2 text-sm font-medium capitalize text-melori-purple">
+            <p className="mt-1 text-sm font-medium capitalize text-melori-purple">
               {profileRoleLabel(profile.role)}
             </p>
           )}
-          {/* No filler line: an empty bio stays empty. */}
-          {profile.bio?.trim() && (
-            <p className="text-sm leading-relaxed text-melori-muted break-words">
-              {profile.bio}
-            </p>
-          )}
-          <SocialLinks links={profile.social_links} className="mt-3" />
-        </div>
-
-        {/* Action: edit if it's you, follow/unfollow otherwise. Hidden when
-           signed out or when a block exists in either direction. */}
-        <div className="flex gap-2">
-          {viewer?.isSelf ? (
-            <Link
-              href="/social/profile"
-              className="rounded-full border border-melori-border bg-melori-elevated px-6 py-2.5 text-sm font-medium transition hover:border-melori-purple/30 hover:bg-melori-purple/10"
-            >
-              Edit Profile
-            </Link>
-          ) : viewer?.signedIn && !viewer?.blocked ? (
-            <>
-              <FollowButton
-                targetId={profile.id}
-                initialFollowing={viewer.following}
-                onChange={(f, counts) => {
-                  setIsFollowing(f);
-                  if (counts) {
-                    setProfile((p) =>
-                      p ? { ...p, followers_count: counts.followers_count } : p,
-                    );
-                  }
-                }}
-              />
-              {/* Message / block — ties Messages to the profile. */}
-              <MemberActions
-                memberId={profile.id}
-                memberName={profile.display_name}
-                initiallyBlocked={viewer.blocked}
-              />
-            </>
-          ) : !viewer?.signedIn ? (
-            <Link
-              href="/social/auth"
-              className="rounded-full bg-melori-purple px-6 py-2.5 text-sm font-medium text-white hover:bg-melori-purple/90"
-            >
-              Sign in to follow
-            </Link>
-          ) : null}
         </div>
       </div>
 
-      <div className="mb-8 flex gap-6 text-sm">
+      <div className="mb-4 flex gap-6 text-sm">
         <div>
           <span className="font-bold text-melori-text">
             {profile.followers_count}
@@ -233,6 +174,54 @@ export default function PublicProfilePage() {
           </span>{" "}
           <span className="text-melori-muted">Following</span>
         </div>
+      </div>
+
+      {/* No filler line: an empty bio stays empty. */}
+      {profile.bio?.trim() && (
+        <p className="mb-4 max-w-prose text-[15px] leading-relaxed text-melori-text/90 break-words">
+          {profile.bio}
+        </p>
+      )}
+      <SocialLinks links={profile.social_links} className="mb-4" />
+
+      {/* Action: edit if it's you, follow/unfollow otherwise. Hidden when
+         signed out or when a block exists in either direction. */}
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        {viewer?.isSelf ? (
+          <Link
+            href="/social/profile"
+            className="rounded-full border border-melori-border bg-melori-elevated px-6 py-2.5 text-sm font-medium transition hover:border-melori-purple/30 hover:bg-melori-purple/10"
+          >
+            Edit Profile
+          </Link>
+        ) : viewer?.signedIn && !viewer?.blocked ? (
+          <>
+            <FollowButton
+              targetId={profile.id}
+              initialFollowing={viewer.following}
+              onChange={(_following, counts) => {
+                if (counts) {
+                  setProfile((p) =>
+                    p ? { ...p, followers_count: counts.followers_count } : p,
+                  );
+                }
+              }}
+            />
+            {/* Message / block — ties Messages to the profile. */}
+            <MemberActions
+              memberId={profile.id}
+              memberName={profile.display_name}
+              initiallyBlocked={viewer.blocked}
+            />
+          </>
+        ) : !viewer?.signedIn ? (
+          <Link
+            href="/social/auth"
+            className="rounded-full bg-melori-purple px-6 py-2.5 text-sm font-medium text-white hover:bg-melori-purple/90"
+          >
+            Sign in to follow
+          </Link>
+        ) : null}
       </div>
 
       {/* Radio on this page (migration 116): the owner's switch, or the

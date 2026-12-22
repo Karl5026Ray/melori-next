@@ -113,6 +113,15 @@ assertEq("flag key is namespaced", WELCOME_FLAG_KEY.startsWith("melori:"), true)
   assertEq("real handle has no id range", placeholderIdRange("ricardorivers"), null);
   assertEq("not hex is not a placeholder", placeholderIdRange("user_zzzzzzzz"), null);
   assertEq("Free is not shown as a title", profileRoleLabel("free"), null);
+  assertEq("Superfan is not shown as a title", profileRoleLabel("superfan"), null);
+  assertEq("Snappd is not shown as a title", profileRoleLabel("Snappd"), null);
+  for (const file of [
+    "src/components/social/profile/ProfileScroller.tsx",
+    "src/components/social/layout/Sidebar.tsx",
+    "src/components/social/video/VideoCard.tsx",
+  ]) {
+    assertEq(`${file} never prints the raw role`, /^\s*\{(profile|user|video\.user\?)\.role\}\s*$|>\{profile\.role\}</m.test(read(file)), false);
+  }
   assertEq("artist still shown", profileRoleLabel("artist"), "artist");
   assertEq("missing role shows nothing", profileRoleLabel(null), null);
   const pub = read("src/app/social/profile/[username]/page.tsx");

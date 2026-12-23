@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
-  description: "How MELORI Music handles your data.",
+  description: 
+    "What information Melori collects, why we need it, who can see it, and how to delete your account and data at any time.",
 };
 
 // Keep this page in step with the Google Play Data safety form and the App

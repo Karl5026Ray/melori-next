@@ -3,6 +3,7 @@ import FeatureTeaser from "@/components/marketing/FeatureTeaser";
 import CinemaPhoneSample from "@/components/marketing/samples/CinemaPhoneSample";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cinema" },
   title: "MM Cinema — watch together on Melori",
   description:
     "MM Cinema is a screening room. Premieres and music videos played for a room of people at the same time, with everyone reacting together. Free to join.",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     title: "MM Cinema — watch together on Melori",
     description:
       "A screening room for premieres and music videos, watched together in real time. Free to join.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

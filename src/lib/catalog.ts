@@ -337,7 +337,7 @@ export interface StudioAlbumDetail {
 export async function getStudioAlbumBySlug(
   slug: string,
 ): Promise<StudioAlbumDetail | null> {
-  const supabase = getSupabaseAdmin();
+  const supabase = getSupabaseCatalogReader();
   const { data: album, error } = await supabase
     .from("studio_albums")
     .select("id, profile_id, title, slug, description, seo_description, cover_url, buy_url")
@@ -398,7 +398,7 @@ export async function getStudioCatalogForProfile(
   profileId: string,
 ): Promise<CatalogItem[]> {
   if (!profileId) return [];
-  const supabase = getSupabaseAdmin();
+  const supabase = getSupabaseCatalogReader();
 
   const [tracksRes, albumsRes] = await Promise.all([
     supabase

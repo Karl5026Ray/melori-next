@@ -3,6 +3,7 @@ import FeatureTeaser from "@/components/marketing/FeatureTeaser";
 import SpacesPhoneSample from "@/components/marketing/samples/SpacesPhoneSample";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/spaces" },
   title: "MM Spaces — live audio rooms on Melori",
   description:
     "MM Spaces is live audio on Melori. Listening sessions, writing rooms and conversations you can drop into. Free to join.",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     title: "MM Spaces — live audio rooms on Melori",
     description:
       "Live audio rooms for listening sessions, writing rooms and conversations. Free to join.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

@@ -20,7 +20,7 @@ export async function generateMetadata(props: {
   const show = await getShowBySlug(slug);
   if (!show) return { title: "Show not found" };
   const description = `${show.name} with ${show.host} on Melori Radio. Independent music, free to play — no account needed.`;
-  const images = show.coverUrl ? [show.coverUrl] : ["/images/og-image.png"];
+  const images = show.coverUrl ? [show.coverUrl] : ["/images/og-card.png"];
   return {
     title: `${show.name} — Melori Radio`,
     description,

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "Karl Ray Channels",
   description,
   alternates: { canonical: `${SITE_URL}${LINKS_PATH}` },
-  openGraph: { title: "Karl Ray Channels", description, images: ["/images/og-image.png"] },
+  openGraph: { title: "Karl Ray Channels", description, images: ["/images/og-card.png"] },
 };
 
 export default function LinksPage() {

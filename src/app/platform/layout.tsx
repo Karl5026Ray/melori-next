@@ -1,5 +1,4 @@
 import "../auth-door.css";
-import SignupTheme from "@/components/signupTheme/SignupTheme";
 
 // Sign-up / sign-in door: the site menu is hidden while this page is open
 // (see src/app/auth-door.css). "/" for a signed-out visitor is rewritten to
@@ -17,12 +16,6 @@ export default function DoorLayout({ children }: { children: React.ReactNode }) 
     <div className="auth-door-shell" style={{ display: "contents" }}>
       <script dangerouslySetInnerHTML={{ __html: MEMBER_FLAG_SCRIPT }} />
       {children}
-      {/* The Melori theme, looping quietly while people sign up. Bottom corner:
-          the homepage header owns the top-right (Sign in / Join free).
-          Guests only: members are home, not signing up. */}
-      <div className="door-guest-only" style={{ display: "contents" }}>
-        <SignupTheme placement="bottom" />
-      </div>
     </div>
   );
 }

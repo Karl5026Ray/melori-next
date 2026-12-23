@@ -251,12 +251,12 @@ export default function Header() {
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            aria-label="Melori — Home"
+            aria-label="MELORI MUSIC — Home"
             className="flex shrink-0 items-center gap-2 rounded-md transition-opacity hover:opacity-90"
           >
             <Image
               src="/logo/logo.png"
-              alt="MELORI Music"
+              alt=""
               width={36}
               height={36}
               priority
@@ -585,10 +585,10 @@ export default function Header() {
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            aria-label="Melori — Home"
+            aria-label="MELORI MUSIC — Home"
             className="flex items-center gap-2"
           >
-            <Image src="/logo/logo.png" alt="MELORI Music" width={32} height={32} />
+            <Image src="/logo/logo.png" alt="" width={32} height={32} />
             <span className="font-bold tracking-wide">MELORI MUSIC</span>
           </Link>
           <button

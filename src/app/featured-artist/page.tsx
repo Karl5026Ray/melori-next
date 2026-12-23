@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Featured Artist",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Featured Artist",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

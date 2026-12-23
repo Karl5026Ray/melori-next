@@ -8,6 +8,7 @@ import { jwtVerify } from "jose";
 import { getAdminSecretKey } from "@/lib/admin-secret";
 import { isNativeUserAgent } from "@/lib/nativePlatform";
 import { isHiddenInNativeApp } from "@/lib/nativeHidden";
+import { isKnownSection } from "@/lib/appSegments";
 
 // Do NOT fall back to a hard-coded secret — the previous fallback string was
 // public in this repo, so a misconfigured production env would let anyone
@@ -417,7 +418,15 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // the optimistic pre-filter, not the security boundary: pages, route handlers
   // and RLS still have to verify the caller. Supabase's own guidance is explicit
   // that a session read in proxy code is not trustworthy on its own.
-  if (!isPublicPath(pathname) && !hasSupabaseSession(request)) {
+  //
+  // An address that matches no section of the site is not gated, it is wrong:
+  // let it through so Next answers with the branded 404 page and a 404 status.
+  // Nothing private can be reached this way, because no page exists there.
+  if (
+    !isPublicPath(pathname) &&
+    isKnownSection(pathname) &&
+    !hasSupabaseSession(request)
+  ) {
     if (pathname === "/") return rewriteToDoor(request);
     return NextResponse.redirect(
       new URL(gateRedirectTarget(pathname, request.nextUrl.search), request.url),

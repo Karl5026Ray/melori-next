@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import CoverImage from "@/components/CoverImage";
 import ShareButton from "@/components/ShareButton";
 import ArtistDiscography from "@/components/ArtistDiscography";
-import ProfileGallery from "@/components/ProfileGallery";
+import ProfileGallery, { type GalleryPhoto } from "@/components/ProfileGallery";
 import { MemberActions } from "@/components/social/MemberActions";
 import { SocialAuthProvider } from "@/components/social/providers/AuthProvider";
 import JsonLd from "@/components/JsonLd";
@@ -17,10 +17,18 @@ import CatalogCard from "@/components/CatalogCard";
 import NativeVideoPlayer from "@/components/NativeVideoPlayer";
 import { getSupabaseCatalogReader } from "@/lib/supabase/admin";
 import { ARTIST_FRONT_DOORS, activePins } from "@/lib/artistFrontDoor";
+import { metaText } from "@/lib/metaText";
 import { formatLikeCount } from "@/lib/musicLikes";
 import { getLikeCounts } from "@/lib/musicLikes.server";
 
-export const dynamic = "force-dynamic";
+// ISR, not force-dynamic: a dynamic page is stamped `no-store`, which iOS
+// in-app browsers throw away ("This page couldn't load", issue #280). Reads go
+// through getSupabaseCatalogReader, so changes show within a minute.
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata(
   props: {
@@ -34,16 +42,18 @@ export async function generateMetadata(
   const { artist, releases } = data;
   // The search-result sentence (migration 098) first; the bio is still what
   // the page shows.
-  const description =
+  const description = metaText(
     artist.seo_description ??
-    artist.bio ??
-    `Discover music by ${artist.name} on MELORI Music.`;
+      artist.bio ??
+      `Listen to ${artist.name} on Melori: songs, photos and live rooms from an independent artist. Free to join, no ads.`,
+  );
   const cover =
     artist.cover_image_url ??
     artist.avatar_url ??
     releases.find((r) => r.cover_art_url)?.cover_art_url ??
     null;
-  const images = cover ? [cover] : undefined;
+  // No photo yet: the Melori card beats a blank link preview.
+  const images = [cover ?? "/images/og-card.png"];
 
   return {
     title: artist.name,
@@ -52,6 +62,17 @@ export async function generateMetadata(
     openGraph: { title: artist.name, description, type: "profile", images },
     twitter: { title: artist.name, description, images },
   };
+}
+
+// The same rows /api/profiles/[id]/gallery shows a visitor with no account.
+async function getArtistPhotos(profileId: string): Promise<GalleryPhoto[]> {
+  const { data } = await getSupabaseCatalogReader()
+    .from("profile_gallery")
+    .select("id, image_url, media_type, sort_order")
+    .eq("profile_id", profileId)
+    .in("moderation_status", ["clean", "flagged"])
+    .order("sort_order", { ascending: true });
+  return (data as GalleryPhoto[] | null) ?? [];
 }
 
 type ArtistVideo = {
@@ -115,7 +136,10 @@ export default async function ArtistDetailPage(
   if (!data) notFound();
 
   const { artist, releases } = data;
-  const videos = await getArtistVideos(artist.id).catch(() => []);
+  const [videos, photos] = await Promise.all([
+    getArtistVideos(artist.id).catch(() => []),
+    artist.profile_id ? getArtistPhotos(artist.profile_id).catch(() => []) : [],
+  ]);
 
   // The artist's whole body of work in one grid: curated releases plus
   // everything they uploaded through the Artist Studio. Before this, a
@@ -182,6 +206,8 @@ export default async function ArtistDetailPage(
         <CoverImage
           src={artist.cover_image_url}
           alt={`${artist.name} cover`}
+          sizes="100vw"
+          priority
           className="h-full w-full"
           rounded="rounded-none"
         />
@@ -196,6 +222,8 @@ export default async function ArtistDetailPage(
             src={artist.avatar_url}
             alt={artist.name}
             name={artist.name}
+            sizes="160px"
+            priority
             className="h-32 w-32 shrink-0 border-4 border-brand-background bg-brand-background shadow-xl sm:h-40 sm:w-40"
             rounded="rounded-full"
           />
@@ -231,7 +259,12 @@ export default async function ArtistDetailPage(
         {/* Photos sit above the message actions — only renders when this
            artist's profile has gallery photos. */}
         {artist.profile_id && (
-          <ProfileGallery profileId={artist.profile_id} className="mt-8" />
+          <ProfileGallery
+            profileId={artist.profile_id}
+            initialPhotos={photos}
+            name={artist.name}
+            className="mt-8"
+          />
         )}
 
         {/* Message / block / report. Renders nothing when signed out, when this

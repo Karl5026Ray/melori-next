@@ -4,6 +4,7 @@ import BooksPage from "../page";
 import SayItOutLoudPage from "@/components/books/SayItOutLoudPage";
 import ScrollToShelf from "@/components/books/ScrollToShelf";
 import { BOOK_SERIES, seriesById } from "@/lib/books";
+import { metaText } from "@/lib/metaText";
 
 // One share link per collection (Karl, 29 Nov 2026): "place the main collection
 // we are advertising with that same link and just swap the cover". Each
@@ -26,13 +27,15 @@ type Props = { params: Promise<{ series: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const series = seriesById((await params).series);
   if (!series) return {};
-  const title = `${series.name} by Karl Ray`;
+  // "Books" keeps a one-book series apart from that book's own page.
+  const title = `${series.name} Books by Karl Ray`;
+  const description = metaText(series.description);
   return {
     title,
-    description: series.description,
+    description,
     alternates: { canonical: `/books/${series.id}` },
-    openGraph: { title, description: series.description, url: `/books/${series.id}` },
-    twitter: { card: "summary_large_image", title, description: series.description },
+    openGraph: { title, description, url: `/books/${series.id}` },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

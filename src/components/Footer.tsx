@@ -39,7 +39,7 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-6 py-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <Image src="/logo/logo.png" alt="MELORI Music" width={32} height={32} />
+          <Image src="/logo/logo.png" alt="" width={32} height={32} />
           <span className="font-bold tracking-wide">MELORI MUSIC</span>
         </div>
 
@@ -86,7 +86,7 @@ export default function Footer() {
             href={APP_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Download Melori Music on the App Store"
+            aria-label="Download on the App Store: Melori Music"
             className="inline-flex w-fit items-center rounded-lg border border-white/80 bg-black px-3 py-1.5 leading-tight text-white transition-opacity hover:opacity-85"
           >
             <span className="flex flex-col">

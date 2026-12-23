@@ -13,6 +13,7 @@ import FeatureTeaser from "@/components/marketing/FeatureTeaser";
 // FeatureTeaser page.
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/listen" },
   title: "Melori Music — independent music, free to members",
   description:
     "R&B, soul, gospel and hip-hop from independent artists. Free with a Melori account.",
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     title: "Melori Music — independent music, free to members",
     description:
       "Independent music from the artists on Melori. Free with an account.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { canResize, imgProps } from "@/lib/img";
 import ExplicitCoverBadge from "@/components/ExplicitCoverBadge";
 
 interface CoverImageProps {
@@ -14,6 +15,10 @@ interface CoverImageProps {
   name?: string;
   // Explicit track/release: overlays the Melori explicit seal on the cover.
   explicit?: boolean | null;
+  // How wide the image is drawn, for picking a right-sized file.
+  sizes?: string;
+  // The page's main picture: load it first instead of lazily.
+  priority?: boolean;
 }
 
 // First letter of the name, or the first letters of the first two words.
@@ -26,8 +31,7 @@ function getInitials(name: string): string {
 }
 
 // Renders a cover/avatar image with a branded gradient placeholder when the
-// source is missing or fails to load. Uses a plain <img> so we don't need to
-// whitelist remote hosts in next.config.
+// source is missing or fails to load.
 export default function CoverImage({
   src,
   alt,
@@ -35,8 +39,16 @@ export default function CoverImage({
   rounded = "rounded-lg",
   name,
   explicit = false,
+  sizes = "(max-width: 640px) 45vw, 300px",
+  priority = false,
 }: CoverImageProps) {
   const [failed, setFailed] = useState(false);
+  // The resized copy failed: try the original once before the placeholder.
+  const [original, setOriginal] = useState(false);
+  const onError = () => {
+    if (!original && canResize(src)) setOriginal(true);
+    else setFailed(true);
+  };
   const showPlaceholder = !src || failed;
 
   if (showPlaceholder) {
@@ -101,6 +113,15 @@ export default function CoverImage({
     );
   }
 
+  const picture = {
+    ...(original ? { src } : imgProps(src, sizes)),
+    alt,
+    loading: priority ? ("eager" as const) : ("lazy" as const),
+    fetchPriority: priority ? ("high" as const) : undefined,
+    decoding: "async" as const,
+    onError,
+  };
+
   // Explicit covers need a positioned box for the seal. The caller's sizing
   // classes move to the wrapper and the image fills it; clean covers keep the
   // bare <img> exactly as before, so nothing else on the site shifts.
@@ -109,11 +130,7 @@ export default function CoverImage({
       <div className={`relative overflow-hidden ${rounded} ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailed(true)}
+          {...picture}
           className="h-full w-full object-cover"
         />
         <ExplicitCoverBadge explicit />
@@ -122,19 +139,12 @@ export default function CoverImage({
   }
 
   return (
-    // Kept as a plain <img> on purpose: `src` can be any host (Supabase,
-    // VPS, or external artist URLs) and callers size it with arbitrary
-    // classNames, so next/image's host allowlist + layout constraints would
-    // break the long tail. We still get most of the perf win cheaply via
-    // native lazy-loading + async decode, which reduces work on off-screen
-    // grid/card covers without any layout or host risk.
+    // A plain <img> on purpose: `src` can be any host and callers size it with
+    // arbitrary classNames. Melori-hosted pictures are resized (src/lib/img.ts);
+    // everything else loads as is.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
+      {...picture}
       className={`object-cover ${rounded} ${className}`}
     />
   );

@@ -1,15 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Camera, Lock } from "lucide-react";
-import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseCatalogReader } from "@/lib/supabase/admin";
 import ManageGalleriesLink from "./ManageGalleriesLink";
 
-export const dynamic = "force-dynamic";
+// ISR, not force-dynamic: a dynamic page is stamped `no-store`, which iOS
+// in-app browsers throw away ("This page couldn't load", issue #280). Reads go
+// through getSupabaseCatalogReader, so changes show within a minute.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Gallery | Melori Music",
+  alternates: { canonical: "/gallery" },
+  title: "Photo Galleries",
   description:
-    "Photo galleries by Melori Music — view and download the frames from your shoot.",
+    "Portrait, event and behind-the-scenes photography by Karl Ray in Chicago. Browse the galleries, or open yours to download your photos.",
 };
 
 interface GalleryCard {
@@ -23,7 +27,7 @@ interface GalleryCard {
 
 async function getPublicGalleries(): Promise<GalleryCard[]> {
   try {
-    const supabase = getSupabaseAdmin();
+    const supabase = getSupabaseCatalogReader();
     const { data: galleries, error } = await supabase
       .from("photo_galleries")
       .select("id, slug, name, client_name, cover_image_key, password_hash")
@@ -91,7 +95,7 @@ export default async function GalleryIndexPage() {
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Gallery</h1>
               <p className="text-sm text-text-secondary">
-                Photography by Melori Music
+                Photography by Karl Ray, Chicago
               </p>
             </div>
           </div>
@@ -154,10 +158,12 @@ export default async function GalleryIndexPage() {
         )}
 
         <p className="mt-14 max-w-2xl text-text-secondary">
-          Browse delivered photo galleries. Open your gallery to view every
-          frame and download your favorites. You can also reach this page any
-          time from the M-menu under{" "}
-          <span className="text-text-primary">Photography &rarr; Gallery</span>.
+          Had a shoot with Karl? Open your gallery to see every photo and
+          download your favorites. Want one?{" "}
+          <Link href="/photography" className="text-brand-primary underline underline-offset-2">
+            See the photography page
+          </Link>
+          .
         </p>
       </section>
     </main>

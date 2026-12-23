@@ -238,7 +238,7 @@ export default function DoorSignup() {
             Sign In
           </a>
         </p>
-        <p className="mt-2 text-center text-xs text-[#666]">
+        <p className="mt-2 text-center text-xs text-[#999]">
           <a
             href={`${APP_ORIGIN}/forgot-password`}
             className="hover:text-[#c9a96e] hover:underline"

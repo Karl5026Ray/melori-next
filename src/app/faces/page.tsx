@@ -3,6 +3,7 @@ import FeatureTeaser from "@/components/marketing/FeatureTeaser";
 import FacesPhoneSample from "@/components/marketing/samples/FacesPhoneSample";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/faces" },
   title: "MM Faces — live video rooms on Melori",
   description:
     "MM Faces is live video on Melori. Artists and listeners in the same room, on camera, in real time. Free to join.",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     title: "MM Faces — live video rooms on Melori",
     description:
       "Live video rooms where artists and listeners share the same screen. Free to join.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

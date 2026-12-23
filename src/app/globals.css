@@ -614,3 +614,20 @@ select {
     display: none;
   }
 }
+
+/* White on the brand orange (#ff5500) is 3.2:1, too faint for button text.
+   The darker brand orange is 4.8:1. One rule, so every button matches; hover
+   still brightens to the full orange (site audit, 23 Dec 2026). */
+.bg-brand-primary.text-white:not(:hover) {
+  background-color: #cc4400;
+}
+
+/* The Android "add to home screen" strip is in the HTML but hidden. The script
+   in app/layout.tsx turns it on before first paint, so it no longer drops in
+   late and shoves the page down (src/components/android/AndroidBetaBanner.tsx). */
+[data-android-install-banner] {
+  display: none;
+}
+html[data-android-strip] [data-android-install-banner] {
+  display: block;
+}

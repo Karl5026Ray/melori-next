@@ -59,15 +59,17 @@ export function DoorSessionMode() {
 export function DoorHeroPhoto({
   src,
   mobileSrc,
+  className = "",
   children,
 }: {
   src: string;
   mobileSrc: string;
+  className?: string;
   children?: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(!src);
   return (
-    <figure className="m-0">
+    <figure className={`m-0 ${className}`}>
       <div className="relative overflow-hidden rounded-3xl border border-white/10">
         {failed ? (
           <div

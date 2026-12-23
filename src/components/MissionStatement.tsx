@@ -10,9 +10,9 @@ export default function MissionStatement() {
       <section id="mission" className="relative overflow-hidden scroll-mt-24 border-t border-brand-border">
         <div className="hero-glow absolute inset-0 -z-10" aria-hidden />
         <div className="max-w-4xl mx-auto px-6 py-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-text-primary mb-8">
+          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-8">
             Mission Statement
-          </h1>
+          </h2>
           <div className="space-y-6 text-lg md:text-xl text-text-secondary max-w-3xl leading-relaxed text-left">
             <p>
               Melori is the creative infrastructure for independent musicians

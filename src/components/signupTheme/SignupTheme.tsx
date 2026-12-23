@@ -50,9 +50,13 @@ function writeMuted(muted: boolean): void {
   }
 }
 
-// `placement="bottom"`: the homepage (2 Dec 2026) has its own header with
-// Sign in / Join free top-right, so the toggle moves to the bottom corner there.
-export default function SignupTheme({ placement = "top" }: { placement?: "top" | "bottom" } = {}) {
+// `placement="inline"`: the homepage has its own header top-right, and a
+// floating button at the bottom covered the radio card's play button on phones
+// (site audit, 23 Dec 2026). There it sits in the page beside the join button.
+export default function SignupTheme({
+  placement = "top",
+  className = "",
+}: { placement?: "top" | "inline"; className?: string } = {}) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const startedRef = useRef(false);
@@ -150,12 +154,11 @@ export default function SignupTheme({ placement = "top" }: { placement?: "top" |
       type="button"
       onClick={toggle}
       aria-pressed={playing}
-      aria-label={playing ? "Mute the Melori theme" : "Play the Melori theme"}
-      data-testid="signup-theme-toggle"
-      className={`fixed right-4 ${placement === "bottom" ? "bottom-4" : "top-4"} z-50 flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3 py-2 text-xs font-medium text-white backdrop-blur transition hover:border-[#c9a96e]/60`}
+            data-testid="signup-theme-toggle"
+      className={`${className} ${placement === "inline" ? "py-3" : "fixed right-4 top-4 z-50 bg-black/55 py-2"} flex items-center gap-2 rounded-full border border-white/15 px-3 text-xs font-medium text-white backdrop-blur transition hover:border-[#c9a96e]/60`}
       style={
-        placement === "bottom"
-          ? { bottom: "max(1rem, env(safe-area-inset-bottom))" }
+        placement === "inline"
+          ? undefined
           : { top: "max(1rem, env(safe-area-inset-top))" }
       }
     >
@@ -165,6 +168,7 @@ export default function SignupTheme({ placement = "top" }: { placement?: "top" |
         <VolumeX className="h-4 w-4" aria-hidden="true" />
       )}
       <span>{playing ? "Mute" : state === "muted" ? "Music off" : "Tap for music"}</span>
+      <span className="sr-only">(Melori theme)</span>
     </button>
   );
 }

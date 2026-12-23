@@ -26,14 +26,14 @@ export const metadata: Metadata = {
     title: "Melori Connect — Meet people through your music",
     description:
       "The dating feature that matches you on the music you actually listen to. Swipe, match, and message members who share your taste on Melori Music.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Melori Connect — Meet people through your music",
     description:
       "The dating feature that matches you on the music you actually listen to.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

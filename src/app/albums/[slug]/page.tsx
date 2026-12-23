@@ -9,9 +9,17 @@ import JsonLd from "@/components/JsonLd";
 import GetMusicLink from "@/components/GetMusicLink";
 import { getReleaseBySlug } from "@/lib/data";
 import { redactMediaPaths } from "@/lib/publicTrack";
+import { metaText } from "@/lib/metaText";
 import { SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+// ISR, not force-dynamic: a dynamic page is stamped `no-store`, which iOS
+// in-app browsers throw away ("This page couldn't load", issue #280). Reads go
+// through getSupabaseCatalogReader, so changes show within a minute.
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata(
   props: {
@@ -26,13 +34,14 @@ export async function generateMetadata(
   const byline = artist ? ` by ${artist.name}` : "";
   // The search-result sentence (migration 098) first; the release's own
   // description is still what the page shows.
-  const description =
+  const description = metaText(
     release.seo_description ??
     release.description ??
-    `Listen to ${release.title}${byline} on MELORI Music.`;
+    `Listen to ${release.title}${byline} on Melori, home of independent artists. Hear it with a free account, no ads.`,
+  );
   const images = release.cover_art_url
     ? [release.cover_art_url]
-    : undefined;
+    : ["/images/og-card.png"];
 
   return {
     title: release.title,
@@ -85,6 +94,8 @@ export default async function AlbumDetailPage(
             src={release.cover_art_url}
             alt={release.title}
             className="aspect-square w-full"
+            sizes="(max-width: 640px) 85vw, 320px"
+            priority
             // Any explicit track marks the release, as on other music apps.
             explicit={tracks.some((t) => t.explicit)}
           />

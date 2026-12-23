@@ -17,6 +17,7 @@ import {
   isLiveBook,
 } from "@/lib/books";
 import { SITE_URL } from "@/lib/site";
+import { metaText } from "@/lib/metaText";
 
 // One page per book (Karl, 5 Dec 2026). /books shows every cover on one URL,
 // which gives Google nothing to match a search for one book or one subject.
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {};
   const { series, book } = found;
   const title = `${book.title} by Karl Ray`;
-  const description = describe(book.blurb, series.description);
+  const description = metaText(describe(book.blurb, series.description));
   const path = bookPagePath(series, book);
   const cover = coverUrlFor(book);
   // Explicit images: without them the link preview would fall back to the

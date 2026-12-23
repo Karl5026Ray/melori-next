@@ -7,7 +7,8 @@ import ShareButton from "@/components/ShareButton";
 import MissionStatement from "@/components/MissionStatement";
 import NameMeaning from "@/components/NameMeaning";
 import HelpUsImprove from "@/components/HelpUsImprove";
-import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseCatalogReader } from "@/lib/supabase/admin";
+import { imgProps } from "@/lib/img";
 import { SITE_URL } from "@/lib/site";
 import { BOOK_SERIES, bookUrlFor, coverUrlFor } from "@/lib/books";
 import {
@@ -40,10 +41,10 @@ const description =
   "Karl Ray: author, musician and photographer from Chicago, and the founder of Melori. Every book and every stream helps keep Melori free for artists.";
 
 export const metadata: Metadata = {
-  title: "Karl Ray",
+  title: "Karl Ray: Books, Music and Photography",
   description,
   alternates: { canonical: `${SITE_URL}${KARL_PROFILE_PATH}` },
-  openGraph: { title: "Karl Ray", description, images: ["/images/og-image.png"] },
+  openGraph: { title: "Karl Ray", description, images: ["/images/og-card.png"] },
 };
 
 interface ProfileData {
@@ -65,7 +66,7 @@ async function getProfileData(): Promise<ProfileData> {
     photoCount: 0,
   };
   try {
-    const supabase = getSupabaseAdmin();
+    const supabase = getSupabaseCatalogReader();
     const [{ data: profile }, { data: gallery }] = await Promise.all([
       supabase
         .from("profiles")
@@ -157,6 +158,8 @@ export default async function KarlRayProfilePage() {
           src={data.bannerUrl}
           alt="Karl Ray banner"
           name="Karl Ray"
+          sizes="100vw"
+          priority
           rounded="rounded-none"
           className="h-full w-full object-cover"
         />
@@ -170,6 +173,8 @@ export default async function KarlRayProfilePage() {
             src={data.avatarUrl}
             alt="Karl Ray"
             name="Karl Ray"
+            sizes="160px"
+            priority
             rounded="rounded-full"
             className="h-32 w-32 shrink-0 border-4 border-brand-background object-cover sm:h-40 sm:w-40"
           />
@@ -260,13 +265,12 @@ export default async function KarlRayProfilePage() {
                 href={bookUrlFor(b)!}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${b.title} (opens the book's store page)`}
                 className="group block"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={coverUrlFor(b)!}
-                  alt={b.title}
+                  {...imgProps(coverUrlFor(b)!, "(max-width: 640px) 30vw, 140px")}
+                  alt={`${b.title} (opens the book's store page)`}
                   loading="lazy"
                   className="aspect-[2/3] w-full rounded-md object-cover transition-transform group-hover:-translate-y-1"
                 />

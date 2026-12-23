@@ -6,7 +6,7 @@ import Link from "next/link";
 import { BOOK_GROUPS, BOOK_SERIES, bookPagePath, bookUrlFor, coverUrlFor, isLiveBook, seriesInGroup, type Book, type BookSeries } from "@/lib/books";
 
 const description =
-  "The Melori Band picture books, the Without The Blacks history series, the Say It Out Loud teen series, Right Before My Song, Denny: Never Give Up, Hikari Discovers, and WOE.";
+  "Books by Karl Ray: The Melori Band picture books, Without The Blacks, the Say It Out Loud teen series, Hikari Discovers, and the Chicago novels WOE and YARN.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/books" },
@@ -46,7 +46,7 @@ function BookCard({ book, series }: { book: Book; series: BookSeries }) {
         />
       </div>
       {book.badge && (
-        <span className="mt-2 block text-[10px] font-semibold uppercase tracking-wide text-brand-primary sm:text-xs">
+        <span className="mt-2 block text-xs font-semibold uppercase tracking-wide text-brand-primary">
           {book.badge}
           {!live && " · Soon"}
         </span>
@@ -57,7 +57,7 @@ function BookCard({ book, series }: { book: Book; series: BookSeries }) {
       {/* The blurbs were in the data all along and never shown (review,
           16 Nov 2026). Two lines max so the shelf stays a shelf. */}
       {book.blurb && (
-        <span className="mt-1 line-clamp-2 block text-[11px] leading-snug text-text-secondary sm:text-xs">
+        <span className="mt-1 line-clamp-2 block text-xs leading-snug text-text-secondary">
           {book.blurb}
         </span>
       )}
@@ -92,7 +92,7 @@ function TrailerLink({ series, book }: { series: BookSeries; book: Book }) {
     <Link
       href={`${bookPagePath(series, book)}#trailer`}
       data-testid="book-trailer"
-      className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-primary hover:underline sm:text-xs"
+      className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
     >
       <span aria-hidden>▶</span> Watch the trailer
     </Link>
@@ -109,7 +109,7 @@ function WatchLink({ book }: { book: Book }) {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="book-watch"
-      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-primary hover:underline sm:text-xs"
+      className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
     >
       <span aria-hidden>▶</span> {book.watch.label}
     </a>
@@ -124,7 +124,7 @@ function AboutLink({ series, book }: { series: BookSeries; book: Book }) {
     <Link
       href={bookPagePath(series, book)}
       data-testid="book-about"
-      className="mt-1.5 block text-[11px] font-semibold text-text-secondary hover:text-brand-primary hover:underline sm:text-xs"
+      className="mt-1.5 block text-xs font-semibold text-text-secondary hover:text-brand-primary hover:underline"
     >
       About this book &rarr;
     </Link>
@@ -152,7 +152,7 @@ function StandaloneCard({ book, series }: { book: Book; series: BookSeries }) {
         cover
       )}
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-text-secondary sm:text-xs">{series.audience}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-text-secondary">{series.audience}</p>
         <h3 className="mt-0.5 text-base font-bold leading-snug sm:text-lg">
           {live && href ? (
             <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-brand-primary">

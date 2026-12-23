@@ -108,7 +108,7 @@ export default async function GalleryIndexPage() {
               Recent galleries
             </h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {galleries.map((g) => (
+              {galleries.map((g, i) => (
                 <Link
                   key={g.slug}
                   href={`/gallery/${g.slug}`}
@@ -120,7 +120,8 @@ export default async function GalleryIndexPage() {
                       <img
                         src={g.coverUrl}
                         alt={g.name}
-                        loading="lazy"
+                        loading={i < 4 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : undefined}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (

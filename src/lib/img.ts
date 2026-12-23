@@ -19,7 +19,7 @@ const SUPABASE_PUBLIC = "https://ouvovhwizsuhjxxmccex.supabase.co/storage/v1/obj
 const HIGGSFIELD = "https://d8j0ntlcm91z4.cloudfront.net/user_3C824MA2Eop0x7WxaEvQsGgjPws/";
 
 /** Next's default widths. Any other width is rejected by /_next/image. */
-export const IMG_WIDTHS = [64, 128, 256, 384, 640, 828, 1200, 1920] as const;
+export const IMG_WIDTHS = [64, 128, 256, 384, 640, 750, 828, 1200, 1920] as const;
 
 export function canResize(raw: string | null | undefined): raw is string {
   if (!raw) return false;
@@ -45,6 +45,17 @@ export function imgAt(src: string, width: number): string {
   if (!canResize(src)) return src;
   const w = IMG_WIDTHS.find((x) => x >= width) ?? IMG_WIDTHS[IMG_WIDTHS.length - 1]!;
   return `/_next/image?url=${encodeURIComponent(local(src))}&w=${w}&q=75`;
+}
+
+/**
+ * For a file that is swapped in place under the same name (the front-door
+ * photo): resized, but under an address that changes daily, so a new photo
+ * shows by the next day at the latest without a deploy.
+ */
+export function imgToday(src: string, width: number, now: Date = new Date()): string {
+  if (!src.startsWith(SUPABASE_PUBLIC)) return src;
+  const w = IMG_WIDTHS.find((x) => x >= width) ?? 1920;
+  return `/_next/image?url=${encodeURIComponent(`${src}?d=${now.toISOString().slice(0, 10)}`)}&w=${w}&q=75`;
 }
 
 /** `src` + `srcSet` + `sizes` for a plain <img>. `sizes` is the drawn width. */

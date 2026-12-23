@@ -68,7 +68,7 @@ export function BookListenButton({ book }: { book: Book }) {
       type="button"
       onClick={start}
       data-testid="book-listen"
-      className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-primary hover:underline sm:text-xs"
+      className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline"
       aria-label={playing ? `Pause ${book.listen.title}` : `Play ${book.listen.title}`}
     >
       {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}

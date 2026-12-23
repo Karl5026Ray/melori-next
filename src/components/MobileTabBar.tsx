@@ -445,7 +445,7 @@ export default function MobileTabBar() {
                         </button>
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={imgAt("/logo/logo.png", 128)} alt="Melori" className="h-7 w-7 object-contain" />
+                        <img src={imgAt("/logo/logo.png", 128)} alt="" className="h-7 w-7 object-contain" />
                       )}
                       <span className="text-base font-bold text-text-primary">
                         {activeCat ? activeCat.label : "Go anywhere"}
@@ -597,7 +597,7 @@ export default function MobileTabBar() {
                 <X className="h-7 w-7 text-white" />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={imgAt("/logo/logo.png", 128)} alt="Menu" className="h-10 w-10 object-contain" />
+                <img src={imgAt("/logo/logo.png", 128)} alt="" className="h-10 w-10 object-contain" />
               )}
             </span>
             <span className="text-[10px] font-medium text-text-secondary">Menu</span>

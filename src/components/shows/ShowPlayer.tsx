@@ -163,18 +163,20 @@ export default function ShowPlayer({
   const progress = length > 0 ? Math.min(1, time / length) : 0;
   const nowLine = playing || time > 0 ? `${show.parts[part]?.title} · ${clock(time)} / ${clock(length)}` : null;
 
+  // prefetch off: on melori.org a prefetch is redirected to melorimusic.org,
+  // which the browser blocks and reports as an error on every visit.
   if (compact) {
     return (
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3" data-testid="door-show">
         <div className="flex items-center gap-3">
-          <Link href={href} aria-label={`Open ${show.name}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/5">
+          <Link href={href} prefetch={false} aria-label={`Open ${show.name}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/5">
             {show.coverUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img {...imgProps(show.coverUrl, "64px")} width={64} height={64} alt="" className="h-full w-full object-cover" loading="lazy" />
             )}
           </Link>
           <div className="min-w-0 flex-1">
-            <Link href={href} className="block truncate text-sm font-semibold text-white hover:underline">
+            <Link href={href} prefetch={false} className="block truncate text-sm font-semibold text-white hover:underline">
               {show.name}
             </Link>
             <span className="block truncate text-xs text-[#999]">

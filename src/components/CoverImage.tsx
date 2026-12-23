@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { canResize, imgProps } from "@/lib/img";
 import ExplicitCoverBadge from "@/components/ExplicitCoverBadge";
 
@@ -49,6 +49,13 @@ export default function CoverImage({
     if (!original && canResize(src)) setOriginal(true);
     else setFailed(true);
   };
+  // A picture that failed before React was listening never fires onError.
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) onError();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const showPlaceholder = !src || failed;
 
   if (showPlaceholder) {
@@ -130,7 +137,8 @@ export default function CoverImage({
       <div className={`relative overflow-hidden ${rounded} ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          {...picture}
+          ref={imgRef}
+      {...picture}
           className="h-full w-full object-cover"
         />
         <ExplicitCoverBadge explicit />
@@ -144,6 +152,7 @@ export default function CoverImage({
     // everything else loads as is.
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={imgRef}
       {...picture}
       className={`object-cover ${rounded} ${className}`}
     />

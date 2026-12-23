@@ -42,7 +42,9 @@ export default function BookCover({ title, seriesId, seriesName, src, large }: P
   // once on mount as well.
   useEffect(() => {
     const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+    if (img && img.complete && img.naturalWidth === 0) onError();
+    // Once, on mount: later failures reach onError by themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (src && !failed) {

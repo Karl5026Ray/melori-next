@@ -859,3 +859,22 @@ comments on the app itself" → "Go get it done for me".
 - [x] scripts/feedback.test.ts (34 checks) in test:unit; full suite green; tsc clean.
 - [ ] Apply 109 to production (needs Karl's OK) BEFORE merging the PR.
 - [ ] After Play production: add Google Play In-App Review prompt to the app.
+# School picture-day photos with family codes (branch `school-photos`)
+
+Karl, 2026-12-23: upload each child's photos to their own folder, mark which
+ones are available, parents use a code; back up live while shooting (card,
+computer, Melori).
+
+- [x] Migration 122: school_albums + school_photos, RLS on, no client policies.
+      All files, previews included, in the PRIVATE gallery-originals bucket.
+- [x] /studio/school-photos (admin only): upload a sorted folder, mark
+      hidden/proof/download, print code slips, replace with an edited photo,
+      turn a code off, new code, delete.
+- [x] /studio/school-photos/live: watches the EOS Utility folder, reads student
+      cards, uploads each JPEG, retries after an internet drop, moves photos when
+      a missed card is fixed.
+- [x] /photos (public): code → proofs + clean downloads. Signed 12-hour cookie.
+- [x] Fix: gallery password cookie never reached /api/gallery downloads.
+- [x] Tested end to end against real Postgres + PostgREST (storage/auth mocked).
+- [ ] Apply 122 to production (needs Karl's OK) BEFORE merging the PR.
+- [ ] Test with Karl's Canon + EOS Utility before a real picture day.

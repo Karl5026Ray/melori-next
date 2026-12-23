@@ -143,6 +143,7 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/api/studio/gallery/**': SHARP_NATIVE_FILES,
     '/api/gallery/**': SHARP_NATIVE_FILES,
+    '/api/studio/school/**': SHARP_NATIVE_FILES,
   },
   // Image optimizer allowlist. Narrow on purpose: only the Supabase public
   // storage host that actually serves Melori cover/artwork URLs. This unblocks

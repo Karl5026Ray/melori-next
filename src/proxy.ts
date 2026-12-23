@@ -136,6 +136,8 @@ const PUBLIC_EXACT = new Set([
   // with no Melori account. Signing is public too (/api/open-letter).
   "/open-letter",
   "/photography",
+  // School picture-day pickup (2026-12-23): parents have a code, not an account.
+  "/photos",
   "/platform",
   "/privacy",
   "/radio",

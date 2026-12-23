@@ -50,7 +50,10 @@ export async function POST(req: NextRequest) {
     httpOnly: true,
     sameSite: "lax",
     secure: true,
-    path: `/gallery/${slug}`,
+    // "/" and not the gallery page: the download API lives under /api/gallery, so
+    // a page-only path left families who knew the password unable to download.
+    // The cookie name and token are per gallery, so this opens nothing else.
+    path: "/",
     maxAge: 60 * 60 * 12, // 12 hours
   });
   return res;

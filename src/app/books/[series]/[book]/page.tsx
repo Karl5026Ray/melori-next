@@ -173,7 +173,7 @@ export default async function BookPage({ params }: Props) {
               <Link key={b.title} href={bookPagePath(series, b)} className="group block">
                 <BookCover title={b.title} seriesId={series.id} seriesName={series.name} src={coverUrlFor(b)} />
                 {b.badge && (
-                  <span className="mt-2 block text-[10px] font-semibold uppercase tracking-wide text-brand-primary sm:text-xs">
+                  <span className="mt-2 block text-xs font-semibold uppercase tracking-wide text-brand-primary">
                     {b.badge}
                   </span>
                 )}

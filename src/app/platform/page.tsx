@@ -33,7 +33,7 @@ import Link from "next/link";
 import { FeaturedSingleCard } from "@/components/door/FeaturedSingleCard";
 import { DoorHeroPhoto, DoorReason, DoorSessionMode } from "@/components/door/DoorClientBits";
 import { getHomeData } from "@/lib/homeDoor.server";
-import { imgAt, imgProps } from "@/lib/img";
+import { imgAt, imgProps, imgToday } from "@/lib/img";
 import SignupTheme from "@/components/signupTheme/SignupTheme";
 import LazyVideo from "@/components/door/LazyVideo";
 import { ACCESS_LINE, HERO_LINE, HERO_TITLE, SIGN_IN_PATH, SIGNUP_CTA } from "@/lib/signupCopy";
@@ -59,7 +59,7 @@ const app = (path: string) => `${APP_ORIGIN}${path}`;
 
 const TITLE = "Melori — music, radio, books, live rooms and cinema";
 const DESCRIPTION =
-  "Independent creators share their work and go live. Free Melori Radio shows, books for kids, teens and grown readers, live audio rooms, cinema nights and photography. Free to join.";
+  "Independent creators share their work and go live: free radio shows, books, live audio rooms, cinema nights and photography. Free to join.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -244,9 +244,20 @@ export default async function MeloriHomePage() {
     },
   ];
 
+  const hero = imgToday(HERO, 1200);
+  const heroMobile = imgToday(HERO_MOBILE, 750);
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white" data-testid="home-door">
       <DoorSessionMode />
+      {/* The hero sits in a <picture>, which browsers find late. Name the phone
+          and desktop files up front so the photo starts with the page. */}
+      {HERO && (
+        <>
+          <link rel="preload" as="image" href={heroMobile} media="(max-width: 639px)" fetchPriority="high" />
+          <link rel="preload" as="image" href={hero} media="(min-width: 640px)" fetchPriority="high" />
+        </>
+      )}
 
       {/* Header: the site menu is hidden on the door, so this is the whole nav. */}
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-6">
@@ -330,7 +341,7 @@ export default async function MeloriHomePage() {
             </div>
           )}
 
-        <DoorHeroPhoto className="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center" src={HERO} mobileSrc={HERO_MOBILE}>
+        <DoorHeroPhoto className="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center" src={hero} mobileSrc={heroMobile}>
           <figcaption className="mt-2 text-center text-xs text-white/60" data-testid="door-header-cast">
             In the photo:{" "}
             {HERO_CAST.map((c, i) => (
@@ -452,7 +463,7 @@ export default async function MeloriHomePage() {
               (Karl, 6 Dec 2026): that recording was from the 18+ edition. */}
           {woeBook ? (
           <div className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`} data-testid="woe-card">
-          <Link href="/books/woe/woe" className="block">
+          <Link href="/books/woe/woe" prefetch={false} className="block">
             {woeBook.clip ? (
               // Silent looping preview; the full clip with sound is on the
               // book page (Karl, 6 Dec 2026).
@@ -482,7 +493,7 @@ export default async function MeloriHomePage() {
           {woeCovers.length > 0 && (
             <div className="grid grid-cols-2 gap-3 px-4 pb-4" data-testid="woe-card-covers">
               {woeCovers.map((c) => (
-                <Link key={c.href} href={c.href} className="block text-center">
+                <Link key={c.href} href={c.href} prefetch={false} className="block text-center">
                   <Img
                     src={c.cover}
                     alt={`${c.title} — book cover`}

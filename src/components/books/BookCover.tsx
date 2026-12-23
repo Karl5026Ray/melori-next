@@ -1,5 +1,6 @@
 "use client";
 
+import { canResize, imgProps } from "@/lib/img";
 import { useEffect, useRef, useState } from "react";
 
 // Series colours live here, not in src/lib/books.ts: Tailwind only scans
@@ -29,13 +30,21 @@ type Props = {
  */
 export default function BookCover({ title, seriesId, seriesName, src, large }: Props) {
   const [failed, setFailed] = useState(false);
+  // The resized copy failed: use the original before giving up on the picture.
+  const [original, setOriginal] = useState(false);
+  const onError = () => {
+    if (!original && canResize(src)) setOriginal(true);
+    else setFailed(true);
+  };
   const imgRef = useRef<HTMLImageElement>(null);
 
   // An image that fails before React hydrates never fires onError, so check
   // once on mount as well.
   useEffect(() => {
     const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+    if (img && img.complete && img.naturalWidth === 0) onError();
+    // Once, on mount: later failures reach onError by themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (src && !failed) {
@@ -43,10 +52,10 @@ export default function BookCover({ title, seriesId, seriesName, src, large }: P
       // eslint-disable-next-line @next/next/no-img-element
       <img
         ref={imgRef}
-        src={src}
+        {...(original ? { src } : imgProps(src, large ? "(max-width: 640px) 60vw, 320px" : "(max-width: 640px) 30vw, 160px"))}
         alt={`Cover of ${title}`}
         loading={large ? "eager" : "lazy"}
-        onError={() => setFailed(true)}
+        onError={onError}
         className="aspect-[2/3] w-full object-cover shadow-md"
       />
     );

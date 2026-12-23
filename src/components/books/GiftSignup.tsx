@@ -79,7 +79,7 @@ export default function GiftSignup({ defaultGiftId, compact }: { defaultGiftId?:
             </select>
           </label>
           <div className="mt-2 rounded-xl border border-brand-primary/50 bg-brand-primary/15 p-3" aria-live="polite">
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-brand-accent">{chosen.forWho}</span>
+            <span className="block text-xs font-semibold uppercase tracking-wide text-brand-accent">{chosen.forWho}</span>
             <span className="mt-1 block text-xs text-text-secondary">{chosen.description}</span>
           </div>
 
@@ -126,7 +126,7 @@ export default function GiftSignup({ defaultGiftId, compact }: { defaultGiftId?:
               {error}
             </p>
           )}
-          <p className="mt-3 text-[11px] text-text-secondary">
+          <p className="mt-3 text-xs text-text-secondary">
             You&apos;ll also get an occasional email from Karl Ray about new books. Unsubscribe anytime.
           </p>
         </form>

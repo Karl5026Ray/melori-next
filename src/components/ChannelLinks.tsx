@@ -24,7 +24,6 @@ export default function ChannelLinks({ showGroups = true }: { showGroups?: boole
                     href={channelUrl(c)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${c.name} on YouTube`}
                     className="group grid grid-cols-[56px_1fr_auto] items-center gap-3 rounded-2xl border border-brand-border bg-brand-surface p-2.5 pr-4 transition-colors hover:border-brand-primary active:scale-[0.99] sm:grid-cols-[64px_1fr_auto]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -42,7 +41,7 @@ export default function ChannelLinks({ showGroups = true }: { showGroups?: boole
                       <span className="block truncate text-xs text-brand-primary">@{c.handle}</span>
                     </span>
                     <span className="rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-bold text-white group-hover:bg-brand-primary-dark">
-                      Watch
+                      Watch <span className="sr-only">on YouTube</span>
                     </span>
                   </a>
                 </li>

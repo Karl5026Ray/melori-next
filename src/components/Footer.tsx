@@ -86,11 +86,10 @@ export default function Footer() {
             href={APP_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Download on the App Store: Melori Music"
             className="inline-flex w-fit items-center rounded-lg border border-white/80 bg-black px-3 py-1.5 leading-tight text-white transition-opacity hover:opacity-85"
           >
             <span className="flex flex-col">
-              <span className="text-[10px]">Download on the</span>
+              <span className="text-[10px]">Download on the </span>
               <span className="text-[15px] font-semibold">App Store</span>
             </span>
           </a>

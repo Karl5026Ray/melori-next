@@ -64,7 +64,7 @@ export default function MissionStatement() {
               },
             ].map((item) => (
               <div key={item.num} className="flex gap-6 items-start">
-                <div className="text-4xl font-bold text-brand-primary/30 shrink-0">
+                <div className="text-4xl font-bold text-brand-primary/80 shrink-0">
                   {item.num}
                 </div>
                 <div>

@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import vm from "node:vm";
-import { canResize, imgAt, imgProps, IMG_WIDTHS } from "@/lib/img";
+import { canResize, imgAt, imgProps, imgToday, IMG_WIDTHS } from "@/lib/img";
 import { metaText } from "@/lib/metaText";
 import { APP_SEGMENTS, isKnownSection } from "@/lib/appSegments";
 import { ANDROID_STRIP_BOOTSTRAP } from "@/lib/androidBeta";
@@ -30,6 +30,8 @@ for (const [what, src] of [
   ["SVGs", "/images/a.svg"],
   ["protocol-relative URLs", "//evil.test/a.png"],
 ] as const) check(`left alone: ${what}`, !canResize(src) && imgAt(src, 64) === src);
+
+check("the header photo gets a new address each day", imgToday(COVER, 750, new Date("2026-12-23")).includes("%3Fd%3D2026-12-23&w=750&"));
 
 check("short text untouched", metaText("Hello  there.") === "Hello there.");
 const long = metaText("word ".repeat(80));

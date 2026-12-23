@@ -17,7 +17,7 @@ import CatalogCard from "@/components/CatalogCard";
 import NativeVideoPlayer from "@/components/NativeVideoPlayer";
 import { getSupabaseCatalogReader } from "@/lib/supabase/admin";
 import { ARTIST_FRONT_DOORS, activePins } from "@/lib/artistFrontDoor";
-import { metaText } from "@/lib/metaText";
+import { musicMetaText } from "@/lib/metaText";
 import { formatLikeCount } from "@/lib/musicLikes";
 import { getLikeCounts } from "@/lib/musicLikes.server";
 
@@ -42,7 +42,7 @@ export async function generateMetadata(
   const { artist, releases } = data;
   // The search-result sentence (migration 098) first; the bio is still what
   // the page shows.
-  const description = metaText(
+  const description = musicMetaText(
     artist.seo_description ??
       artist.bio ??
       `Listen to ${artist.name} on Melori: songs, photos and live rooms from an independent artist. Free to join, no ads.`,

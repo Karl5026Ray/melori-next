@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import jsQR from "jsqr";
 import { authFetch } from "@/lib/authClient";
-import { assign, byCameraOrder, exifTaken, type Shot } from "./plan";
+import { assign, byCameraOrder, exifTaken, uploadName, type Shot } from "./plan";
 
 // Live backup for picture day. Canon's EOS Utility saves each shot into a folder
 // on this computer (and on the camera's card); this page watches that folder,
@@ -159,8 +159,8 @@ export default function LiveBackup() {
           await api("/api/studio/school/photos", "PATCH", { albumId: await album(item.sent.student), photoIds: [item.sent.photoId], toAlbumId: to });
           item.sent = { ...item.sent, student };
         } else {
-          const filename = item.path.split("/").join("-");
-          const slot = await api<{ photoId: string; uploadUrl?: string; done?: boolean }>(`/api/studio/school/albums/${to}/photos`, "POST", { filename });
+          const filename = uploadName(item);
+          const slot = await api<{ photoId: string; uploadUrl?: string; done?: boolean }>(`/api/studio/school/albums/${to}/photos`, "POST", { filename, live: true });
           if (!slot.done && slot.uploadUrl) {
             const put = await fetch(slot.uploadUrl, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: item.file });
             if (!put.ok) throw new Error("The upload didn't finish.");

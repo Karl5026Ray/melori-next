@@ -86,8 +86,12 @@ export async function generateWatermarkedImages(
   // file instead of decoding what it can.
   const base = sharp(sourceBuffer, { failOn: "none" }).rotate();
   const meta = await base.metadata();
-  const srcWidth = meta.width ?? PREVIEW_MAX_EDGE;
-  const srcHeight = meta.height ?? PREVIEW_MAX_EDGE;
+  // metadata() reports the stored size. A camera held upright stores the picture
+  // sideways plus a "turn me" tag, and .rotate() applies it, so swap the sides or
+  // the stamp comes out wider than the photo and sharp refuses it.
+  const swapped = (meta.orientation ?? 1) >= 5;
+  const srcWidth = (swapped ? meta.height : meta.width) ?? PREVIEW_MAX_EDGE;
+  const srcHeight = (swapped ? meta.width : meta.height) ?? PREVIEW_MAX_EDGE;
 
   const previewScale = Math.min(1, PREVIEW_MAX_EDGE / Math.max(srcWidth, srcHeight));
   const previewWidth = Math.max(1, Math.round(srcWidth * previewScale));

@@ -7,7 +7,9 @@ import path from "node:path";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-secret-for-unit-test-only";
 import { albumToken, displayCode, isAlbumOpen, isTokenValid, newCode, normalizeCode, SCHOOL_BUCKET, tokenAlbumId } from "@/lib/schoolPhotos";
 import { groupByStudent } from "@/app/studio/school-photos/sortedFolder";
-import { assign, type Shot } from "@/app/studio/school-photos/live/plan";
+import { generateWatermarkedImages } from "@/lib/gallery-watermark";
+import sharp from "sharp";
+import { assign, uploadName, type Shot } from "@/app/studio/school-photos/live/plan";
 
 let checks = 0;
 let failures = 0;
@@ -52,6 +54,8 @@ check("a card that arrives late still wins", plan.get("IMG_0001.JPG") === "AVA" 
 plan = assign(day, { "IMG_0003.JPG": "CARA" });
 check("a fix by hand holds until the next card", plan.get("IMG_0001.JPG") === "AVA" && plan.get("IMG_0003.JPG") === "CARA" && plan.get("IMG_0005.JPG") === null);
 
+check("upload names carry the capture time", uploadName(shot("2026/IMG_0001.JPG", 3)) === "090003000-IMG_0001.JPG" && uploadName({ ...shot("a/IMG_1.JPG", 3), taken: "" }) === "a-IMG_1.JPG");
+
 const sql = read("supabase/migrations/122_school_photos.sql");
 check("both tables are closed to the public", (sql.match(/enable row level security/g) ?? []).length === 2 && (sql.match(/from anon, authenticated/g) ?? []).length === 2 && !/create policy/i.test(sql));
 check("files stay in the private bucket", SCHOOL_BUCKET === "gallery-originals" && !/gallery-previews|getPublicUrl/.test(read("src/app/api/studio/school/photos/[photoId]/finalize/route.ts") + read("src/app/api/photos/route.ts")));
@@ -62,5 +66,16 @@ for (const r of ["albums/route.ts", "albums/[id]/route.ts", "albums/[id]/photos/
 }
 check("gallery password cookie reaches the download API", /path: "\/",/.test(read("src/app/api/gallery/verify/route.ts")));
 
-console.log(`\n${checks - failures}/${checks} checks passed`);
-process.exit(failures ? 1 : 0);
+async function portraits() {
+  for (const orientation of [1, 3, 6, 8]) {
+    const raw = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#777" } }).jpeg().withMetadata({ orientation }).toBuffer();
+    const { previewBuffer } = await generateWatermarkedImages(raw);
+    const m = await sharp(previewBuffer).metadata();
+    const tall = orientation >= 5;
+    check(`proof works for a photo with orientation ${orientation}`, m.width === (tall ? 1067 : 1600) && m.height === (tall ? 1600 : 1067));
+  }
+}
+portraits().then(() => {
+  console.log(`\n${checks - failures}/${checks} checks passed`);
+  process.exit(failures ? 1 : 0);
+});

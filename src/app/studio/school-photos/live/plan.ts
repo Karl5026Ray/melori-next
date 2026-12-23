@@ -29,6 +29,14 @@ export function assign(shots: Shot[], fixes: Record<string, string>): Map<string
   return out;
 }
 
+/** Name on Melori: capture time first ("090003010-IMG_0001.JPG"), so two cameras
+ *  that both shot an IMG_0001 never collide and photos list in shooting order. */
+export function uploadName(shot: Shot): string {
+  const base = shot.path.split("/").pop()!;
+  const time = shot.taken.replace(/^\S*\s*/, "").replace(/\D/g, "");
+  return time ? `${time}-${base}` : shot.path.split("/").join("-");
+}
+
 /** EXIF DateTimeOriginal + sub-seconds. Camera numbers wrap at 9999; time doesn't. */
 export function exifTaken(buffer: ArrayBuffer): string {
   try {

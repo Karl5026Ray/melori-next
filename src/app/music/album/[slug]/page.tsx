@@ -6,7 +6,7 @@ import CoverImage from "@/components/CoverImage";
 import { getStudioAlbumBySlug } from "@/lib/catalog";
 import JsonLd from "@/components/JsonLd";
 import GetMusicLink from "@/components/GetMusicLink";
-import { metaText } from "@/lib/metaText";
+import { musicMetaText } from "@/lib/metaText";
 import { SITE_URL } from "@/lib/site";
 import StudioAlbumTracks from "./StudioAlbumTracks";
 
@@ -32,7 +32,7 @@ export async function generateMetadata(props: {
   const album = await getStudioAlbumBySlug(params.slug).catch(() => null);
   if (!album) return { title: "Album not found" };
 
-  const description = metaText(
+  const description = musicMetaText(
     album.seoDescription ??
     album.description ??
     `${album.title} by ${album.artistName} on Melori, home of independent artists. Hear it with a free account, no ads.`,

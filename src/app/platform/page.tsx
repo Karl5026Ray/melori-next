@@ -59,7 +59,7 @@ const app = (path: string) => `${APP_ORIGIN}${path}`;
 
 const TITLE = "Melori — music, radio, books, live rooms and cinema";
 const DESCRIPTION =
-  "Independent creators share their work and go live. Free Melori Radio shows, books for kids, teens and grown readers, live audio rooms, cinema nights and photography. Free to join.";
+  "Independent creators share their work and go live: free radio shows, books, live audio rooms, cinema nights and photography. Free to join.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

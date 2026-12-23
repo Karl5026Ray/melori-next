@@ -9,7 +9,7 @@ import JsonLd from "@/components/JsonLd";
 import GetMusicLink from "@/components/GetMusicLink";
 import { getReleaseBySlug } from "@/lib/data";
 import { redactMediaPaths } from "@/lib/publicTrack";
-import { metaText } from "@/lib/metaText";
+import { musicMetaText } from "@/lib/metaText";
 import { SITE_URL } from "@/lib/site";
 
 // ISR, not force-dynamic: a dynamic page is stamped `no-store`, which iOS
@@ -34,7 +34,7 @@ export async function generateMetadata(
   const byline = artist ? ` by ${artist.name}` : "";
   // The search-result sentence (migration 098) first; the release's own
   // description is still what the page shows.
-  const description = metaText(
+  const description = musicMetaText(
     release.seo_description ??
     release.description ??
     `Listen to ${release.title}${byline} on Melori, home of independent artists. Hear it with a free account, no ads.`,

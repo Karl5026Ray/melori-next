@@ -97,6 +97,17 @@ async function sharedFolderPreview(
   }
 }
 
+async function portfolioPreview(galleryId: string): Promise<string | null> {
+  const db = getSupabaseAdmin();
+  const { data: g } = await db
+    .from("photo_galleries")
+    .select("cover_image_key")
+    .eq("id", galleryId)
+    .maybeSingle();
+  const key = g?.cover_image_key as string | null | undefined;
+  return key ? db.storage.from("gallery-previews").getPublicUrl(key).data.publicUrl : null;
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
   searchParams: Promise<SearchParams>;
@@ -113,7 +124,15 @@ export async function generateMetadata(props: {
   if (gallery.slug === PORTFOLIO_GALLERY_SLUG && !folderParamOf(searchParams)) {
     const title = "Karl Ray Photography | Chicago Photographer";
     const description = `Weddings, headshots, portraits, events, real estate, theater and fashion photography in Chicago since 2008. Call or text ${PHOTO_PHONE_DISPLAY}.`;
-    return { title, description, openGraph: { title, description, type: "website" } };
+    // A real photograph on the link preview: it's the best ad for the page.
+    const images = [(await portfolioPreview(gallery.id)) ?? "/images/og-card.png"];
+    return {
+      title,
+      description,
+      alternates: { canonical: `/gallery/${gallery.slug}` },
+      openGraph: { title, description, type: "website", images },
+      twitter: { card: "summary_large_image", title, description, images },
+    };
   }
 
   const description = gallery.client_name

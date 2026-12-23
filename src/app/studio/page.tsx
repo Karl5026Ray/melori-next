@@ -224,6 +224,15 @@ export default function StudioPage() {
               <span>{"📷"}</span>
               Galleries
             </Link>
+            {isAdminUser && (
+              <Link
+                href="/studio/school-photos"
+                className="px-5 py-4 text-sm font-medium transition-all border-b-2 border-transparent text-[#888] hover:text-white hover:border-white/10 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <span>{"🏫"}</span>
+                School photos
+              </Link>
+            )}
           </nav>
         </div>
       </div>

@@ -35,6 +35,7 @@ export const APP_SEGMENTS: ReadonlySet<string> = new Set([
   "onboarding",
   "open-letter",
   "photography",
+  "photos",
   "platform",
   "privacy",
   "radio",

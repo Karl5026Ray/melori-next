@@ -33,6 +33,9 @@ import Link from "next/link";
 import { FeaturedSingleCard } from "@/components/door/FeaturedSingleCard";
 import { DoorHeroPhoto, DoorReason, DoorSessionMode } from "@/components/door/DoorClientBits";
 import { getHomeData } from "@/lib/homeDoor.server";
+import { imgAt, imgProps } from "@/lib/img";
+import SignupTheme from "@/components/signupTheme/SignupTheme";
+import LazyVideo from "@/components/door/LazyVideo";
 import { ACCESS_LINE, HERO_LINE, HERO_TITLE, SIGN_IN_PATH, SIGNUP_CTA } from "@/lib/signupCopy";
 import {
   formatCount,
@@ -68,13 +71,13 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Melori",
     type: "website",
-    images: [{ url: "/images/og-image.png", alt: "Melori" }],
+    images: [{ url: "/images/og-card.png", alt: "Melori" }],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 
@@ -99,11 +102,20 @@ const H2 = "mt-2 text-2xl font-bold leading-tight sm:text-3xl";
 const CARD =
   "group block overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition hover:border-[#c9a96e]/60 hover:bg-white/[0.05]";
 
-function Img({ src, alt, className }: { src: string; alt: string; className?: string }) {
-  // Plain <img>: covers come from Amazon, Supabase and Higgsfield; none of them
-  // need the image optimizer, and lazy loading keeps the first paint light.
+function Img({
+  src,
+  alt,
+  className,
+  sizes = "(max-width: 640px) 92vw, 380px",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  /** How wide it is drawn; picks a right-sized file (src/lib/img.ts). */
+  sizes?: string;
+}) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />;
+  return <img {...imgProps(src, sizes)} alt={alt} loading="lazy" decoding="async" className={className} />;
 }
 
 /** "WOE: Second Edition" + "Expanded · 18+" -> "Second Edition · 18+". */
@@ -119,6 +131,7 @@ function BookCover({ book, className }: { book: HomeBook; className?: string }) 
       <Img
         src={book.cover}
         alt={`${book.title} — book cover`}
+        sizes="(max-width: 640px) 30vw, 140px"
         className="aspect-[2/3] w-full rounded-lg object-cover shadow-lg shadow-black/40 transition group-hover:scale-[1.02]"
       />
     </a>
@@ -236,19 +249,19 @@ export default async function MeloriHomePage() {
       <DoorSessionMode />
 
       {/* Header: the site menu is hidden on the door, so this is the whole nav. */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <a href={app("/")} className="flex items-center gap-2.5">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-6">
+        <a href={app("/")} className="flex items-center gap-2 sm:gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/logo.png" alt="" aria-hidden="true" className="h-9 w-9" />
-          <span className="text-lg font-bold tracking-[0.3em]">MELORI</span>
+          <img src={imgAt("/logo/logo.png", 128)} width={36} height={36} alt="" aria-hidden="true" className="h-9 w-9" />
+          <span className="text-sm font-bold tracking-[0.12em] sm:text-lg sm:tracking-[0.3em]">MELORI</span>
         </a>
-        <nav className="flex items-center gap-4 text-sm" aria-label="Account">
-          <a href={app(SIGN_IN_PATH)} className="door-guest-only font-medium text-[#ccc] hover:text-white">
+        <nav className="flex items-center gap-3 whitespace-nowrap text-[13px] sm:gap-4 sm:text-sm" aria-label="Account">
+          <a href={app(SIGN_IN_PATH)} className="door-guest-only py-2 font-medium text-[#ccc] hover:text-white">
             Sign in
           </a>
           <a
             href="#join"
-            className="door-guest-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 font-semibold text-[#0a0a0a]"
+            className="door-guest-only rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-3 py-2 sm:px-4 font-semibold text-[#0a0a0a]"
           >
             {SIGNUP_CTA}
           </a>
@@ -265,8 +278,8 @@ export default async function MeloriHomePage() {
       <DoorReason />
 
       {/* Hero: what Melori is, the creators, and a show you can play right now. */}
-      <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-4 sm:px-6 md:grid-cols-2 md:items-center md:gap-12 md:pt-10">
-        <div>
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-4 sm:px-6 md:grid-cols-2 md:gap-x-12 md:pt-10">
+        <div className="md:self-end">
           {/* Karl's platform line (Karl + Tyrone brief, 18 Dec 2026): Melori stays a
               platform. One clear first step (the gold button), the rooms named
               right under the promise, and the same access line used everywhere
@@ -296,32 +309,35 @@ export default async function MeloriHomePage() {
             >
               Look around first
             </a>
+            {/* Beside the buttons, not floating: it used to sit on top of the
+                radio card's play button on phones. */}
+            <SignupTheme placement="inline" className="door-guest-only" />
           </div>
+        </div>
 
           {latestShow && (
-            <div className="mt-8" data-testid="door-listen">
+            <div className="order-last md:order-none md:col-start-1 md:row-start-2 md:self-start" data-testid="door-listen">
               <p className={SECTION_LABEL}>Press play on Melori Radio, no account needed</p>
               <div className="mt-3">
                 <ShowPlayer show={latestShow} compact />
               </div>
               <p className="mt-2 text-xs text-[#888]">
                 <span className="door-guest-only">Hear something you like? A free account unlocks every full song.</span>{" "}
-                <a href={app("/shows")} className="text-[#c9a96e] hover:underline">
+                <a href={app("/shows")} className="text-[#c9a96e] underline underline-offset-2">
                   All shows
                 </a>
               </p>
             </div>
           )}
-        </div>
 
-        <DoorHeroPhoto src={HERO} mobileSrc={HERO_MOBILE}>
+        <DoorHeroPhoto className="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center" src={HERO} mobileSrc={HERO_MOBILE}>
           <figcaption className="mt-2 text-center text-xs text-white/60" data-testid="door-header-cast">
             In the photo:{" "}
             {HERO_CAST.map((c, i) => (
               <span key={c.name}>
                 {i > 0 && " · "}
                 {c.href ? (
-                  <a href={app(c.href)} className="text-[#c9a96e] hover:underline">
+                  <a href={app(c.href)} className="text-[#c9a96e] underline underline-offset-2">
                     {c.name}
                   </a>
                 ) : (
@@ -352,6 +368,7 @@ export default async function MeloriHomePage() {
                             key={b.title}
                             src={b.cover}
                             alt={`${b.title} — book cover`}
+                            sizes="90px"
                             className="aspect-[2/3] w-full rounded-md object-cover shadow-lg shadow-black/50"
                           />
                         ))}
@@ -419,6 +436,7 @@ export default async function MeloriHomePage() {
             >
               <Img
                 src={featuredSingle.coverUrl}
+                sizes="(max-width: 640px) 256px, 380px"
                 alt={`${featuredSingle.title} by ${featuredSingle.artist} — single cover`}
                 className="aspect-square w-full object-cover"
               />
@@ -438,15 +456,10 @@ export default async function MeloriHomePage() {
             {woeBook.clip ? (
               // Silent looping preview; the full clip with sound is on the
               // book page (Karl, 6 Dec 2026).
-              <video
+              <LazyVideo
                 data-testid="woe-clip-preview"
                 src={woeBook.clip.src}
                 poster={woeBook.clip.poster}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
                 aria-label={woeBook.clip.label}
                 className="aspect-square w-full object-cover"
               />
@@ -586,6 +599,7 @@ export default async function MeloriHomePage() {
                 <Img
                   src={karlPhoto}
                   alt="Karl Ray"
+                  sizes="144px"
                   className="h-28 w-28 rounded-full border-2 border-[#c9a96e]/60 object-cover sm:h-36 sm:w-36"
                 />
               </a>
@@ -624,7 +638,8 @@ export default async function MeloriHomePage() {
                 <a href={app(`/artists/${c.slug}`)} className="group block text-center">
                   <Img
                     src={c.avatarUrl}
-                    alt={c.name}
+                    alt=""
+                    sizes="96px"
                     className="mx-auto aspect-square w-full rounded-full border-2 border-white/10 object-cover transition group-hover:border-[#c9a96e]"
                   />
                   <span className="mt-2 block truncate text-xs font-medium text-[#ddd]">{c.name}</span>
@@ -640,14 +655,14 @@ export default async function MeloriHomePage() {
         <DoorSignup />
       </section>
 
-      <footer className="border-t border-white/10 px-4 py-6 text-center text-xs text-[#666]">
-        <a href={app("/mission")} className="hover:text-[#aaa]">Mission</a>
+      <footer className="border-t border-white/10 px-4 py-6 text-center text-xs text-[#999]">
+        <a href={app("/mission")} className="inline-block py-2 hover:text-white">Mission</a>
         {" · "}
-        <a href={app("/terms")} className="hover:text-[#aaa]">Terms</a>
+        <a href={app("/terms")} className="inline-block py-2 hover:text-white">Terms</a>
         {" · "}
-        <a href={app("/privacy")} className="hover:text-[#aaa]">Privacy</a>
+        <a href={app("/privacy")} className="inline-block py-2 hover:text-white">Privacy</a>
         {" · "}
-        <a href={app("/support")} className="hover:text-[#aaa]">Support</a>
+        <a href={app("/support")} className="inline-block py-2 hover:text-white">Support</a>
       </footer>
     </div>
   );

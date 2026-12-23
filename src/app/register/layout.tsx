@@ -10,8 +10,13 @@ export const metadata: Metadata = {
   title: { absolute: "Create Your Free Melori Account" },
   description,
   alternates: { canonical: "/register" },
-  openGraph: { title: "Create Your Free Melori Account", description, url: "/register" },
-  twitter: { card: "summary_large_image", title: "Create Your Free Melori Account", description },
+  openGraph: {
+    title: "Create Your Free Melori Account",
+    description,
+    url: "/register",
+    images: [{ url: "/images/og-card.png", width: 1200, height: 630, alt: "Melori" }],
+  },
+  twitter: { card: "summary_large_image", title: "Create Your Free Melori Account", description, images: ["/images/og-card.png"] },
 };
 
 // Sign-up / sign-in door: the site menu is hidden while this page is open

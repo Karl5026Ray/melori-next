@@ -29,9 +29,11 @@ type InstallPromptEvent = Event & {
  * data-native-app), never once it is already installed (standalone display),
  * never on iOS or desktop, never on /android itself or /admin.
  *
- * Decided after mount only: the server render (and the first client render)
- * is always empty, so the ISR home page and the rest of the layout are not
- * made dynamic and there is no hydration mismatch.
+ * The strip is always in the HTML and hidden by CSS. ANDROID_STRIP_BOOTSTRAP
+ * (src/lib/androidBeta.ts, run in the root layout before first paint) shows it
+ * where it applies, so pages stay cached, hydration matches, and the page does
+ * not jump when it appears. This component re-checks with the full rules after
+ * mount and on every navigation, and owns the install and dismiss buttons.
  */
 export default function AndroidBetaBanner() {
   const pathname = usePathname();
@@ -78,10 +80,19 @@ export default function AndroidBetaBanner() {
     };
   }, []);
 
-  if (!info || info.installed || !shouldShowAndroidBetaBanner({ ...info, pathname })) return null;
+  const visible = info
+    ? !info.installed && shouldShowAndroidBetaBanner({ ...info, pathname })
+    : null; // not known yet: leave the pre-paint decision alone
+  useEffect(() => {
+    if (visible === null) return;
+    document.documentElement.toggleAttribute("data-android-strip", visible);
+  }, [visible]);
+
+  // Known not to apply here (iPhone, desktop, the native app): drop it entirely.
+  if (visible === false) return null;
 
   const dismiss = () => {
-    setInfo({ ...info, dismissed: true });
+    setInfo((i) => (i ? { ...i, dismissed: true } : i));
     try {
       window.localStorage.setItem(BANNER_DISMISS_KEY, "1");
     } catch {
@@ -103,7 +114,7 @@ export default function AndroidBetaBanner() {
   };
 
   return (
-    <div data-android-install-banner className="bg-brand-surface border-b border-brand-border text-sm">
+    <div data-android-install-banner data-nosnippet className="bg-brand-surface border-b border-brand-border text-sm">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
         <p className="flex-1 min-w-0 text-[13px] leading-snug text-text-secondary">
           {canPrompt ? (

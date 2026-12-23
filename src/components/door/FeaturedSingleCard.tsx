@@ -54,12 +54,13 @@ export function FeaturedSingleCard({
       type="button"
       onClick={onTap}
       data-testid="door-featured-single"
-      aria-label={playing ? `Pause ${title}` : `Play ${title} by ${artist}`}
       className={`${className ?? ""} relative text-left`}
     >
       {children}
       <span className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#c9a96e] text-[#0a0a0a] shadow-lg">
         {playing ? <Pause className="h-5 w-5" aria-hidden /> : <Play className="ml-0.5 h-5 w-5" aria-hidden />}
+        {/* The button is named by its own text; this adds the action. */}
+        <span className="sr-only">{playing ? "Pause" : "Play"}</span>
       </span>
     </button>
   );

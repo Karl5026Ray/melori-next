@@ -134,7 +134,7 @@ export async function getReleases(): Promise<ReleaseListItem[]> {
 }
 
 export async function getArtists(): Promise<Artist[]> {
-  const supabase = getSupabaseAdmin();
+  const supabase = getSupabaseCatalogReader();
   const { data, error } = await supabase
     .from("artists")
     .select("*")
@@ -165,7 +165,7 @@ export async function getArtistBySlug(
   artist: Artist;
   releases: (Release & { explicit?: boolean })[];
 } | null> {
-  const supabase = getSupabaseAdmin();
+  const supabase = getSupabaseCatalogReader();
   const { data: artist, error } = await supabase
     .from("artists")
     .select("*")
@@ -750,7 +750,7 @@ export async function getReleaseBySlug(slug: string): Promise<{
   artist: ArtistRef | null;
   tracks: Track[];
 } | null> {
-  const supabase = getSupabaseAdmin();
+  const supabase = getSupabaseCatalogReader();
   const { data: release, error } = await supabase
     .from("releases")
     .select("*")

@@ -17,6 +17,7 @@ import PlayerProvider from "@/components/player/PlayerProvider";
 import { NATIVE_UA_TOKEN } from "@/lib/nativePlatform";
 import { SITE_URL } from "@/lib/site";
 import { APP_STORE_ID } from "@/lib/appLinks";
+import { ANDROID_STRIP_BOOTSTRAP } from "@/lib/androidBeta";
 import JsonLd from "@/components/JsonLd";
 import { siteJsonLd } from "@/lib/siteJsonLd";
 
@@ -70,7 +71,7 @@ export const metadata: Metadata = {
     description: "Preview freely. Support directly. Create endlessly.",
     images: [
       {
-        url: "/images/og-image.png",
+        url: "/images/og-card.png",
         width: 1200,
         height: 630,
         alt: "MELORI MUSIC",
@@ -82,7 +83,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "MELORI MUSIC",
     description: "Preview freely. Support directly. Create endlessly.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 
@@ -101,11 +102,13 @@ export default function RootLayout({
           name="impact-site-verification"
           {...({ value: "542b2cac-ff57-49fd-a8f9-daacddc8c54f" } as Record<string, string>)}
         />
+        {/* Every photo and cover starts here: open the connection early. */}
+        <link rel="preconnect" href="https://ouvovhwizsuhjxxmccex.supabase.co" />
         {/* Who Melori is, for search engines and voice assistants. */}
         <JsonLd data={siteJsonLd()} />
       </head>
       <body className="font-sans bg-brand-background text-text-primary min-h-screen flex flex-col overflow-x-hidden">
-        <script dangerouslySetInnerHTML={{ __html: NATIVE_BOOTSTRAP }} />
+        <script dangerouslySetInnerHTML={{ __html: NATIVE_BOOTSTRAP + ANDROID_STRIP_BOOTSTRAP }} />
         <NativeAppProvider>
           <PlayerProvider>
             {/* Native-only: catches the OAuth deep link back from the system

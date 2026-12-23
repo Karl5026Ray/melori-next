@@ -1,3 +1,14 @@
+# 25-point site audit + repair (Karl, 23 Dec 2026)
+
+- [x] Baseline: crawl of 175 pages, Lighthouse phone runs on 10 pages, phone + desktop screenshots
+- [x] Resize Melori-hosted pictures (`src/lib/img.ts`); logo 645 KB -> 17 KB; WOE preview loads on demand
+- [x] Artists, albums, /karlray, /gallery cached again (were `no-store`, the iOS in-app browser bug)
+- [x] Real 404 for addresses that don't exist (`src/lib/appSegments.ts`); www.melori.org -> melori.org
+- [x] Page tags: canonicals, unique titles, description lengths, real 1200x630 share card
+- [x] Phone front page: header on one line, photo above the radio card, music button no longer covers play
+- [x] Contrast, button names, gallery preview of 8, faces first on /artists, no jump from the Android strip
+- [ ] Deploy, re-run the same measurements, score
+
 # My Artists: one sign-in for every artist, 22 Dec 2026 (feat/my-artists)
 
 Trigger: Karl, "because my artists are ai, I need an easier way to edit their pages and

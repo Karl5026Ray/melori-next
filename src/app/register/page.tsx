@@ -258,7 +258,7 @@ function RegisterInner() {
             Sign In
           </Link>
         </p>
-        <p className="text-center text-xs text-[#666] mt-2">
+        <p className="text-center text-xs text-[#999] mt-2">
           <Link href="/forgot-password" className="hover:text-[#c9a96e] hover:underline">
             Forgot your password?
           </Link>
@@ -271,7 +271,13 @@ function RegisterInner() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
+    <Suspense
+      fallback={
+        <div className="grid min-h-screen place-items-center bg-[#0a0a0a] text-white">
+          <h1 className="text-3xl font-bold">Create your account</h1>
+        </div>
+      }
+    >
       <RegisterInner />
     </Suspense>
   );

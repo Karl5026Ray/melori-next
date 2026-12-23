@@ -121,6 +121,8 @@ const nextConfig = {
     tsconfigPath: process.env.NEXT_E2E_TSCONFIG || "tsconfig.json",
   },
   reactStrictMode: true,
+  // Don't advertise the framework to scanners.
+  poweredByHeader: false,
   // Studio photo galleries accept raw phone-camera JPEGs (iPhone/Canon
   // Camera Connect commonly produce 3-12 MB per shot). The App Router
   // default request body is 4.5 MB which returned 413 on any richly-
@@ -150,10 +152,26 @@ const nextConfig = {
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'ouvovhwizsuhjxxmccex.supabase.co' },
+      // Karl's own Higgsfield pictures only (the front-door cards), not the host.
+      {
+        protocol: 'https',
+        hostname: 'd8j0ntlcm91z4.cloudfront.net',
+        pathname: '/user_3C824MA2Eop0x7WxaEvQsGgjPws/**',
+      },
     ],
+    // Uploads get a new timestamped name each time, so a resized copy never goes
+    // stale. Files that ARE swapped in place skip the resizer (src/lib/img.ts).
+    minimumCacheTTL: 2678400,
   },
   async headers() {
     return [
+      {
+        // Logos, covers and icons in /public were re-checked on every page view.
+        source: "/:dir(logo|images|icons|radio|audio|video)/:path+",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
       {
         // Apply to every route including API handlers.
         source: "/:path*",
@@ -222,6 +240,13 @@ const nextConfig = {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.melorimusic.org' }],
         destination: 'https://melorimusic.org/:path*',
+        permanent: true,
+      },
+      // Same idea for the front door: www.melori.org served a second copy.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.melori.org' }],
+        destination: 'https://melori.org/:path*',
         permanent: true,
       },
 

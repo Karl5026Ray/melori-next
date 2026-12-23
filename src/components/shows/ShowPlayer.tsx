@@ -10,6 +10,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, Pause, Play, Share2 } from "lucide-react";
+import { imgProps } from "@/lib/img";
 import type { PublicShow } from "@/lib/showsShared";
 import { formatShowLength } from "@/lib/showsShared";
 import { usePlayer } from "@/components/player/PlayerProvider";
@@ -166,10 +167,10 @@ export default function ShowPlayer({
     return (
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3" data-testid="door-show">
         <div className="flex items-center gap-3">
-          <Link href={href} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/5">
+          <Link href={href} aria-label={`Open ${show.name}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/5">
             {show.coverUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={show.coverUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img {...imgProps(show.coverUrl, "64px")} width={64} height={64} alt="" className="h-full w-full object-cover" loading="lazy" />
             )}
           </Link>
           <div className="min-w-0 flex-1">

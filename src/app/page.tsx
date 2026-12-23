@@ -53,13 +53,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "MELORI MUSIC — Independent Music Platform",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "MELORI MUSIC — Independent Music Platform",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

@@ -76,7 +76,8 @@ check(/type\.is\.null,type\.neq\.show/.test(server), "the track count keeps unty
   // Penthouse-arrival clip (Karl, 6 Dec 2026): on the book page and as a
   // silent preview on the homepage card. Files ship with the site.
   check(!!woe?.clip && fs.existsSync(path.join(root, "public", woe.clip.src)) && fs.existsSync(path.join(root, "public", woe.clip.poster)), "the WOE clip and poster ship with the site");
-  check(/woeBook\.clip/.test(page) && /muted/.test(page), "the homepage WOE card plays the clip muted");
+  const lazyVideo = fs.readFileSync(path.join(root, "src/components/door/LazyVideo.tsx"), "utf8");
+  check(/woeBook\.clip/.test(page) && /<LazyVideo/.test(page) && /\n\s+muted\n/.test(lazyVideo), "the homepage WOE card plays the clip muted");
   // Both WOE covers sit under the clip in the same card (Karl, 6 Dec 2026).
   check(/data-testid="woe-card-covers"/.test(page) && page.indexOf("woe-clip-preview") < page.indexOf("woe-card-covers"), "WOE covers sit under the clip in the card");
   check(BOOK_SERIES.find((s) => s.id === "woe")!.books.length === 2, "the WOE series has both editions for the card");

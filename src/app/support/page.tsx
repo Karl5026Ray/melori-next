@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/support" },
   title: "Support",
-  description: "Help and contact information for MELORI Music.",
+  description: 
+    "Need help with Melori? Answers on signing in, what it costs and deleting your account, plus the email address to reach us directly.",
 };
 
 const faqs = [

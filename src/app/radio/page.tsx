@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import FeatureTeaser from "@/components/marketing/FeatureTeaser";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/radio" },
   title: "Radio — the non-stop Melori mix",
   description:
     "Melori Radio plays the catalog end to end — independent artists, no ads, nothing to buy. Free to every member.",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
     title: "Radio — the non-stop Melori mix",
     description:
       "A continuous mix of the Melori catalog. Independent artists, no ads. Free to every member.",
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

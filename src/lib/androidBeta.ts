@@ -208,6 +208,14 @@ export function shouldShowAndroidBetaBanner(opts: {
   return isAndroidWebUserAgent(opts.userAgent);
 }
 
+/**
+ * Runs in <body> before first paint: turns the strip on for an Android web
+ * visitor so it is there from the first frame instead of dropping in after
+ * the scripts load. Same rules as shouldShowAndroidBetaBanner plus the
+ * melori.org and already-installed checks; the component confirms after mount.
+ */
+export const ANDROID_STRIP_BOOTSTRAP = `try{var u=navigator.userAgent,p=location.pathname,d=0;try{d=localStorage.getItem(${JSON.stringify(BANNER_DISMISS_KEY)})==="1"}catch(e){}if(/Android/i.test(u)&&!${JSON.stringify(NATIVE_MARKERS)}.some(function(m){return u.indexOf(m)>-1})&&document.documentElement.dataset.nativeApp!=="1"&&!d&&!/^\\/android(\\/|$)|^\\/admin/.test(p)&&!/^(www\\.)?melori\\.org$/i.test(location.hostname)&&!matchMedia("(display-mode: standalone)").matches)document.documentElement.setAttribute("data-android-strip","")}catch(e){}`;
+
 // ---------------------------------------------------------------------------
 // Emails. Plain, short, and the same look as the rest of src/lib/email.ts.
 

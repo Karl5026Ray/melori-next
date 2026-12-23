@@ -7,9 +7,10 @@ const description =
   "Every release from Karl Ray, KAIEL R, Gloria Joy Rivers and The Melori Band, with links to listen on your favorite streaming service.";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/catalog" },
   title: "Song Catalog",
   description,
-  openGraph: { title: "Song Catalog", description, images: ["/images/og-image.png"] },
+  openGraph: { title: "Song Catalog", description, images: ["/images/og-card.png"] },
 };
 
 // Layout follows /books: a heading, jump links to each group, then the groups.

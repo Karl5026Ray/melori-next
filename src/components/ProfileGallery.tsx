@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { imgProps } from "@/lib/img";
 import ReportButton from "@/components/social/ReportButton";
 
 // Public "Photos" section rendered on artist pages and social profiles.
@@ -8,23 +9,33 @@ import ReportButton from "@/components/social/ReportButton";
 // responsive grid with a simple tap-to-enlarge lightbox. Renders nothing when
 // the profile has no photos, so callers can drop it in unconditionally.
 
-type Photo = {
+export type GalleryPhoto = {
   id: string;
   image_url: string;
   media_type?: "photo" | "video";
   sort_order: number;
 };
 
+const PREVIEW_COUNT = 8;
+
 export default function ProfileGallery({
   profileId,
   heading = "Photos",
   className = "",
+  initialPhotos,
+  name,
 }: {
   profileId: string | null | undefined;
   heading?: string;
   className?: string;
+  /** Rendered with the page, so the grid doesn't push everything down when it
+   *  arrives. The browser still re-reads it (a blocked pair gets an empty list). */
+  initialPhotos?: GalleryPhoto[];
+  /** Whose photos: used for the picture descriptions. */
+  name?: string;
 }) {
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [photos, setPhotos] = useState<GalleryPhoto[]>(initialPhotos ?? []);
+  const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -39,7 +50,7 @@ export default function ProfileGallery({
           cache: "no-store",
         });
         if (!res.ok) return;
-        const { photos: rows } = (await res.json()) as { photos: Photo[] };
+        const { photos: rows } = (await res.json()) as { photos: GalleryPhoto[] };
         if (!cancelled) setPhotos(Array.isArray(rows) ? rows : []);
       } catch {
         /* ignore — section simply stays hidden */
@@ -52,11 +63,15 @@ export default function ProfileGallery({
 
   if (!profileId || photos.length === 0) return null;
 
+  // Two rows on a phone and a laptop, so a big gallery never buries the music.
+  const shown = showAll ? photos : photos.slice(0, PREVIEW_COUNT);
+  const describe = (i: number) => `${name ? `${name}, photo` : "Photo"} ${i + 1}`;
+
   return (
     <section className={className}>
       <h2 className="mb-4 text-2xl font-bold">{heading}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {photos.map((p) => (
+        {shown.map((p, i) => (
           <div
             key={p.id}
             className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-white/10 bg-white/5"
@@ -72,6 +87,7 @@ export default function ProfileGallery({
             <button
               type="button"
               onClick={() => setActive(p.image_url)}
+              aria-label={`Open ${describe(i)}${p.media_type === "video" ? " (video)" : ""}`}
               className="h-full w-full"
             >
             {p.media_type === "video" ? (
@@ -92,9 +108,10 @@ export default function ProfileGallery({
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={p.image_url}
-                alt=""
+                {...imgProps(p.image_url, "(max-width: 640px) 45vw, 280px")}
+                alt={describe(i)}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover transition group-hover:scale-105"
               />
             )}
@@ -102,6 +119,15 @@ export default function ProfileGallery({
           </div>
         ))}
       </div>
+      {photos.length > shown.length && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="mt-4 w-full rounded-xl border border-brand-border px-4 py-3 text-sm font-semibold text-text-primary hover:border-brand-primary"
+        >
+          See all {photos.length} photos
+        </button>
+      )}
 
       {active && (
         <div
@@ -122,8 +148,8 @@ export default function ProfileGallery({
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={active}
-              alt=""
+              {...imgProps(active, "92vw")}
+              alt="Photo, full size"
               onClick={(e) => e.stopPropagation()}
               className="h-auto max-h-[90vh] w-auto max-w-[92vw] rounded-2xl object-contain"
             />

@@ -9,6 +9,7 @@ const description =
   "The Melori Band picture books, the Without The Blacks history series, the Say It Out Loud teen series, Right Before My Song, Denny: Never Give Up, Hikari Discovers, and WOE.";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/books" },
   title: "Books",
   description,
   // Link preview shows all ten Melori Band covers (Karl, 29 Nov 2026), so every

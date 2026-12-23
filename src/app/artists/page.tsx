@@ -2,29 +2,40 @@ import type { Metadata } from "next";
 import ArtistCard from "@/components/ArtistCard";
 import { getArtists } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+// ISR, not force-dynamic: a dynamic page is stamped `no-store`, which iOS
+// in-app browsers throw away ("This page couldn't load", issue #280). Reads go
+// through getSupabaseCatalogReader, so changes show within a minute.
+export const revalidate = 60;
 
 const description =
-  "Discover the independent artists releasing music on MELORI Music.";
+  
+  "Meet the independent artists on Melori: R&B, soul, gospel, hip-hop and more. See their pages, photos and releases, free.";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/artists" },
   title: "Artists",
   description,
   openGraph: {
     title: "Artists",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Artists",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 
 export default async function ArtistsPage() {
-  const artists = await getArtists().catch(() => []);
+  // Faces first: the page used to open on a wall of blank initials because it
+  // sorted by name alone. Still alphabetical inside each group.
+  const all = await getArtists().catch(() => []);
+  const artists = [
+    ...all.filter((a) => a.avatar_url),
+    ...all.filter((a) => !a.avatar_url),
+  ];
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">

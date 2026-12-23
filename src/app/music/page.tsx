@@ -27,13 +27,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Music Catalog",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Music Catalog",
     description,
-    images: ["/images/og-image.png"],
+    images: ["/images/og-card.png"],
   },
 };
 

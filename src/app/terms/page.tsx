@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service",
-  description: "Terms that govern your use of MELORI Music.",
+  description: 
+    "The rules for using Melori: your account, your uploads and rights, community conduct, live rooms and how to contact us.",
 };
 
 export default function TermsPage() {

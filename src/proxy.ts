@@ -143,6 +143,9 @@ const PUBLIC_EXACT = new Set([
   "/radio",
   "/register",
   "/reset-password",
+  // Second Sense (2026-12-25): the free song checker (static page, rewritten in
+  // next.config.js). Public so shared links bring new artists in.
+  "/second-sense",
   // Share & Feedback (2026-12-03): reached from shared links by people with
   // no account. Its comments box posts to the public /api/feedback.
   "/share",

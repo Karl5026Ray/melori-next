@@ -44,6 +44,7 @@ const PUBLIC: [string, string][] = [
   ["/karlray", "Karl's link-in-bio page — every social bio points here"],
   ["/karlray/morocco", "Karl's Morocco trip updates — linked from his trip support page"],
   ["/morocco", "the Morocco trip support page — shared with people who have no account"],
+  ["/second-sense", "the free song checker — shared links bring new artists in"],
   ["/links", "Karl's channel links — the link on his Facebook profile"],
   ["/app", "the app link on flyers and QR codes"],
 

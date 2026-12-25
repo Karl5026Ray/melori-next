@@ -42,6 +42,7 @@ export const APP_SEGMENTS: ReadonlySet<string> = new Set([
   "register",
   "reset-password",
   "search",
+  "second-sense",
   "settings",
   "share",
   "shows",

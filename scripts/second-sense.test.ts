@@ -11,6 +11,7 @@
 // Run:  npx tsx scripts/second-sense.test.ts
 
 import { readFileSync } from "node:fs";
+import { summarizeNames, validateName } from "@/lib/secondSenseNames";
 
 let checks = 0;
 let failures = 0;
@@ -46,7 +47,21 @@ const chopped = song(45, 0.001);
 expect(analyze(chopped, chopped).end.cut > -40, "a file that ends mid-note is flagged as cut off");
 
 expect(html.includes("new Worker('/second-sense-dsp.js')"), "worker is a same-origin file (CSP has no blob: workers)");
-expect(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(html + dsp), "no network calls: audio stays on the device");
+const calls = (html + dsp).match(/\bfetch\([^)]*\)/g) ?? [];
+expect(calls.length === 1 && calls[0].includes("/api/second-sense/names?q=") && !/XMLHttpRequest|sendBeacon|WebSocket/.test(html + dsp), "the only network call is the song-name lookup: audio and lyrics stay on the device");
+
+const apple = [
+  { trackName: "Portrait", artistName: "A", releaseDate: "2019-01-01T00:00:00Z", trackViewUrl: "https://music.apple.com/us/x" },
+  { trackName: "Portrait (feat. C)", artistName: "B", releaseDate: "2020-01-01T00:00:00Z", trackViewUrl: "javascript:alert(1)" },
+  { trackName: "Portrait", artistName: "a" },
+  { trackName: "Portrait of Love", artistName: "D" },
+  { artistName: "no title" },
+];
+const names = summarizeNames("portrait!", apple);
+expect(names.exactCount === 2 && names.similar.length === 1, "same name counted once per artist, near matches kept apart");
+expect(names.exact[1].url === "", "only Apple links survive");
+expect(summarizeNames("x", null).exactCount === 0, "a bad answer from Apple is an empty list, not a crash");
+expect(validateName("  ") === null && validateName("!!!") === null && validateName("Hold Me") === "Hold Me", "empty names are refused");
 expect(!/claude/i.test(html), "no Claude account wording on the public page");
 expect(readFileSync("next.config.js", "utf8").includes('destination: "/second-sense.html"'), "/second-sense is routed");
 

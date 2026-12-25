@@ -105,7 +105,8 @@ html,body{height:100%;height:100dvh}body{display:flex;flex-direction:column;over
 <div class="page"><style>
 .note{border-radius:14px;padding:15px 16px;margin:0 0 12px;background:var(--up);border:1px solid var(--line)}.note h3{margin:0 0 6px;font-size:20px;line-height:1.2}.note p{margin:0 0 8px}.note ol,.note ul{margin:0;padding-left:22px}.note li{margin:4px 0}
 .note.first{background:linear-gradient(#f0d98d,#c9a84c);color:#14100a;border:0}.note small{display:block;font-weight:600;margin-bottom:2px}.note.first small{color:#3b2a0c}
-#ask{width:100%;min-height:58px;font-weight:700;font-size:18px;border:0;color:#14100a;background:linear-gradient(#f0d98d,#c9a84c 55%,#b8923a);box-shadow:inset 0 1px 0 #fff9,0 5px 0 #76551a;margin:4px 0 14px}#ask:disabled{opacity:.75}#notes .map{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;margin:6px 0 12px}
+#who{margin-top:14px}.who{list-style:none;padding:0!important}.who li{display:grid;grid-template-columns:1fr;padding:8px 0;border-top:1px solid var(--line)}.who span{color:var(--dim)}
+#ask,.big{width:100%;min-height:58px;font-weight:700;font-size:18px;border:0;color:#14100a;background:linear-gradient(#f0d98d,#c9a84c 55%,#b8923a);box-shadow:inset 0 1px 0 #fff9,0 5px 0 #76551a;margin:4px 0 14px}#ask:disabled,.big:disabled{opacity:.75}#notes .map{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;margin:6px 0 12px}
 </style><section class="band"><div class="in" style="max-width:720px"><h2 id="notesT" style="font-size:30px">Producer notes</h2><div id="notes"></div><button id="ask" hidden>Write my full producer notes</button><p id="askN" class="dim" role="status"></p></div></section></div>
 <div class="page"><section class="band"><div class="in">
 <div style="max-width:520px"><h2 style="font-size:30px">Mood check</h2><svg id="map" viewBox="0 0 360 360" role="img" aria-label="Mood map"></svg><p id="mood" style="margin-top:12px"></p></div>
@@ -219,10 +220,17 @@ add(a.fade>=1.5,a.fade>=1.5?'Room to breathe':'No time to sink in',`About ${a.fa
 add(mx>=a.dur*.5,mx>=a.dur*.5?'Builds toward the end':'Peaks too early',`The biggest moment is at ${mmss(mx)} of ${mmss(a.dur)}.${mx>=a.dur*.5?'':' People tend to remember the peak and the end, so give the last chorus something extra.'}`);
 if(ls.length>3){const l=lyrics(t),e=ls.slice(-3),hk=l&&l.hook?norm(l.hook[0]):'',ok=(x&&e.some(q=>has(q,x)))||(hk&&e.some(q=>norm(q)===hk));add(!!ok,ok?'Last words carry the song':'Last words drift away',`They hear “${esc(ls[ls.length-1])}” last.${ok?'':' Try closing on the song name or the hook.'}`)}
 return o}
+/* only the song NAME leaves the device here, and only when asked */
+const lookup=async n=>{const a=await fetch('/api/second-sense/names?q='+encodeURIComponent(n)),j=await a.json().catch(()=>({}));if(!a.ok)throw Error(j.error||'');return j};
+$('find').addEventListener('click',async e=>{if(e.target.id!=='who')return;const b=e.target,n=$('title').value.trim(),R=$('whoR');b.disabled=true;b.textContent='Looking…';R.textContent='';
+try{const d=await lookup(n);if($('title').value.trim()!==n)return;const row=x=>{const w=mk('li');w.append(mk('strong',x.artist),mk('span',x.title+(x.year?', '+x.year:'')));return w},c=d.exactCount,box=mk('div');box.className='note';
+box.append(mk('small','On Apple Music'),mk('h3',!c?'No exact match found':c===1?'1 other song has this name':`${c}${d.more?' or more':''} songs have this name`),mk('p',!c?'That name looks open. Check one or two of the places below before you commit.':c<6?'You can share it, but make sure your artist name is always next to it.':'It is crowded. You would be hard to find by name alone. Try adding a word that is yours.'));
+if(d.exact.length){const u=mk('ul');u.className='who';u.append(...d.exact.map(row));box.append(u)}if(d.similar.length){const u=mk('ul');u.className='who';u.append(...d.similar.map(row));box.append(mk('p','Close to it:'),u)}R.append(box);b.textContent='Look again'}
+catch(x){R.append(mk('p',x.message||'The name search is not answering right now. Try again in a minute.'));b.textContent='Try again'}b.disabled=false});
 function extra(){const n=$('title').value.trim(),t=$('lyrics').value,q=encodeURIComponent(n),hd=(c,a,b)=>{const k=c.filter(x=>!x.ok).length;return k?`${a}: ${k} thing${k>1?'s':''} to look at`:b};
 if(n){const c=nameChecks(n,t);$('nameT').textContent=hd(c,'Song name','The name works');$('nameC').innerHTML=rows(c);
-$('find').innerHTML=`<p style="margin-top:14px">See who already uses “${esc(n)}”:</p><div class="find">${[['Spotify','https://open.spotify.com/search/'+q+'/tracks'],['YouTube','https://www.youtube.com/results?search_query='+encodeURIComponent(n+' song')],['Apple Music','https://music.apple.com/us/search?term='+q],['Google','https://www.google.com/search?q='+encodeURIComponent('"'+n+'" song')]].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div><small>Sharing a name with another song is common. The problem is getting buried under a bigger one.</small>`}
-else{$('nameT').textContent='Song name';$('nameC').innerHTML='';$('find').innerHTML='<p class="dim">Type a song name on the Lyrics page to check it.</p>'}
+if($('find').dataset.n!==n){$('find').dataset.n=n;$('find').innerHTML=(lookup?`<button id="who" class="big">See who already has this name</button><div id="whoR" role="status"></div>`:'')+`<p style="margin-top:14px;font-weight:600">${lookup?'Search other places':'See who already uses “'+esc(n)+'”'}</p><div class="find">${[['Spotify','https://open.spotify.com/search/'+q+'/tracks'],['YouTube','https://www.youtube.com/results?search_query='+encodeURIComponent(n+' song')],['Apple Music','https://music.apple.com/us/search?term='+q],['Google','https://www.google.com/search?q='+encodeURIComponent('"'+n+'" song')]].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]} <span aria-hidden="true">↗</span></a>`).join('')}</div><small>These open outside Second Sense. Your song and this page will be right here when you come back.</small>`}}
+else{$('nameT').textContent='Song name';$('nameC').innerHTML='';$('find').dataset.n='';$('find').innerHTML='<p class="dim">Type a song name on the Lyrics page to check it.</p>'}
 if(cur.a.end){const c=endChecks(cur.a,n,t);$('endT').textContent=hd(c,'Ending','The ending resonates');$('endC').innerHTML=rows(c)}else{$('endT').textContent='Ending';$('endC').innerHTML='<li style="display:block">Load this song again to check how its ending resonates.</li>'}}
 let pick=0;
 function build(){const a=cur.a,S=a.segs;if(!S||!S.length){$('flowT').textContent='Song flow';$('bar').innerHTML='';$('segs').innerHTML=`<p>${S?'This track is too short to map.':'This song was checked before the flow check existed. Load the file again to map it.'}</p>`;$('flow').innerHTML='';return}
@@ -275,7 +283,7 @@ function list(){$('list').innerHTML=saved.length?saved.map((s,i)=>{const f=feel(
 function run(L,R){return new Promise((ok,no)=>{let w;const main=()=>setTimeout(()=>{try{ok(analyze(L,R))}catch(e){no(e)}},50);try{w=new Worker('/second-sense-dsp.js')}catch{return main()}w.onmessage=e=>{if('t'in e.data)return stage(e.data.t);w.terminate();ok(e.data)};w.onerror=()=>{w.terminate();main()};w.postMessage([L,R])})}
 const STEPS=['Song','Feel','Lyrics','Verdict','Producer notes','Mood check','Song flow','Name and ending','My songs'],LAST=STEPS.length-1,P=$('pager');let at=0;
 $('dots').innerHTML=STEPS.map((x,i)=>`<button data-i="${i}" aria-label="${x}"><i></i></button>`).join('');
-function mark(i){at=i;[...$('dots').children].forEach((b,j)=>j===at?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('where').textContent=STEPS[at];
+function mark(i){at=i;try{if(cur&&!cur.ex)localStorage.setItem('place',JSON.stringify({i,n:cur.name,t:Date.now()}))}catch{}[...$('dots').children].forEach((b,j)=>j===at?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('where').textContent=STEPS[at];
 $('back').hidden=$('top').hidden=!at;$('copy').hidden=at<3;$('next').textContent=at===2?'See results':at===LAST?'New':'Next';$('next').className=at<3?'go':''}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function go(i,now){i=Math.max(0,Math.min(LAST,i));P.children[i].scrollTop=0;P.scrollTo({left:i*P.clientWidth,behavior:now||calm.matches||Math.abs(i-at)>1?'instant':'smooth'});mark(i);aim=i;clearTimeout(aT);aT=setTimeout(()=>aim=-1,700)}
@@ -361,7 +369,8 @@ function queue(){if(!store2||cur.ex)return;clearTimeout(sv);sv=setTimeout(save,1
 async function save(){if(busy)return queue();if(!store2||cur.ex)return;const c=cur,d={name:c.name,title:c.title||'',target:$('target').value,shape:$('form').value,lyrics:(c.t||'').slice(0,20000),report:report(),notes:JSON.stringify(c.notes||null),reading:JSON.stringify(c.a),checked:Date.now()},key=JSON.stringify({...d,checked:0});if(sent[c.name]===key)return;
 busy=true;try{await store2.doc('reports/'+sid(c.name)).set(d);sent[c.name]=key;$('sync').textContent='Results saved.'}catch{$('sync').textContent='Results are saved in this browser only.'}busy=false}
 
-cur=saved[0]||sample;if(cur.t)$('lyrics').value=cur.t;if(!cur.ex)$('title').value=cur.title??clean(cur.name);list();render();go(0,1);const ro=new ResizeObserver(draw);ro.observe($('curve'));
+cur=saved[0]||sample;if(cur.t)$('lyrics').value=cur.t;if(!cur.ex)$('title').value=cur.title??clean(cur.name);list();render();let back=0;try{const w=JSON.parse(localStorage.getItem('place')||'null'),c=w&&saved.find(x=>x.name===w.n);if(c&&Date.now()-w.t<72e5){back=w.i;if(cur!==c){cur=c;$('lyrics').value=c.t||'';$('title').value=c.title??clean(c.name);render()}}}catch{}
+go(back,1);const ro=new ResizeObserver(draw);ro.observe($('curve'));
 }</script>
 
 </body></html>

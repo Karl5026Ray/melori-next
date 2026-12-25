@@ -8,6 +8,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
+import { registerHrefForCurrentPage } from "@/lib/authReturn";
+import { hasSessionCookie } from "@/lib/authStorageKey";
 import { authHeaders } from "@/lib/authClient";
 import { supabase } from "@/lib/supabase";
 import { maybeRequestReview } from "@/lib/appReview";
@@ -283,6 +286,7 @@ export default function PlayerProvider({
   // seeking, pausing/resuming and re-renders within one listen do not.
   const countedRef = useRef<Set<string>>(new Set());
 
+  const router = useRouter();
   const [current, setCurrent] = useState<PlayerTrack | null>(null);
   const [queue, setQueue] = useState<PlayerTrack[]>([]);
   const [index, setIndex] = useState(0);
@@ -740,6 +744,19 @@ export default function PlayerProvider({
           loadedIdRef.current = null;
           setError("Sign in free to listen.");
           setIsPlaying(false);
+          // Most pages have nowhere to show that message (the transport bar is
+          // members-only), so a stranger's tap on "Play free" did nothing at
+          // all. Take them to the free sign-up and bring them back here after.
+          // Never from radio, which can start without a tap, and never for a
+          // member whose session is only stale.
+          if (
+            shouldPlay &&
+            !radioModeRef.current &&
+            selectionGenRef.current === gen &&
+            !hasSessionCookie(document.cookie)
+          ) {
+            router.push(registerHrefForCurrentPage());
+          }
         } else if (radioModeRef.current) {
           // The radio must not die on one bad track — roll past it, unless the
           // whole rotation turns out to be unplayable.
@@ -763,7 +780,7 @@ export default function PlayerProvider({
         setIsLoading(false);
       }
     },
-    [volume, applyVolume],
+    [volume, applyVolume, router],
   );
 
   const activateIndex = useCallback(

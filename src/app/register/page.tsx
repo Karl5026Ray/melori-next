@@ -254,7 +254,10 @@ function RegisterInner() {
 
         <p className="text-center text-sm text-[#888] mt-6">
           Already have an account?{" "}
-          <Link href="/social/auth" className="text-[#c9a96e] hover:underline font-medium">
+          <Link
+            href={params.get("next") ? `/social/auth?next=${encodeURIComponent(next)}` : "/social/auth"}
+            className="text-[#c9a96e] hover:underline font-medium"
+          >
             Sign In
           </Link>
         </p>

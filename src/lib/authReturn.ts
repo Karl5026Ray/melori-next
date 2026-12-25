@@ -21,6 +21,11 @@ export function authReturnPath(): string {
   return `${pathname}${search}` || "/social";
 }
 
+/** The free sign-up URL that returns to the current page once they have an account. */
+export function registerHrefForCurrentPage(): string {
+  return `/register?next=${encodeURIComponent(authReturnPath())}`;
+}
+
 /** Convenience: the full sign-in URL that returns to the current page. */
 export function authHrefForCurrentPage(): string {
   return `/social/auth?next=${encodeURIComponent(authReturnPath())}`;

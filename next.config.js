@@ -214,7 +214,12 @@ const nextConfig = {
   // public/morocco.html and is served at /morocco. Local file only, never
   // another server (see the note at the top of this file).
   async rewrites() {
-    return [{ source: "/morocco", destination: "/morocco.html" }];
+    return [
+      { source: "/morocco", destination: "/morocco.html" },
+      // Second Sense (2026-12-25): Karl's free song checker. One self-contained
+      // page; the audio is measured on the visitor's device and never uploaded.
+      { source: "/second-sense", destination: "/second-sense.html" },
+    ];
   },
   async redirects() {
     return [

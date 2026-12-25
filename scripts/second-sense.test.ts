@@ -60,6 +60,8 @@ const apple = [
 const names = summarizeNames("portrait!", apple);
 expect(names.exactCount === 2 && names.similar.length === 1, "same name counted once per artist, near matches kept apart");
 expect(names.exact[1].url === "", "only Apple links survive");
+expect(names.exact[0].url === "https://music.apple.com/us/x" && html.includes("l.href=x.url"), "a match links straight to that song");
+expect(html.includes(">Search ${x[0]} ") && html.includes("These open search pages, not specific songs"), "search links are labelled as searches");
 expect(summarizeNames("x", null).exactCount === 0, "a bad answer from Apple is an empty list, not a crash");
 expect(validateName("  ") === null && validateName("!!!") === null && validateName("Hold Me") === "Hold Me", "empty names are refused");
 expect(!/claude/i.test(html), "no Claude account wording on the public page");

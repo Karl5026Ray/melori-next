@@ -157,7 +157,6 @@ export async function POST(req: Request) {
   });
 
   // Instant UI: bust caches so the track appears immediately on public pages.
-  // (Client feeds using useRealtime<'tracks'> will also receive the INSERT event.)
   revalidateTag(`artist-${artist.id}`, "max");
   // Public catalog reads on / and /music are cached for 60s; drop that entry now
   // so a newly published track shows up immediately.

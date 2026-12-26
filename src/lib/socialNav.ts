@@ -33,6 +33,17 @@ export const TALENT_NAV_ITEM: SocialNavItem = {
   href: "/social/talent",
 };
 
+/**
+ * Second Sense — the free song checker (Karl, 26 Dec 2026). It sits outside the
+ * four-item Social group. The page is a static file (public/second-sense.html)
+ * behind a rewrite, not an app route, so link to it with a plain <a>: a
+ * client-side <Link> would first try to fetch it as a React page.
+ */
+export const SECOND_SENSE_NAV_ITEM: SocialNavItem = {
+  label: "Second Sense",
+  href: "/second-sense",
+};
+
 /** Melori Mirror — the For-you feed, its own destination outside the Social group. */
 export const MIRROR_NAV_ITEM: SocialNavItem = {
   label: "Melori Mirror",

@@ -9,7 +9,6 @@ import SonicCleanStudio from "./components/mastering/SonicCleanStudio";
 import TrackList from "./components/TrackList";
 import ReleaseScheduler from "./components/ReleaseScheduler";
 import ProfilePhotoUploader from "./components/ProfilePhotoUploader";
-import SuperfansPanel from "./components/SuperfansPanel";
 import { authFetch } from "@/lib/authClient";
 import { supabase } from "@/lib/supabase";
 import { SECOND_SENSE_NAV_ITEM } from "@/lib/socialNav";
@@ -20,7 +19,6 @@ type Tab =
   | "tracks"
   | "sonicclean"
   | "secondsense"
-  | "superfans"
   | "schedule"
   | "profile";
 
@@ -156,7 +154,6 @@ export default function StudioPage() {
     { id: "tracks", label: "My Tracks", icon: "🎵" },
     { id: "sonicclean", label: "Sonicclean", icon: "🎚️" },
     { id: "secondsense", label: SECOND_SENSE_NAV_ITEM.label, icon: "👂" },
-    { id: "superfans", label: "Superfans", icon: "⭐" },
     { id: "schedule", label: "Schedule", icon: "📅" },
     { id: "profile", label: "Profile", icon: "🖼️" },
   ];
@@ -260,7 +257,6 @@ export default function StudioPage() {
             className="-mx-6 block h-[78dvh] min-h-[560px] w-[calc(100%+3rem)] border-y border-white/10 bg-[#0a0a0a] sm:mx-0 sm:w-full sm:rounded-2xl sm:border"
           />
         )}
-        {activeTab === "superfans" && <SuperfansPanel />}
         {activeTab === "schedule" && <ReleaseScheduler />}
         {activeTab === "profile" && (
       <div className="space-y-8 max-w-xl">

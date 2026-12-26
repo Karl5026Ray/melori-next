@@ -149,11 +149,13 @@ async function main() {
     bad(`POST /api/android-beta threw ${(err as Error).message}`);
   }
 
-  console.log("\nRemoved public superfans surface:");
+  console.log("\nRemoved superfans surfaces:");
   const root = path.resolve(__dirname, "..");
   const removed = [
     "src/app/api/artists/[slug]/superfans/route.ts",
     "src/components/SuperfanButton.tsx",
+    "src/app/api/artist/superfans/route.ts",
+    "src/app/studio/components/SuperfansPanel.tsx",
   ];
   for (const rel of removed) {
     if (fs.existsSync(path.join(root, rel))) bad(`${rel} should not exist`);

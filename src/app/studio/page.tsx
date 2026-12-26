@@ -12,12 +12,14 @@ import ProfilePhotoUploader from "./components/ProfilePhotoUploader";
 import SuperfansPanel from "./components/SuperfansPanel";
 import { authFetch } from "@/lib/authClient";
 import { supabase } from "@/lib/supabase";
+import { SECOND_SENSE_NAV_ITEM } from "@/lib/socialNav";
 
 type Tab =
   | "upload"
   | "video"
   | "tracks"
   | "sonicclean"
+  | "secondsense"
   | "superfans"
   | "schedule"
   | "profile";
@@ -153,6 +155,7 @@ export default function StudioPage() {
     { id: "video", label: "Video", icon: "🎬" },
     { id: "tracks", label: "My Tracks", icon: "🎵" },
     { id: "sonicclean", label: "Sonicclean", icon: "🎚️" },
+    { id: "secondsense", label: SECOND_SENSE_NAV_ITEM.label, icon: "👂" },
     { id: "superfans", label: "Superfans", icon: "⭐" },
     { id: "schedule", label: "Schedule", icon: "📅" },
     { id: "profile", label: "Profile", icon: "🖼️" },
@@ -247,6 +250,16 @@ export default function StudioPage() {
         )}
         {activeTab === "tracks" && <TrackList />}
         {activeTab === "sonicclean" && <SonicCleanStudio artistName={artistName} />}
+        {/* Second Sense, the song checker, beside Sonicclean (Karl, 26 Dec
+            2026). The page is a self-contained static app that fills its own
+            window, so it is framed here instead of being copied. */}
+        {activeTab === "secondsense" && (
+          <iframe
+            src={SECOND_SENSE_NAV_ITEM.href}
+            title="Second Sense song checker"
+            className="-mx-6 block h-[78dvh] min-h-[560px] w-[calc(100%+3rem)] border-y border-white/10 bg-[#0a0a0a] sm:mx-0 sm:w-full sm:rounded-2xl sm:border"
+          />
+        )}
         {activeTab === "superfans" && <SuperfansPanel />}
         {activeTab === "schedule" && <ReleaseScheduler />}
         {activeTab === "profile" && (

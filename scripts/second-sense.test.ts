@@ -64,6 +64,12 @@ expect(names.exact[0].url === "https://music.apple.com/us/x" && html.includes("l
 expect(html.includes(">Search ${x[0]} ") && html.includes("These open search pages, not specific songs"), "search links are labelled as searches");
 expect(summarizeNames("x", null).exactCount === 0, "a bad answer from Apple is an empty list, not a crash");
 expect(validateName("  ") === null && validateName("!!!") === null && validateName("Hold Me") === "Hold Me", "empty names are refused");
+const phoneMenu = readFileSync("src/components/MobileTabBar.tsx", "utf8");
+const topBar = readFileSync("src/components/Header.tsx", "utf8");
+expect(
+  [phoneMenu, topBar].every((f) => /<a\s+href=\{SECOND_SENSE_NAV_ITEM\.href\}/.test(f)),
+  "the phone menu and the desktop bar link to it with a full page load",
+);
 expect(!/claude/i.test(html), "no Claude account wording on the public page");
 expect(readFileSync("next.config.js", "utf8").includes('destination: "/second-sense.html"'), "/second-sense is routed");
 

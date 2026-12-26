@@ -11,6 +11,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { UnreadMessagesBadge } from "@/components/social/messages/UnreadMessagesBadge";
 import {
+  AudioLines,
   Radio,
   RadioTower,
   Video,
@@ -27,7 +28,7 @@ import {
   Drama,
   Share2,
 } from "lucide-react";
-import { CONNECT_NAV_ITEM, MIRROR_NAV_ITEM, TALENT_NAV_ITEM } from "@/lib/socialNav";
+import { CONNECT_NAV_ITEM, MIRROR_NAV_ITEM, SECOND_SENSE_NAV_ITEM, TALENT_NAV_ITEM } from "@/lib/socialNav";
 import { useNativeApp } from "@/hooks/useNativeApp";
 import { isHiddenInNativeApp } from "@/lib/nativeHidden";
 import { KARL_PROFILE_PATH, PORTFOLIO_URL } from "@/lib/karlray";
@@ -508,6 +509,21 @@ export default function MobileTabBar() {
                           {renderTile(signupLink)}
                           {renderTile(karlLink)}
                         </div>
+                        {/* Second Sense, the free song checker (Karl,
+                            2026-12-26). Both tile rows are full at four, so it
+                            is one bar under them. Plain <a>: see
+                            SECOND_SENSE_NAV_ITEM. */}
+                        <a
+                          href={SECOND_SENSE_NAV_ITEM.href}
+                          onClick={() => setLauncherOpen(false)}
+                          className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand-border bg-white/[0.03] px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:border-brand-primary"
+                        >
+                          <AudioLines className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden />
+                          <span>
+                            {SECOND_SENSE_NAV_ITEM.label}
+                            <span className="font-normal text-text-secondary"> · Check your song free</span>
+                          </span>
+                        </a>
                       </>
                     )}
                   </div>

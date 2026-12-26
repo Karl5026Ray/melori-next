@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { signOutThisDevice } from "@/lib/authSession";
-import { MIRROR_NAV_ITEM, SOCIAL_NAV_ITEMS, isSocialNavCurrent } from "@/lib/socialNav";
+import { MIRROR_NAV_ITEM, SECOND_SENSE_NAV_ITEM, SOCIAL_NAV_ITEMS, isSocialNavCurrent } from "@/lib/socialNav";
 import { UnreadMessagesBadge } from "@/components/social/messages/UnreadMessagesBadge";
 import { radioHref } from "@/lib/radioLink";
 
@@ -539,6 +539,15 @@ export default function Header() {
           >
             Radio
           </Link>
+
+          {/* The free song checker: a static page, so a plain <a> (see
+             SECOND_SENSE_NAV_ITEM). Hidden below xl, where it would wrap the sign-in buttons. */}
+          <a
+            href={SECOND_SENSE_NAV_ITEM.href}
+            className="hidden whitespace-nowrap rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:text-brand-primary xl:block"
+          >
+            {SECOND_SENSE_NAV_ITEM.label}
+          </a>
 
           {user && (
             <Link

@@ -70,6 +70,10 @@ expect(
   [phoneMenu, topBar].every((f) => /<a\s+href=\{SECOND_SENSE_NAV_ITEM\.href\}/.test(f)),
   "the phone menu and the desktop bar link to it with a full page load",
 );
+const studio = readFileSync("src/app/studio/page.tsx", "utf8");
+expect(/id: "sonicclean"[^\n]*\n\s*\{ id: "secondsense"/.test(studio), "the Studio lists it right after Sonicclean");
+expect(/activeTab === "secondsense" &&[^]*?<iframe\s+src=\{SECOND_SENSE_NAV_ITEM\.href\}/.test(studio), "the Studio tab opens it");
+expect(html.includes('<a href="/" target="_top"'), "its Melori link leaves the Studio frame");
 expect(!/claude/i.test(html), "no Claude account wording on the public page");
 expect(readFileSync("next.config.js", "utf8").includes('destination: "/second-sense.html"'), "/second-sense is routed");
 

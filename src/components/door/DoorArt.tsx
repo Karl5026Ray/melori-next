@@ -8,10 +8,20 @@ import { DOOR_PHOTOS } from "@/lib/homeDoor";
 // left, and on the right what they see on their phones. Decorative: the card
 // around it already names the room, so none of this is read out.
 
-function PhotoWithPhone({ photo, phone, testId }: { photo: ReactNode; phone: ReactNode; testId: string }) {
+function PhotoWithPhone({
+  photo,
+  phone,
+  testId,
+  bigPhone = false,
+}: {
+  photo: ReactNode;
+  phone: ReactNode;
+  testId: string;
+  bigPhone?: boolean;
+}) {
   return (
     <div className="absolute inset-0 flex" aria-hidden data-testid={testId}>
-      <div className="relative h-full w-[64%]">
+      <div className={`relative h-full ${bigPhone ? "w-[56%]" : "w-[64%]"}`}>
         {photo}
         {/* The real ribbon-M, on the photo: the room itself has no logo. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -19,7 +29,7 @@ function PhotoWithPhone({ photo, phone, testId }: { photo: ReactNode; phone: Rea
       </div>
       {/* The real sample screen, shrunk. It runs off the bottom on purpose. */}
       <div className="relative flex-1 overflow-hidden">
-        <div className="absolute left-1/2 top-2.5 w-[280px] origin-top -translate-x-1/2 scale-[0.41]">{phone}</div>
+        <div className={`absolute left-1/2 top-2.5 w-[280px] origin-top -translate-x-1/2 ${bigPhone ? "scale-[0.52]" : "scale-[0.41]"}`}>{phone}</div>
       </div>
     </div>
   );
@@ -45,6 +55,7 @@ export function CinemaDoorArt() {
   return (
     <PhotoWithPhone
       testId="door-cinema-art"
+      bigPhone
       // eslint-disable-next-line @next/next/no-img-element
       photo={<img {...imgProps(DOOR_PHOTOS.cinema, "320px")} alt="" loading="lazy" className="h-full w-full object-cover" />}
       phone={<CinemaPhoneSample />}

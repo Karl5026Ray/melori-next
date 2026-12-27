@@ -10,7 +10,8 @@ import type { SpaceParticipant } from "@/types/social";
 // fit. The header, composer and dock below are the only copies, because the
 // room screens keep theirs inline (SpacesRoomScreen, CinemaRoomScreen).
 //
-// Only Karl's own artists appear, never a member or another celebrity.
+// Only Karl's own artists and the four people in the Live Rooms photos appear,
+// never a member or another celebrity.
 
 const STORE = "https://ouvovhwizsuhjxxmccex.supabase.co/storage/v1/object/public";
 const FACE = {
@@ -22,6 +23,11 @@ const FACE = {
   ],
   rah: ["RAH", `${STORE}/covers/1795670400003_rah-im-still-here.jpg`],
   shadai: ["SHADAI", `${STORE}/covers/avatars/a6b8d321-1a45-44e2-a274-adca495ddded/shadai_avatar_v2.jpg`],
+  // The four people in DOOR_PHOTOS.listeners, in the same order.
+  renee: ["Renee", "https://d2ol7oe51mr4n9.cloudfront.net/user_3C824MA2Eop0x7WxaEvQsGgjPws/fd6e63c9-92fb-4d1f-aa9b-836a735ad56c.jpg"],
+  marcus: ["Marcus", "https://d2ol7oe51mr4n9.cloudfront.net/user_3C824MA2Eop0x7WxaEvQsGgjPws/804d60ff-f85e-4a18-b9fa-5d198b99b964.jpg"],
+  jaylen: ["Jaylen", "https://d2ol7oe51mr4n9.cloudfront.net/user_3C824MA2Eop0x7WxaEvQsGgjPws/97e68617-a7a5-43b6-933d-b7e0bf06f85f.jpg"],
+  gwen: ["Gwen", "https://d2ol7oe51mr4n9.cloudfront.net/user_3C824MA2Eop0x7WxaEvQsGgjPws/f54a73e5-8c88-410a-a403-490f72d5c0c4.jpg"],
 } as const;
 type ArtistKey = keyof typeof FACE;
 

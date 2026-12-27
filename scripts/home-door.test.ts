@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { BOOK_SERIES } from "../src/lib/books";
-import { FEATURED_SAMPLES, homeBook, liveBookCount, pipVideoUrl, formatCount } from "../src/lib/homeDoor";
+import { FEATURED_SAMPLES, homeBook, liveBookCount, START_HERE, formatCount } from "../src/lib/homeDoor";
 
 let pass = 0;
 let fail = 0;
@@ -38,7 +38,11 @@ for (const [series, title] of picks) {
   check(b && b.cover && b.href.startsWith("http"), `homepage book "${title}" has a cover and a store link`);
 }
 check(homeBook("woe", "No Such Book") === null, "an unknown book resolves to null, not a broken card");
-check(pipVideoUrl() === "https://youtu.be/vWB5nN3beKk", "Pip's video is the one narrated by Karl, from the books list");
+check(
+  BOOK_SERIES.find((s) => s.id === START_HERE.seriesId)?.books.some((b) => b.title === START_HERE.title) &&
+    START_HERE.clip.src.endsWith(".mp4"),
+  "Start here plays Plus One and its book is in the Say It Out Loud list",
+);
 check(formatCount(1234) === "1,234", "counts are formatted with a comma");
 
 const root = path.resolve(__dirname, "..");

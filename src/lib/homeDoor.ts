@@ -32,13 +32,18 @@ export function homeBook(seriesId: string, title: string): HomeBook | null {
   return cover && href ? { title: book.title, cover, href } : null;
 }
 
-/** Pip's animated story, read from the books list so the link has one home. */
-export function pipVideoUrl(): string | null {
-  const pip = BOOK_SERIES.find((s) => s.id === "melori-band")?.books.find(
-    (b) => b.title === "Pip Speaks Up",
-  );
-  return pip?.watch?.href ?? null;
-}
+/** "Start here": the Plus One animated story (Karl, 26 Dec 2026), the full
+ *  2560x1440 film in Melori's own storage, the same file as on Mirror. */
+const STORE = "https://ouvovhwizsuhjxxmccex.supabase.co/storage/v1/object/public";
+export const START_HERE = {
+  seriesId: "say-it-out-loud",
+  title: "Plus One",
+  clip: {
+    src: `${STORE}/social-videos/ad930dea-5192-48ed-b4ae-cfeefd43e01f/plus-one-say-it-out-loud-book-2-karl-ray-2560x1440.mp4`,
+    poster: `${STORE}/covers/social/ad930dea-5192-48ed-b4ae-cfeefd43e01f/plus-one-say-it-out-loud-book-2-poster.jpg`,
+    label: "Plus One: the animated story",
+  },
+} as const;
 
 /** "1,234" — counts on the page are read live and can grow past 999. */
 export function formatCount(n: number): string {

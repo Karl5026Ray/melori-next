@@ -7,7 +7,15 @@ import { hushShows } from "@/components/shows/ShowPlayer";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import type { Book } from "@/lib/books";
 
-export function BookClip({ book }: { book: Book }) {
+export function BookClip({
+  book,
+  preload = "metadata",
+  className = "mt-6",
+}: {
+  book: Pick<Book, "clip">;
+  preload?: "none" | "metadata";
+  className?: string;
+}) {
   const player = usePlayer();
   if (!book.clip) return null;
   return (
@@ -18,13 +26,13 @@ export function BookClip({ book }: { book: Book }) {
       poster={book.clip.poster}
       controls
       playsInline
-      preload="metadata"
+      preload={preload}
       aria-label={book.clip.label}
       onPlay={() => {
         hushShows();
         if (player.isPlaying) player.pause();
       }}
-      className="mt-6 scroll-mt-24 aspect-video w-full rounded-xl bg-black shadow-lg"
+      className={`${className} scroll-mt-24 aspect-video w-full rounded-xl bg-black shadow-lg`}
     />
   );
 }

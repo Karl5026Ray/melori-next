@@ -142,7 +142,7 @@ function BookCover({ book, className }: { book: HomeBook; className?: string }) 
 }
 
 export default async function MeloriHomePage() {
-  const { latestShow, trackCount, creators, portfolioPhoto, doorAlbums, featuredSingle, karlPhoto } =
+  const { latestShow, trackCount, creators, doorAlbums, featuredSingle, karlPhoto } =
     await getHomeData();
   const bookCount = liveBookCount();
 
@@ -232,7 +232,7 @@ export default async function MeloriHomePage() {
       name: "Photography",
       brand: "See Karl's work",
       line: "Portraits, events and behind-the-scenes shots from Chicago.",
-      image: portfolioPhoto ?? undefined,
+      image: DOOR_PHOTOS.portrait,
     },
     {
       key: "live",
@@ -394,7 +394,10 @@ export default async function MeloriHomePage() {
                       <Img
                         src={d.image}
                         alt=""
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                        className={`h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] ${
+                          // Karl sits left of centre in his photo.
+                          d.key === "photography" ? "object-[25%_50%]" : ""
+                        }`}
                       />
                     ) : (
                       <div className="grid h-full place-items-center text-[#c9a96e]/60">

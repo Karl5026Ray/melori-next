@@ -232,7 +232,6 @@ export default async function MeloriHomePage() {
       name: "Photography",
       brand: "See Karl's work",
       line: "Portraits, events and behind-the-scenes shots from Chicago.",
-      image: DOOR_PHOTOS.portrait,
     },
     {
       key: "live",
@@ -390,6 +389,16 @@ export default async function MeloriHomePage() {
                       <CinemaDoorArt />
                     ) : d.key === "live" ? (
                       <LiveDoorArt />
+                    ) : d.key === "photography" ? (
+                      // Shot wide, so the card crops in on Karl and the camera.
+                      <div className="h-full w-full origin-[50%_75%] scale-[1.9]">
+                        <Img
+                          src={DOOR_PHOTOS.portrait}
+                          sizes="750px"
+                          alt=""
+                          className="h-full w-full object-cover object-bottom transition duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
                     ) : d.image ? (
                       <Img
                         src={d.image}

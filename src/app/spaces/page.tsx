@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FeatureTeaser from "@/components/marketing/FeatureTeaser";
+import { Listeners } from "@/components/door/DoorArt";
 import SpacesPhoneSample from "@/components/marketing/samples/SpacesPhoneSample";
 
 export const metadata: Metadata = {
@@ -18,7 +19,13 @@ export const metadata: Metadata = {
 export default function SpacesTeaserPage() {
   return (
     <FeatureTeaser
-      sample={<SpacesPhoneSample />}
+      sample={
+        <>
+          {/* The same people as the homepage door (Karl, 26 Dec 2026). */}
+          <Listeners sizes="160px" className="mb-5 h-[230px] w-[280px] overflow-hidden rounded-2xl sm:w-[300px]" />
+          <SpacesPhoneSample />
+        </>
+      }
       self="/spaces"
       eyebrow="MM Spaces"
       title="Rooms you can talk in"

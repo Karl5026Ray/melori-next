@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { BOOK_SERIES } from "../src/lib/books";
-import { homeBook, liveBookCount, pipVideoUrl, formatCount } from "../src/lib/homeDoor";
+import { FEATURED_SAMPLES, homeBook, liveBookCount, pipVideoUrl, formatCount } from "../src/lib/homeDoor";
 
 let pass = 0;
 let fail = 0;
@@ -130,10 +130,14 @@ check(/homeBook\("woe", "WOE: Second Edition"\)/.test(page) && /homeBook\("yarn"
   const rawPage = fs.readFileSync(path.join(root, "src/app/platform/page.tsx"), "utf8");
   check(rawPage.includes("<FeaturedSingleCard"), "the single card plays on tap");
   const card = fs.readFileSync(path.join(root, "src/components/door/FeaturedSingleCard.tsx"), "utf8");
-  const m = card.match(/const SRC = "([^"]+)"/);
-  check(!!m && m[1].startsWith("/audio/") && !card.includes("/api/"),
+  // The sample is looked up by release slug, so a new single can never play
+  // the last one's audio (Karl, 26 Dec 2026).
+  const server = fs.readFileSync(path.join(root, "src/lib/homeDoor.server.ts"), "utf8");
+  const slug = server.match(/FEATURED_SINGLE_SLUG = "([^"]+)"/)?.[1] ?? "";
+  const sample = FEATURED_SAMPLES[slug];
+  check(!!sample && sample.startsWith("/audio/") && !card.includes("/api/"),
     "the single plays Karl's static sample, never the members-only stream");
-  const file = m ? path.join(root, "public", m[1]) : "";
+  const file = sample ? path.join(root, "public", sample) : "";
   check(!!file && fs.existsSync(file), "the single's sample file exists under /public");
   if (file && fs.existsSync(file)) {
     const mb = fs.statSync(file).size / 1e6;
@@ -152,11 +156,12 @@ for (const f of ["src/components/door/FeaturedSingleCard.tsx", "src/components/b
 }
 
 
-// Cinema and Spaces show a sample phone screen of the room from inside, with
-// fictional faces only (never member data on a public page).
+// Cinema and Spaces show a sample phone screen of the room from inside, built
+// from the room's own components with Karl's artists in the seats (26 Dec 2026),
+// never member data on a public page.
 for (const [page, comp] of [["src/app/spaces/page.tsx", "SpacesPhoneSample"], ["src/app/cinema/page.tsx", "CinemaPhoneSample"]]) {
   const src = fs.readFileSync(path.join(root, page), "utf8");
-  check(src.includes(`sample={<${comp} />}`), `${page.split("/")[2]} shows a sample phone screen`);
+  check(/sample=\{/.test(src) && src.includes(`<${comp} />`), `${page.split("/")[2]} shows a sample phone screen`);
   const c = fs.readFileSync(path.join(root, `src/components/marketing/samples/${comp}.tsx`), "utf8");
   check(!/supabase|fetch\(|\/api\//i.test(c), `${comp} uses no live data`);
 }

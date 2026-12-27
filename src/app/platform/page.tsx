@@ -35,15 +35,18 @@ import { DoorHeroPhoto, DoorReason, DoorSessionMode } from "@/components/door/Do
 import { getHomeData } from "@/lib/homeDoor.server";
 import { imgAt, imgProps, imgToday } from "@/lib/img";
 import SignupTheme from "@/components/signupTheme/SignupTheme";
+import AlbumPicker from "@/components/door/AlbumPicker";
+import { CinemaDoorArt, LiveDoorArt } from "@/components/door/DoorArt";
 import LazyVideo from "@/components/door/LazyVideo";
 import { ACCESS_LINE, HERO_LINE, HERO_TITLE, SIGN_IN_PATH, SIGNUP_CTA } from "@/lib/signupCopy";
 import {
   formatCount,
   homeBook,
+  DOOR_PHOTOS,
+  FEATURED_SAMPLES,
   HOME_PLACEHOLDERS,
   liveBookCount,
   pipVideoUrl,
-  RADIO_COVER,
   type HomeBook,
 } from "@/lib/homeDoor";
 import { parseYouTubeUrl, youtubeThumbnailUrl } from "@/lib/youtube";
@@ -139,7 +142,7 @@ function BookCover({ book, className }: { book: HomeBook; className?: string }) 
 }
 
 export default async function MeloriHomePage() {
-  const { latestShow, trackCount, creators, portfolioPhoto, featuredSingle, karlPhoto } =
+  const { latestShow, trackCount, creators, doorAlbums, featuredSingle, karlPhoto } =
     await getHomeData();
   const bookCount = liveBookCount();
 
@@ -192,7 +195,6 @@ export default async function MeloriHomePage() {
       name: "Music",
       brand: trackCount ? `${formatCount(trackCount)} tracks` : "The catalog",
       line: "Press play free on the Melori Radio show and the new single below. A free account unlocks every full song.",
-      image: HOME_PLACEHOLDERS.music,
     },
     {
       key: "books",
@@ -213,7 +215,7 @@ export default async function MeloriHomePage() {
       brand: "Melori Radio",
       line: "Non-stop Melori Radio with Karl Ray & Jade. Free with an account.",
       // Karl and Jade, the hosts, on the door (Karl, 2 Dec 2026).
-      image: RADIO_COVER,
+      image: DOOR_PHOTOS.radio,
     },
     {
       key: "cinema",
@@ -222,7 +224,6 @@ export default async function MeloriHomePage() {
       name: "Cinema",
       brand: "MM Cinema",
       line: "Premieres and screenings with a live room around them.",
-      image: HOME_PLACEHOLDERS.cinema,
     },
     {
       key: "photography",
@@ -231,7 +232,7 @@ export default async function MeloriHomePage() {
       name: "Photography",
       brand: "See Karl's work",
       line: "Portraits, events and behind-the-scenes shots from Chicago.",
-      image: portfolioPhoto ?? undefined,
+      image: DOOR_PHOTOS.portrait,
     },
     {
       key: "live",
@@ -240,7 +241,6 @@ export default async function MeloriHomePage() {
       name: "Live Rooms",
       brand: "MM Spaces",
       line: "Live audio rooms. Drop in and listen, or ask for the mic.",
-      image: HOME_PLACEHOLDERS.liveRooms,
     },
   ];
 
@@ -384,15 +384,17 @@ export default async function MeloriHomePage() {
                           />
                         ))}
                       </div>
+                    ) : d.key === "music" && doorAlbums.length > 0 ? (
+                      <AlbumPicker albums={doorAlbums} />
+                    ) : d.key === "cinema" ? (
+                      <CinemaDoorArt />
+                    ) : d.key === "live" ? (
+                      <LiveDoorArt />
                     ) : d.image ? (
                       <Img
                         src={d.image}
                         alt=""
-                        className={`h-full w-full transition duration-300 group-hover:scale-[1.03] ${
-                          // Radio art is square (the hosts' faces, or the logo with
-                          // its title at the bottom): show it whole, never crop it.
-                          d.key === "radio" ? "object-contain" : "object-cover"
-                        }`}
+                        className="h-full w-full object-cover object-[50%_30%] transition duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
                       <div className="grid h-full place-items-center text-[#c9a96e]/60">
@@ -438,27 +440,43 @@ export default async function MeloriHomePage() {
         <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
           {/* Tap to play: this week's single plays for everyone, no account
               needed (Karl, 2 Dec 2026). */}
-          {featuredSingle && (
-            <FeaturedSingleCard
-              title={featuredSingle.title}
-              artist={featuredSingle.artist}
-              coverUrl={featuredSingle.coverUrl}
-              className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}
-            >
-              <Img
-                src={featuredSingle.coverUrl}
-                sizes="(max-width: 640px) 256px, 380px"
-                alt={`${featuredSingle.title} by ${featuredSingle.artist} — single cover`}
-                className="aspect-square w-full object-cover"
-              />
-              <span className="block p-4">
-                <span className="block text-xs font-semibold text-[#c9a96e]">New single</span>
-                <span className="mt-1 block font-semibold">{featuredSingle.title}</span>
-                <span className="block text-sm text-[#aaa]">{featuredSingle.artist}</span>
-                <span className="mt-2 block text-xs text-[#c9a96e]">▶ Tap to hear it, no account needed</span>
-              </span>
-            </FeaturedSingleCard>
-          )}
+          {featuredSingle && (() => {
+            const sample = FEATURED_SAMPLES[featuredSingle.slug];
+            const cardClass = `${CARD} w-64 shrink-0 snap-start sm:w-auto`;
+            const body = (
+              <>
+                <Img
+                  src={featuredSingle.coverUrl}
+                  sizes="(max-width: 640px) 256px, 380px"
+                  alt={`${featuredSingle.title} by ${featuredSingle.artist} — single cover`}
+                  className="aspect-square w-full object-cover"
+                />
+                <span className="block p-4">
+                  <span className="block text-xs font-semibold text-[#c9a96e]">New single</span>
+                  <span className="mt-1 block font-semibold">{featuredSingle.title}</span>
+                  <span className="block text-sm text-[#aaa]">{featuredSingle.artist}</span>
+                  <span className="mt-2 block text-xs text-[#c9a96e]">
+                    {sample ? "▶ Tap to hear it, no account needed" : "Hear the full song with a free account"}
+                  </span>
+                </span>
+              </>
+            );
+            return sample ? (
+              <FeaturedSingleCard
+                title={featuredSingle.title}
+                artist={featuredSingle.artist}
+                coverUrl={featuredSingle.coverUrl}
+                src={sample}
+                className={cardClass}
+              >
+                {body}
+              </FeaturedSingleCard>
+            ) : (
+              <a href={app(`/albums/${featuredSingle.slug}`)} className={cardClass} data-testid="door-featured-single">
+                {body}
+              </a>
+            );
+          })()}
           {/* WOE card links to the book. Its Chapter 27 audio was removed
               (Karl, 6 Dec 2026): that recording was from the 18+ edition. */}
           {woeBook ? (

@@ -11,18 +11,19 @@ import { Pause, Play } from "lucide-react";
 import { hushShows } from "@/components/shows/ShowPlayer";
 import { usePlayer, type PlayerTrack } from "@/components/player/PlayerProvider";
 
-const SRC = "/audio/im-still-here-sample.mp3";
-
 export function FeaturedSingleCard({
   title,
   artist,
   coverUrl,
+  src,
   className,
   children,
 }: {
   title: string;
   artist: string;
   coverUrl: string;
+  /** The sample cut, from FEATURED_SAMPLES. */
+  src: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -30,7 +31,7 @@ export function FeaturedSingleCard({
   const track: PlayerTrack = {
     id: `featured:${title}`,
     sourceType: "voice",
-    src: SRC,
+    src,
     title: `${title} (sample)`,
     artistName: artist,
     coverUrl,

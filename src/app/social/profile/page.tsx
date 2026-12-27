@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/social/providers/AuthProvider";
 import Link from "next/link";
-import { Camera, Loader2, MapPin, Users } from "lucide-react";
+import { Camera, Loader2, MapPin, Plus, Users } from "lucide-react";
 import EditProfileModal from "@/components/social/EditProfileModal";
 import WelcomeToPage from "@/components/social/profile/WelcomeToPage";
 import ProfileTabs from "@/components/social/profile/ProfileTabs";
@@ -13,7 +13,7 @@ import SocialLinks from "@/components/social/profile/SocialLinks";
 import ProfileContentModal from "@/components/social/profile/ProfileContentModal";
 import type { TileContent } from "@/components/social/profile/ProfileContentTile";
 import { authFetch } from "@/lib/authClient";
-import { profileRoleLabel } from "@/lib/profileSetup";
+import { EDIT_PROFILE_PARAM, addPrompt, profileRoleLabel } from "@/lib/profileSetup";
 
 export default function ProfilePage() {
   const { user, applyUser, refreshUser } = useAuth();
@@ -44,6 +44,16 @@ export default function ProfilePage() {
     }
     return () =>
       window.removeEventListener("melori:open-edit-profile", openEditor);
+  }, []);
+
+  // Email links land on /social/profile?edit=1: open the edit window, then
+  // drop the flag so a refresh doesn't open it again.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(EDIT_PROFILE_PARAM) !== "1") return;
+    setEditing(true);
+    url.searchParams.delete(EDIT_PROFILE_PARAM);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
   }, []);
 
   // Every signed-in user (free/superfan/artist) has a banner stored on their
@@ -134,6 +144,7 @@ export default function ProfilePage() {
   }
 
   const view = user;
+  const prompt = addPrompt({ avatarUrl: view.avatar_url, bio: view.bio });
 
   return (
     <div className="flex-1 overflow-y-auto animate-fade-in">
@@ -206,10 +217,23 @@ export default function ProfilePage() {
                 {profileRoleLabel(view.role)}
               </p>
             )}
-            {/* Your own page: an empty bio is a nudge, not a filler line. */}
-            <p className={`text-sm leading-relaxed break-words ${view.bio?.trim() ? "text-melori-muted" : "italic text-melori-muted/70"}`}>
-              {view.bio?.trim() || "Add a line about yourself so people know who you are."}
-            </p>
+            {view.bio?.trim() && (
+              <p className="text-sm leading-relaxed break-words text-melori-muted">
+                {view.bio.trim()}
+              </p>
+            )}
+            {/* Asks only for what is missing, and goes away once it's there. */}
+            {prompt && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                data-testid="profile-add-prompt"
+                className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-primary/90"
+              >
+                <Plus className="h-4 w-4 shrink-0" />
+                {prompt}
+              </button>
+            )}
             <SocialLinks links={view.social_links} className="mt-3" />
             {view.city && (
               <p className="mt-2 flex items-center gap-1 text-xs text-melori-muted">

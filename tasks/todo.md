@@ -878,3 +878,16 @@ computer, Melori).
 - [x] Tested end to end against real Postgres + PostgREST (storage/auth mocked).
 - [ ] Apply 122 to production (needs Karl's OK) BEFORE merging the PR.
 - [ ] Test with Karl's Canon + EOS Utility before a real picture day.
+
+# Get members to dress up their page (branch `member-welcome`)
+
+Karl, 2026-12-27: members don't know they have a page or that Melori is more
+than music; send new members a "found your new home" message; the Add button
+should say "Add your profile picture and bio here".
+
+- [x] Welcome-home email ~10 minutes after sign-up (cron + migration 123).
+- [x] Add button on your own page; the edit window repeats the prompt.
+- [x] /social/profile?edit=1 opens the edit window (email links).
+- [x] Google sign-ups now see their own page once too (their Google photo
+      had counted as "set up").
+- [ ] Apply 123 to production (needs Karl's OK) BEFORE merging the PR.

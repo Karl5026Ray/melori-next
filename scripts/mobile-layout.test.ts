@@ -33,9 +33,8 @@ check(
   nav.includes('label: "Chat", href: "/social/messages"'),
 );
 check(
-  "Melori Connect occupies the former Messages quick tile",
-  nav.includes("label: CONNECT_NAV_ITEM.label") &&
-    nav.includes("href: CONNECT_NAV_ITEM.href"),
+  "Melori Connect and MM Auditions are out of the M menu",
+  !nav.includes("CONNECT_NAV_ITEM") && !nav.includes("/social/auditions"),
 );
 check(
   "the quick launcher no longer duplicates Messages",
@@ -90,13 +89,8 @@ check(
     !nav.includes('label: "Home",\n      href: "/",'),
 );
 check(
-  "the four quick tiles get four columns on the web, matching the category row below",
-  nav.includes('${visibleQuickLinks.length === 3 ? "grid-cols-3" : "grid-cols-4"} gap-2') &&
-    nav.includes("{visibleQuickLinks.map(renderTile)}"),
-);
-check(
-  "inside the native app, web-only tiles (Connect) drop out of the quick row",
-  nav.includes("quickLinks.filter((l) => !isHiddenInNativeApp(l.href))"),
+  "the three quick tiles fill one row of three columns",
+  nav.includes('<div className="grid grid-cols-3 gap-2">') && nav.includes("{quickLinks.map(renderTile)}"),
 );
 check(
   "a tile pointing at / is active only ON /, never on every page",

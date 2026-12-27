@@ -3,7 +3,6 @@
 // One place that knows how old someone is.
 //
 // Owner decisions (Karl, 2026-10):
-//   • Melori Connect (dating) is 18+ only.
 //   • The platform minimum age is 16 (attested at signup).
 //
 // Everything here is pure and works on calendar dates in UTC, so the same
@@ -14,7 +13,6 @@
 // conservative reading for an age gate, and it is what a plain
 // "(month, day) has passed" comparison gives for free.
 
-export const CONNECT_MIN_AGE = 18;
 export const PLATFORM_MIN_AGE = 16;
 
 /** Oldest plausible birth year; anything earlier is treated as invalid input. */

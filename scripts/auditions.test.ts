@@ -118,15 +118,15 @@ console.log("Navigation (Karl, 11 Oct)");
   // Imported lazily so the pure checks above don't depend on nav modules.
   const nav = read("src/lib/socialNav.ts");
   const social = nav.slice(nav.indexOf("SOCIAL_NAV_ITEMS"), nav.indexOf("];", nav.indexOf("SOCIAL_NAV_ITEMS")));
-  expect("Social group has MM Auditions", social.includes("/social/auditions"), true);
+  expect("MM Auditions is hidden from the Social group", social.includes("/social/auditions"), false);
   expect("Social group no longer holds Mirror", social.includes("/social/mirror"), false);
-  expect("Social group still capped at 4", (social.match(/href:/g) ?? []).length, 4);
+  expect("Social group holds 3", (social.match(/href:/g) ?? []).length, 3);
   const tabBar = read("src/components/MobileTabBar.tsx");
   const bar = tabBar.indexOf("MIRROR_NAV_ITEM.href");
   const goAnywhere = tabBar.indexOf('"Go anywhere"}');
   expect("M menu has the Mirror bar", bar > 0, true);
   expect("Mirror bar sits above Go anywhere", bar > 0 && bar < goAnywhere, true);
-  expect("M menu Social lists MM Auditions", tabBar.includes('label: "MM Auditions", href: "/social/auditions"'), true);
+  expect("MM Auditions is hidden from the M menu", tabBar.includes("/social/auditions"), false);
   expect("desktop header links Mirror directly", read("src/components/Header.tsx").includes("MIRROR_NAV_ITEM.href"), true);
   expect("sidebar keeps Mirror", read("src/components/social/layout/Sidebar.tsx").includes("MIRROR_NAV_ITEM.href"), true);
 }

@@ -105,8 +105,6 @@ async function main() {
     ["GET /api/social/spaces/[spaceId]/playback", async () =>
       ((await import("@/app/api/social/spaces/[spaceId]/playback/route")).GET as AnyGet)(
         req("/api/social/spaces/x/playback"), ctx({ spaceId: "x" }))],
-    ["GET /api/community/comments", async () =>
-      ((await import("@/app/api/community/comments/route")).GET as AnyGet)(req("/api/community/comments"))],
   ];
 
   for (const [label, run] of cases) await expect401(label, run);
@@ -149,13 +147,16 @@ async function main() {
     bad(`POST /api/android-beta threw ${(err as Error).message}`);
   }
 
-  console.log("\nRemoved superfans surfaces:");
+  console.log("\nRemoved surfaces:");
   const root = path.resolve(__dirname, "..");
   const removed = [
     "src/app/api/artists/[slug]/superfans/route.ts",
     "src/components/SuperfanButton.tsx",
     "src/app/api/artist/superfans/route.ts",
     "src/app/studio/components/SuperfansPanel.tsx",
+    // Retired 26 Dec 2026: Melori Connect and the Community page.
+    "src/app/api/social/connect",
+    "src/app/api/community/comments/route.ts",
   ];
   for (const rel of removed) {
     if (fs.existsSync(path.join(root, rel))) bad(`${rel} should not exist`);

@@ -6,8 +6,6 @@ import {
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 import { getAdminSecretKey } from "@/lib/admin-secret";
-import { isNativeUserAgent } from "@/lib/nativePlatform";
-import { isHiddenInNativeApp } from "@/lib/nativeHidden";
 import { isKnownSection } from "@/lib/appSegments";
 
 // Do NOT fall back to a hard-coded secret — the previous fallback string was
@@ -397,15 +395,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // decides that in the browser (DoorSessionMode), never in the proxy, so it
   // stays one cached document.
   if (pathname === "/") return rewriteToDoor(request);
-
-  // Web-only features (see src/lib/nativeHidden.ts): inside the native app
-  // these paths bounce to home, so a deep link can't reach them either.
-  if (
-    isHiddenInNativeApp(pathname) &&
-    isNativeUserAgent(request.headers.get("user-agent"))
-  ) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
 
   // The door. Everything that is not on the public allowlist above requires a
   // session.

@@ -16,7 +16,6 @@ export const APP_SEGMENTS: ReadonlySet<string> = new Set([
   "books",
   "catalog",
   "cinema",
-  "connect",
   "dashboard",
   "faces",
   "featured-artist",

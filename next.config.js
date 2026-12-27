@@ -284,6 +284,12 @@ const nextConfig = {
       { source: '/members',    destination: '/', permanent: true },
       { source: '/pricing',    destination: '/', permanent: true },
       { source: '/store',      destination: '/', permanent: true },
+
+      // Retired for lack of use (Karl, 26 Dec 2026): Melori Connect (dating)
+      // and the Community comments page.
+      { source: '/connect',               destination: '/',              permanent: false },
+      { source: '/social/connect/:path*', destination: '/',              permanent: false },
+      { source: '/social/community',      destination: '/social/mirror', permanent: false },
     ];
   },
 };

@@ -24,7 +24,6 @@ import {
   withActiveDay,
 } from "@/lib/appReview";
 import { APP_STORE_REVIEW_URL, APP_STORE_URL, SHARE_APP_URL } from "@/lib/appLinks";
-import { getNavContext } from "@/components/nav/navContexts";
 import { isPublicPath } from "@/proxy";
 
 let checks = 0;
@@ -98,7 +97,6 @@ check("native build includes the in-app review plugin", Boolean(mobilePkg.depend
 console.log("\nWiring");
 
 check("/share is public", isPublicPath("/share"));
-check("/share sits in the More nav", getNavContext("/share").id === "more" && getNavContext("/share").items.some((i) => i.href === "/share"));
 check("M menu links to /share", read("src/components/MobileTabBar.tsx").includes('href="/share"'));
 check("footer links to /share", read("src/components/FooterLinks.tsx").includes('href: "/share"'));
 const page = read("src/app/share/page.tsx");

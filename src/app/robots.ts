@@ -42,7 +42,6 @@ export default function robots(): MetadataRoute.Robots {
           // The /albums index stays members-only; /albums/<slug> is public.
           "/albums$",
           "/video",
-          "/connect",
           "/featured-artist",
         ],
       },

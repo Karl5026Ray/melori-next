@@ -90,11 +90,9 @@ check(/creative_roles/.test(profRoute), "profile API returns creative_roles");
 const prof = read("src/app/social/profile/[username]/page.tsx");
 check(/<RoleBadge roles=\{profile\.creative_roles\}/.test(prof), "profile page shows the badge");
 check(/href="\/social\/talent\/claim"/.test(prof), "your own empty corner links to the claim flow");
-const nav = read("src/components/nav/navContexts.ts");
-check(/href: "\/social\/talent"/.test(nav), "MM Talent in the Community rail");
 const socialNav = read("src/lib/socialNav.ts");
 const group = socialNav.slice(socialNav.indexOf("SOCIAL_NAV_ITEMS"), socialNav.indexOf("];", socialNav.indexOf("SOCIAL_NAV_ITEMS")));
-check(!/talent/.test(group), "four-item Social group untouched (phone layout)");
+check(!/talent/.test(group), "Social group untouched (phone layout)");
 check(/TALENT_NAV_ITEM/.test(read("src/components/social/layout/Sidebar.tsx")), "MM Talent in the desktop sidebar");
 
 const tab = read("src/components/MobileTabBar.tsx");

@@ -73,12 +73,10 @@ export const MUSIC_DOOR_ALBUMS = [
 export type DoorAlbum = { slug: string; title: string; artist: string; cover: string };
 
 /** Door photos (Karl, 26 Dec 2026), made in Higgsfield. The people are not
- *  members. `portrait` is Karl's likeness: swap it for a camera photo of him
- *  when there is one. */
+ *  members. */
 export const DOOR_PHOTOS = {
   radio: `${HF}/hf_20261227_001215_9570e40b-4b7e-4794-8102-94a256493c39.png`,
   cinema: `${HF}/hf_20261227_001532_540d0665-2316-49f2-8963-82ffdb2dc4e4.png`,
-  portrait: `${HF}/hf_20261227_002319_85ca5208-1cae-42d1-8c41-a265254c9df8.png`,
   /** People listening on their phones; shown beside the sample Space screen. */
   listeners: [`${HF}/hf_20261227_001214_a50b0ddd-8952-4076-bf3d-f9bcf6f9e714.png`, `${HF}/hf_20261227_001532_61f2f593-e212-42d2-85bd-e13cbfd48ea1.png`, `${HF}/hf_20261227_001531_d3d66157-bf60-4821-ab48-daa6a5c83143.png`, `${HF}/hf_20261227_001533_7bdc6630-99c1-45ef-9d07-b8ca084e3487.png`],
 } as const;

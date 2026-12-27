@@ -9,7 +9,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { getSupabaseCatalogReader } from "@/lib/supabase/admin";
 import { getPublicShows, type PublicShow } from "@/lib/shows";
-import { KARL_PROFILE_ID } from "@/lib/karlray";
+import { KARL_PROFILE_ID, PORTFOLIO_GALLERY_SLUG } from "@/lib/karlray";
 import { MUSIC_DOOR_ALBUMS, type DoorAlbum } from "@/lib/homeDoor";
 
 export type HomeCreator = { name: string; slug: string; avatarUrl: string };
@@ -19,6 +19,8 @@ export type HomeData = {
   /** Songs a member can play: published release tracks + clean studio uploads (shows excluded). */
   trackCount: number | null;
   creators: HomeCreator[];
+  /** The cover photo of Karl's portfolio gallery, on the Photography door. */
+  portfolioPhoto: string | null;
   /** The Music door's covers, in MUSIC_DOOR_ALBUMS order. */
   doorAlbums: DoorAlbum[];
   /** The "This week" single, read live so a re-cover or unpublish shows up here. */
@@ -114,6 +116,30 @@ async function loadDoorAlbums(): Promise<DoorAlbum[]> {
   });
 }
 
+async function loadPortfolioPhoto(): Promise<string | null> {
+  const db = getSupabaseCatalogReader();
+  const { data: g } = await db
+    .from("photo_galleries")
+    .select("id, cover_image_key")
+    .eq("slug", PORTFOLIO_GALLERY_SLUG)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (!g) return null;
+  let key = (g.cover_image_key as string | null) ?? null;
+  if (!key) {
+    const { data: first } = await db
+      .from("photo_gallery_images")
+      .select("thumbnail_key")
+      .eq("gallery_id", g.id)
+      .order("order_index", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    key = (first?.thumbnail_key as string | null) ?? null;
+  }
+  // Same public, watermarked bucket the /gallery index uses for its cards.
+  return key ? db.storage.from("gallery-previews").getPublicUrl(key).data.publicUrl : null;
+}
+
 async function loadFeaturedSingle(): Promise<HomeRelease | null> {
   const { data, error } = await getSupabaseCatalogReader()
     .from("releases")
@@ -142,11 +168,12 @@ async function loadKarlPhoto(): Promise<string | null> {
 }
 
 export async function getHomeData(): Promise<HomeData> {
-  const [shows, trackCount, creators, doorAlbums, featuredSingle, karlPhoto] =
+  const [shows, trackCount, creators, portfolioPhoto, doorAlbums, featuredSingle, karlPhoto] =
     await Promise.all([
       soft("shows", [] as PublicShow[], getPublicShows),
       soft("track count", null, countTracks),
       soft("creators", [] as HomeCreator[], loadCreators),
+      soft("portfolio photo", null, loadPortfolioPhoto),
       soft("door albums", [] as DoorAlbum[], loadDoorAlbums),
       soft("featured single", null, loadFeaturedSingle),
       soft("karl photo", null, loadKarlPhoto),
@@ -155,6 +182,7 @@ export async function getHomeData(): Promise<HomeData> {
     latestShow: shows[0] ?? null,
     trackCount,
     creators,
+    portfolioPhoto,
     doorAlbums,
     featuredSingle,
     karlPhoto,

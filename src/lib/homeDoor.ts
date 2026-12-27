@@ -83,7 +83,7 @@ export const DOOR_PHOTOS = {
   /** Karl and Jade, and Karl with his camera: the pictures Karl picked (Tyrone). */
   radio: "/images/home/jade-karl-radio.jpg",
   portrait: "/images/home/karl-camera.jpg",
-  cinema: `${HF}/hf_20261227_001532_540d0665-2316-49f2-8963-82ffdb2dc4e4.png`,
+  cinema: `${HF}/hf_20261227_013257_cb6a0dac-743f-475a-9798-680c19ee0bb6.png`,
   /** People listening on their phones; shown beside the sample Space screen. */
   listeners: [`${HF}/hf_20261227_001214_a50b0ddd-8952-4076-bf3d-f9bcf6f9e714.png`, `${HF}/hf_20261227_001532_61f2f593-e212-42d2-85bd-e13cbfd48ea1.png`, `${HF}/hf_20261227_001531_d3d66157-bf60-4821-ab48-daa6a5c83143.png`, `${HF}/hf_20261227_001533_7bdc6630-99c1-45ef-9d07-b8ca084e3487.png`],
 } as const;

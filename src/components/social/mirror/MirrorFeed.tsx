@@ -15,7 +15,6 @@ import {
   type ManualNavigationGuard,
 } from "@/lib/mirrorFeedNavigation";
 import { Compass } from "lucide-react";
-import { CommunityToggle } from "@/components/social/community/CommunityToggle";
 import { authFetch } from "@/lib/authClient";
 
 // Melori Mirror — the TikTok "For You"-style vertical feed.
@@ -344,15 +343,6 @@ export default function MirrorFeed({
       // collapse.
       className="mirror-viewport mirror-feed absolute inset-x-0 top-0 flex w-full flex-col bg-melori-void"
     >
-      {/* Community lives INSIDE the Mirror now (moved off the side nav). The
-          shared toggle pill on the top-left keeps the right edge clear for
-          each card's mute toggle; z-30 sits above the video but below any
-          modal. Renders on /social/community too so tapping there navigates
-          back to Mirror — one pill, two-way toggle. */}
-      <div className="mirror-landscape-hide">
-        <CommunityToggle />
-      </div>
-
       {videos.length === 0 ? (
         // Empty feed state (social_videos has no rows yet). Anchored to the
         // bottom of the viewport rather than centered so the copy doesn't

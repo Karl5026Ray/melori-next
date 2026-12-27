@@ -113,8 +113,6 @@ const GATED: string[] = [
   "/social/live",
   "/social/live/abc123",
   "/social/discover",
-  "/social/community",
-  "/social/connect",
   "/social/radio",
   "/social/video",
   "/social/mirror",
@@ -135,7 +133,6 @@ const GATED: string[] = [
   // Account and commerce.
   "/account",
   "/onboarding",
-  "/connect",
   "/video",
   "/superfan",
 ];

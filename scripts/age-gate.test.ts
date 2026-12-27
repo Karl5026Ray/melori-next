@@ -3,37 +3,18 @@
 //
 // Pins WHO IS OLD ENOUGH.
 //
-// Owner decisions: Melori Connect (dating) is 18+ only; the platform minimum
-// age is 16. Before this, /api/social/connect/profile accepted any birthdate
-// and only clamped the age_min/age_max *preferences* to 18 — nothing stopped
-// an under-18 member from creating a dating profile or being shown in
-// discover.
-//
-// Two layers are pinned here, both pure (no DB, no network, no token):
-//   • ageOn / birthdateCutoff (src/lib/age.ts) — the arithmetic, including
-//     the days people get wrong: birthday today, the day before, Feb 29.
-//   • decideConnectBirthdate (src/lib/connectAgeGate.ts) — the exact decision
-//     the Connect profile PUT route makes before it writes anything. The
-//     route itself needs a Superfan bearer token and a live Supabase, so the
-//     decision function is what's tested; the route returns its status/code
-//     verbatim via connectAgeResponse.
+// The platform minimum age is 16. Pins ageOn / birthdateCutoff (src/lib/age.ts),
+// including birthday today, the day before, and Feb 29.
 //
 // Run:  npx tsx scripts/age-gate.test.ts
 
 import {
-  CONNECT_MIN_AGE,
   PLATFORM_MIN_AGE,
   ageOn,
   birthdateCutoff,
   isAtLeast,
   parseIsoDate,
 } from "@/lib/age";
-import {
-  CONNECT_UNDER_AGE_MESSAGE,
-  decideConnectBirthdate,
-  isConnectEligible,
-} from "@/lib/connectAgeGate";
-
 let checks = 0;
 let failures = 0;
 const ok = (label: string) => { checks += 1; console.log(`  ok    ${label}`); };
@@ -45,7 +26,6 @@ const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
 
 // ---------------------------------------------------------------------------
 console.log("constants");
-eq("Connect minimum is 18", CONNECT_MIN_AGE, 18);
 eq("platform minimum is 16", PLATFORM_MIN_AGE, 16);
 
 // ---------------------------------------------------------------------------
@@ -110,90 +90,6 @@ eq("Feb 28 non-leap → Feb 28 (excludes Feb 29 births)", birthdateCutoff(18, at
   }
   eq("cutoff and ageOn never disagree (2027-2028, incl. leap day)", mismatches, 0);
 }
-
-// ---------------------------------------------------------------------------
-console.log("Connect profile route decision (PUT /api/social/connect/profile)");
-const NOW = at("2026-10-02");
-const decide = (requested: unknown, stored: string | null, main: string | null) =>
-  decideConnectBirthdate({ requested, stored, main, now: NOW });
-
-{
-  const d = decide("2010-05-05", null, null);
-  if (!d.ok && d.status === 403 && d.code === "connect_under_18" && d.error === CONNECT_UNDER_AGE_MESSAGE) {
-    ok("under-18 birthdate on create → 403 connect_under_18 with the owner's message");
-  } else bad(`under-18 create: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide("2008-10-03", null, null);
-  if (!d.ok && d.status === 403) ok("one day short of 18 → 403");
-  else bad(`one day short: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide("2008-10-02", null, null);
-  if (d.ok && d.birthdate === "2008-10-02") ok("18 today → allowed, birthdate stored");
-  else bad(`18 today: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide(undefined, null, null);
-  if (!d.ok && d.status === 403 && d.code === "connect_birthdate_required") ok("no birthdate anywhere → 403 birthdate_required");
-  else bad(`missing: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide("", null, null);
-  if (!d.ok && d.code === "connect_birthdate_required") ok("empty string treated as missing");
-  else bad(`empty: ${JSON.stringify(d)}`);
-}
-for (const bogus of ["2008-02-30", "not-a-date", "2030-01-01", 19900101, { y: 1990 }]) {
-  const d = decide(bogus, null, null);
-  if (!d.ok && d.status === 400 && d.code === "connect_birthdate_invalid") ok(`invalid/future ${JSON.stringify(bogus)} → 400`);
-  else bad(`invalid ${JSON.stringify(bogus)}: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide(undefined, null, "1990-04-01");
-  if (d.ok && d.birthdate === "1990-04-01") ok("first join seeds from main profile birthday when 18+");
-  else bad(`seed: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide(undefined, null, "2011-04-01");
-  if (!d.ok && d.code === "connect_under_18") ok("first join with under-18 main profile birthday → 403");
-  else bad(`seed minor: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide("1990-01-01", null, "2011-04-01");
-  if (!d.ok && d.code === "connect_under_18") ok("main profile says minor → typing an adult date into Connect doesn't help");
-  else bad(`lie over main: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide(null, "1995-06-15", null);
-  if (d.ok && d.birthdate === "1995-06-15") ok("update with stored 18+ birthdate and no body birthdate → allowed");
-  else bad(`stored ok: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide("1995-06-15", "1995-06-15", null);
-  if (d.ok) ok("re-sending the same stored birthdate is fine");
-  else bad(`same: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide("1990-01-01", "2010-01-01", null);
-  if (!d.ok && d.status === 403 && d.code === "connect_birthdate_locked") ok("blocked minor can't lower their birthdate → 403 locked");
-  else bad(`lock minor: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide("1996-06-15", "1995-06-15", null);
-  if (!d.ok && d.code === "connect_birthdate_locked") ok("stored birthdate can't be changed even by an adult");
-  else bad(`lock adult: ${JSON.stringify(d)}`);
-}
-{
-  const d = decide(undefined, "2010-01-01", "1990-01-01");
-  if (!d.ok && d.code === "connect_under_18") ok("existing under-18 Connect profile can't be re-activated/updated");
-  else bad(`existing minor: ${JSON.stringify(d)}`);
-}
-
-console.log("candidate eligibility filter");
-eq("adult shown", isConnectEligible("1990-01-01", NOW), true);
-eq("minor hidden", isConnectEligible("2010-01-01", NOW), false);
-eq("no birthdate hidden", isConnectEligible(null, NOW), false);
-eq("garbage birthdate hidden", isConnectEligible("0000-00-00", NOW), false);
 
 console.log(`\n${checks - failures}/${checks} checks passed`);
 process.exit(failures ? 1 : 0);

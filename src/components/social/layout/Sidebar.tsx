@@ -14,7 +14,6 @@ import {
   Plus,
   Sparkles,
   Clapperboard,
-  Drama,
   BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -23,7 +22,6 @@ import {
 // canonical list is reordered or relabelled in socialNav.ts.
 const SOCIAL_ICONS: Record<string, LucideIcon> = {
   "/social/mirror": Sparkles,
-  "/social/auditions": Drama,
   "/social/live": Video,
   "/social/spaces": Radio,
   "/social/cinema": Clapperboard,
@@ -41,7 +39,7 @@ const SOCIAL_ICONS: Record<string, LucideIcon> = {
 // different set in the top-bar dropdown. Deriving keeps every surface honest.
 const navItems = [
   { href: "/social/profile", label: "Profile", icon: User },
-  // Mirror sits outside the Social group now (its slot went to MM Auditions).
+  // Mirror sits outside the Social group.
   { href: MIRROR_NAV_ITEM.href, label: MIRROR_NAV_ITEM.label, icon: Sparkles },
   { href: TALENT_NAV_ITEM.href, label: TALENT_NAV_ITEM.label, icon: BadgeCheck },
   ...SOCIAL_NAV_ITEMS.map((item) => ({
@@ -49,8 +47,7 @@ const navItems = [
     label: item.label,
     icon: SOCIAL_ICONS[item.href] ?? Sparkles,
   })),
-  // Community moved INTO Melori Mirror (floating pill) — no longer a top-level
-  // rail item. Messages is deliberately outside SOCIAL_NAV_ITEMS.
+  // Messages is deliberately outside SOCIAL_NAV_ITEMS.
   { href: "/social/messages", label: "Messages", icon: MessageSquare },
 ];
 

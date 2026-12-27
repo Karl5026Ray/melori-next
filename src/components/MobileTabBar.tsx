@@ -24,13 +24,9 @@ import {
   Users,
   Music,
   Clapperboard,
-  HeartHandshake,
-  Drama,
   Share2,
 } from "lucide-react";
-import { CONNECT_NAV_ITEM, MIRROR_NAV_ITEM, SECOND_SENSE_NAV_ITEM, TALENT_NAV_ITEM } from "@/lib/socialNav";
-import { useNativeApp } from "@/hooks/useNativeApp";
-import { isHiddenInNativeApp } from "@/lib/nativeHidden";
+import { MIRROR_NAV_ITEM, SECOND_SENSE_NAV_ITEM, TALENT_NAV_ITEM } from "@/lib/socialNav";
 import { KARL_PROFILE_PATH, PORTFOLIO_URL } from "@/lib/karlray";
 import { radioHref } from "@/lib/radioLink";
 
@@ -41,9 +37,8 @@ import { radioHref } from "@/lib/radioLink";
  * Split of responsibilities (per Karl):
  *   - Left hamburger (Header) = MUSIC only.
  *   - Center M button (here)  = everything else, as fast button presses:
- *       Music, Artists, Radio, Melori Connect (direct), then the one
- *       navigation category:
- *         • Social       — MM Auditions, MM Faces, MM Spaces, MM Cinema
+ *       Music, Artists, Radio (direct), then the one navigation category:
+ *         • Social       — MM Faces, MM Spaces, MM Cinema
  *       Melori Mirror is not a tile: it is the thin translucent bar across the
  *       very top of the menu, above "Go anywhere" (Karl, 2026-10-11).
  *       then Photography, Sign up and Mission as direct tiles.
@@ -101,7 +96,6 @@ function YouIcon() {
 
 export default function MobileTabBar() {
   const pathname = usePathname();
-  const { isNative } = useNativeApp();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [launcherOpen, setLauncherOpen] = useState(false);
@@ -187,10 +181,8 @@ export default function MobileTabBar() {
   };
   type LaunchCat = { label: string; icon: React.ReactNode; items: LaunchItem[] };
 
-  // Direct quick-press buttons: Messages stays in the large bottom tab. This
-  // tile is intentionally Melori Connect, moved out of More per mobile IA.
-  //
-  // Home occupies the final slot, alongside Music and Connect.
+  // Direct quick-press buttons: Messages stays in the large bottom tab. Three
+  // tiles since Melori Connect was retired (Karl, 26 Dec 2026).
   //
   // Music took the freed space. A Home tile went in beside it and came straight
   // back out (Karl: "I want to remove HOME from the M menu... it is the same as
@@ -226,20 +218,7 @@ export default function MobileTabBar() {
       icon: <Radio className="h-5 w-5" />,
       desc: "Non-stop mix",
     },
-    {
-      label: CONNECT_NAV_ITEM.label,
-      href: CONNECT_NAV_ITEM.href,
-      icon: <HeartHandshake className="h-5 w-5" />,
-      desc: "Match on music",
-    },
   ];
-
-  // Inside the native app, web-only destinations (Melori Connect — see
-  // src/lib/nativeHidden.ts) drop out of the row; the grid narrows to three
-  // so there's no empty slot.
-  const visibleQuickLinks = isNative
-    ? quickLinks.filter((l) => !isHiddenInNativeApp(l.href))
-    : quickLinks;
 
   // Expandable categories — each opens its own list of fast button presses.
   const categories: LaunchCat[] = [
@@ -248,7 +227,6 @@ export default function MobileTabBar() {
       label: "Social",
       icon: <Sparkles className="h-5 w-5" />,
       items: [
-        { label: "MM Auditions", href: "/social/auditions", icon: <Drama className="h-5 w-5" />, desc: "Table reads & auditions" },
         { label: "MM Faces", href: "/social/live", icon: <Video className="h-5 w-5" />, desc: "Live video" },
         { label: "MM Spaces", href: "/social/spaces", icon: <RadioTower className="h-5 w-5" />, desc: "Live audio rooms" },
         { label: "MM Cinema", href: "/social/cinema", icon: <Clapperboard className="h-5 w-5" />, desc: "Premieres & screenings" },
@@ -487,20 +465,15 @@ export default function MobileTabBar() {
                   <div className="max-h-[60vh] overflow-y-auto overscroll-contain pr-0.5">
                     {activeCat ? (
                       // Category screen: that category's item buttons.
-                      <div className="grid grid-cols-4 gap-2">
+                      <div className="grid grid-cols-3 gap-2">
                         {activeCat.items.map(renderTile)}
                       </div>
                     ) : (
                       // Top-level screen.
                       <>
-                        {/* Four destinations, one full row. This was briefly
-                            grid-cols-5 while a Home tile sat here; Home came
-                            back out, so the row is four again and matches the
-                            category row below it. */}
-                        <div
-                          className={`grid ${visibleQuickLinks.length === 3 ? "grid-cols-3" : "grid-cols-4"} gap-2`}
-                        >
-                          {visibleQuickLinks.map(renderTile)}
+                        {/* Three destinations, one full row. */}
+                        <div className="grid grid-cols-3 gap-2">
+                          {quickLinks.map(renderTile)}
                         </div>
                         {/* Category buttons and the direct Mission link */}
                         <div className="mt-3 grid grid-cols-4 gap-2">
@@ -510,8 +483,7 @@ export default function MobileTabBar() {
                           {renderTile(karlLink)}
                         </div>
                         {/* Second Sense, the free song checker (Karl,
-                            2026-12-26). Both tile rows are full at four, so it
-                            is one bar under them. Plain <a>: see
+                            2026-12-26). One bar under the tiles. Plain <a>: see
                             SECOND_SENSE_NAV_ITEM. */}
                         <a
                           href={SECOND_SENSE_NAV_ITEM.href}

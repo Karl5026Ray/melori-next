@@ -55,7 +55,7 @@ export function FeaturedSingleCard({
       type="button"
       onClick={onTap}
       data-testid="door-featured-single"
-      className={`${className ?? ""} relative text-left`}
+      className={`${className ?? ""} relative flex flex-col justify-start text-left`}
     >
       {children}
       <span className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#c9a96e] text-[#0a0a0a] shadow-lg">

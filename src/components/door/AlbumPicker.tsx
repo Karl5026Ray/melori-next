@@ -37,11 +37,11 @@ export default function AlbumPicker({ albums }: { albums: DoorAlbum[] }) {
             key={a.slug}
             {...imgProps(a.cover, "160px")}
             alt=""
-            className="absolute left-1/2 top-[7%] aspect-square w-[42%] rounded-md object-cover shadow-lg shadow-black/70 ring-1 ring-white/15 transition-all duration-700 motion-reduce:transition-none"
+            className="absolute left-1/2 top-[8%] aspect-square w-[40%] rounded-md object-cover shadow-lg shadow-black/70 ring-1 ring-white/15 transition-all duration-700 motion-reduce:transition-none"
             style={{
               zIndex: 10 - away,
-              filter: d === 0 ? undefined : `brightness(${0.85 - away * 0.12})`,
-              transform: `translateX(calc(-50% + ${d * 38}%)) translateY(${away * 4}%) rotate(${d * 4}deg) scale(${1 - away * 0.13})`,
+              filter: d === 0 ? undefined : `brightness(${1 - away * 0.08})`,
+              transform: `translateX(calc(-50% + ${d * 34}%)) translateY(${away * 4}%) rotate(${d * 4}deg) scale(${1 - away * 0.12})`,
             }}
           />
         );

@@ -26,7 +26,7 @@
 //   world (melori.org is not in capacitor allowNavigation).
 
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, Camera, Clapperboard, Music2, Play, RadioTower, Mic2 } from "lucide-react";
+import { ArrowRight, BookOpen, Camera, Clapperboard, Music2, RadioTower, Mic2 } from "lucide-react";
 import ShowPlayer from "@/components/shows/ShowPlayer";
 import DoorSignup from "@/components/door/DoorSignup";
 import Link from "next/link";
@@ -35,19 +35,22 @@ import { DoorHeroPhoto, DoorReason, DoorSessionMode } from "@/components/door/Do
 import { getHomeData } from "@/lib/homeDoor.server";
 import { imgAt, imgProps, imgToday } from "@/lib/img";
 import SignupTheme from "@/components/signupTheme/SignupTheme";
+import AlbumPicker from "@/components/door/AlbumPicker";
+import { CinemaDoorArt, LiveDoorArt } from "@/components/door/DoorArt";
 import LazyVideo from "@/components/door/LazyVideo";
 import { ACCESS_LINE, HERO_LINE, HERO_TITLE, SIGN_IN_PATH, SIGNUP_CTA } from "@/lib/signupCopy";
 import {
   formatCount,
   homeBook,
+  DOOR_PHOTOS,
+  FEATURED_SAMPLES,
   HOME_PLACEHOLDERS,
   liveBookCount,
-  pipVideoUrl,
-  RADIO_COVER,
+  START_HERE,
   type HomeBook,
 } from "@/lib/homeDoor";
-import { parseYouTubeUrl, youtubeThumbnailUrl } from "@/lib/youtube";
 import { BOOK_SERIES, bookPagePath, coverUrlFor } from "@/lib/books";
+import { BookClip } from "@/components/books/BookClip";
 import { SampleCardLink } from "@/components/books/BookSample";
 import { PORTFOLIO_URL, KARL_PROFILE_PATH } from "@/lib/karlray";
 
@@ -139,7 +142,7 @@ function BookCover({ book, className }: { book: HomeBook; className?: string }) 
 }
 
 export default async function MeloriHomePage() {
-  const { latestShow, trackCount, creators, portfolioPhoto, featuredSingle, karlPhoto } =
+  const { latestShow, trackCount, creators, doorAlbums, featuredSingle, karlPhoto } =
     await getHomeData();
   const bookCount = liveBookCount();
 
@@ -171,8 +174,14 @@ export default async function MeloriHomePage() {
     return [{ title: b.title, cover, href: bookPagePath(woeSeries, b), label: coverLabel(b.title, b.badge) }];
   });
 
-  const pipUrl = pipVideoUrl();
-  const pipVideo = pipUrl ? parseYouTubeUrl(pipUrl) : null;
+  const startSeries = BOOK_SERIES.find((x) => x.id === START_HERE.seriesId);
+  const startBook = startSeries?.books.find((b) => b.title === START_HERE.title);
+  const startCovers = (startSeries?.books ?? []).flatMap((b) => {
+    const cover = coverUrlFor(b);
+    return startSeries && cover && b.live !== false
+      ? [{ title: b.title, badge: b.badge, cover, href: bookPagePath(startSeries, b) }]
+      : [];
+  });
 
   const doors: {
     key: string;
@@ -192,7 +201,6 @@ export default async function MeloriHomePage() {
       name: "Music",
       brand: trackCount ? `${formatCount(trackCount)} tracks` : "The catalog",
       line: "Press play free on the Melori Radio show and the new single below. A free account unlocks every full song.",
-      image: HOME_PLACEHOLDERS.music,
     },
     {
       key: "books",
@@ -213,7 +221,7 @@ export default async function MeloriHomePage() {
       brand: "Melori Radio",
       line: "Non-stop Melori Radio with Karl Ray & Jade. Free with an account.",
       // Karl and Jade, the hosts, on the door (Karl, 2 Dec 2026).
-      image: RADIO_COVER,
+      image: DOOR_PHOTOS.radio,
     },
     {
       key: "cinema",
@@ -222,7 +230,6 @@ export default async function MeloriHomePage() {
       name: "Cinema",
       brand: "MM Cinema",
       line: "Premieres and screenings with a live room around them.",
-      image: HOME_PLACEHOLDERS.cinema,
     },
     {
       key: "photography",
@@ -231,7 +238,7 @@ export default async function MeloriHomePage() {
       name: "Photography",
       brand: "See Karl's work",
       line: "Portraits, events and behind-the-scenes shots from Chicago.",
-      image: portfolioPhoto ?? undefined,
+      image: DOOR_PHOTOS.portrait,
     },
     {
       key: "live",
@@ -240,7 +247,6 @@ export default async function MeloriHomePage() {
       name: "Live Rooms",
       brand: "MM Spaces",
       line: "Live audio rooms. Drop in and listen, or ask for the mic.",
-      image: HOME_PLACEHOLDERS.liveRooms,
     },
   ];
 
@@ -384,14 +390,19 @@ export default async function MeloriHomePage() {
                           />
                         ))}
                       </div>
+                    ) : d.key === "music" && doorAlbums.length > 0 ? (
+                      <AlbumPicker albums={doorAlbums} />
+                    ) : d.key === "cinema" ? (
+                      <CinemaDoorArt />
+                    ) : d.key === "live" ? (
+                      <LiveDoorArt />
                     ) : d.image ? (
                       <Img
                         src={d.image}
                         alt=""
-                        className={`h-full w-full transition duration-300 group-hover:scale-[1.03] ${
-                          // Radio art is square (the hosts' faces, or the logo with
-                          // its title at the bottom): show it whole, never crop it.
-                          d.key === "radio" ? "object-contain" : "object-cover"
+                        className={`h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] ${
+                          // Karl sits left of centre in his photo.
+                          d.key === "photography" ? "object-[25%_50%]" : ""
                         }`}
                       />
                     ) : (
@@ -438,27 +449,43 @@ export default async function MeloriHomePage() {
         <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
           {/* Tap to play: this week's single plays for everyone, no account
               needed (Karl, 2 Dec 2026). */}
-          {featuredSingle && (
-            <FeaturedSingleCard
-              title={featuredSingle.title}
-              artist={featuredSingle.artist}
-              coverUrl={featuredSingle.coverUrl}
-              className={`${CARD} w-64 shrink-0 snap-start sm:w-auto`}
-            >
-              <Img
-                src={featuredSingle.coverUrl}
-                sizes="(max-width: 640px) 256px, 380px"
-                alt={`${featuredSingle.title} by ${featuredSingle.artist} — single cover`}
-                className="aspect-square w-full object-cover"
-              />
-              <span className="block p-4">
-                <span className="block text-xs font-semibold text-[#c9a96e]">New single</span>
-                <span className="mt-1 block font-semibold">{featuredSingle.title}</span>
-                <span className="block text-sm text-[#aaa]">{featuredSingle.artist}</span>
-                <span className="mt-2 block text-xs text-[#c9a96e]">▶ Tap to hear it, no account needed</span>
-              </span>
-            </FeaturedSingleCard>
-          )}
+          {featuredSingle && (() => {
+            const sample = FEATURED_SAMPLES[featuredSingle.slug];
+            const cardClass = `${CARD} w-64 shrink-0 snap-start sm:w-auto`;
+            const body = (
+              <>
+                <Img
+                  src={featuredSingle.coverUrl}
+                  sizes="(max-width: 640px) 256px, 380px"
+                  alt={`${featuredSingle.title} by ${featuredSingle.artist} — single cover`}
+                  className="aspect-square w-full object-cover"
+                />
+                <span className="block p-4">
+                  <span className="block text-xs font-semibold text-[#c9a96e]">New single</span>
+                  <span className="mt-1 block font-semibold">{featuredSingle.title}</span>
+                  <span className="block text-sm text-[#aaa]">{featuredSingle.artist}</span>
+                  <span className="mt-2 block text-xs text-[#c9a96e]">
+                    {sample ? "▶ Tap to hear it, no account needed" : "Hear the full song with a free account"}
+                  </span>
+                </span>
+              </>
+            );
+            return sample ? (
+              <FeaturedSingleCard
+                title={featuredSingle.title}
+                artist={featuredSingle.artist}
+                coverUrl={featuredSingle.coverUrl}
+                src={sample}
+                className={cardClass}
+              >
+                {body}
+              </FeaturedSingleCard>
+            ) : (
+              <a href={app(`/albums/${featuredSingle.slug}`)} className={cardClass} data-testid="door-featured-single">
+                {body}
+              </a>
+            );
+          })()}
           {/* WOE card links to the book. Its Chapter 27 audio was removed
               (Karl, 6 Dec 2026): that recording was from the 18+ edition. */}
           {woeBook ? (
@@ -554,53 +581,52 @@ export default async function MeloriHomePage() {
         </div>
       </section>
 
-      {/* Start here: the easiest taste, and it leads to a book. */}
-      {pipVideo && books.pip && (
+      {/* Start here: the easiest taste, and the series it belongs to. */}
+      {startSeries && startBook && (
         <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" data-testid="door-start-here">
           <p className={SECTION_LABEL}>Start here</p>
-          <h2 className={H2}>Meet Pip from The Melori Band</h2>
-          <div className="mt-6 grid gap-5 rounded-3xl border border-white/10 bg-white/[0.03] p-4 sm:grid-cols-[2fr_1fr] sm:p-6">
-            <a
-              href={pipUrl ?? undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative block overflow-hidden rounded-2xl"
-              aria-label="Watch Pip Speaks Up, the animated story, on YouTube"
-            >
-              <Img
-                src={youtubeThumbnailUrl(pipVideo.id)}
-                alt="Pip Speaks Up — animated story"
-                className="aspect-video w-full object-cover"
-              />
-              <span className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/10">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-[#c9a96e] text-[#0a0a0a] shadow-xl">
-                  <Play className="ml-1 h-7 w-7" aria-hidden />
-                </span>
-              </span>
-            </a>
-            <div className="flex flex-row items-center gap-4 sm:flex-col sm:items-start">
-              <div className="group w-28 shrink-0 sm:w-36">
-                <BookCover book={books.pip} />
-              </div>
-              <div>
-                <p className="font-semibold">Pip Speaks Up</p>
-                <p className="mt-1 text-sm leading-relaxed text-[#aaa]">
-                  Watch the animated story, then read the picture book. Book 1 of ten.
+          <h2 className={H2}>Watch Plus One, the animated story</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#bbb]">
+            {startBook.blurb} Written by Karl Ray.
+          </p>
+          <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-3 sm:p-6">
+            <BookClip book={START_HERE} preload="none" className="" />
+            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold text-[#c9a96e]">
+                  {startCovers.length} books · {startSeries.audience}
                 </p>
-                <a
-                  href={books.pip.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-4 py-2 text-sm font-semibold text-[#0a0a0a]"
-                >
-                  Get the book
-                </a>
+                <h3 className="mt-1 text-xl font-bold sm:text-2xl">{startSeries.name}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#aaa]">{startSeries.description}</p>
               </div>
+              <Link
+                href={`/books/${startSeries.id}`}
+                prefetch={false}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#c9a96e] to-[#a08050] px-5 py-3 text-sm font-semibold text-[#0a0a0a]"
+              >
+                See the series
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </div>
+            <ul className="-mx-3 mt-5 flex snap-x gap-3 overflow-x-auto px-3 pb-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-10 lg:gap-3">
+              {startCovers.map((b) => (
+                <li key={b.title} className="group w-24 shrink-0 snap-start sm:w-auto">
+                  <Link href={b.href} prefetch={false} className="block">
+                    <Img
+                      src={b.cover}
+                      alt={`${b.title} — book cover`}
+                      sizes="(max-width: 640px) 96px, 170px"
+                      className="aspect-[2/3] w-full rounded-lg object-cover shadow-lg shadow-black/40 transition group-hover:scale-[1.02]"
+                    />
+                    <span className="mt-1.5 block text-[11px] text-[#888]">{b.badge}</span>
+                    <span className="block truncate text-xs font-semibold">{b.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
-
       {/* Karl also wrote the book. */}
       {authorBooks.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" data-testid="door-author">

@@ -74,7 +74,7 @@ export interface FeatureTeaserProps {
   closing?: TeaserPoint;
   /**
    * A sample phone screen of the room from inside (Karl, 2 Dec 2026: people
-   * didn't understand what they were clicking into). Fictional faces only.
+   * didn't understand what they were clicking into). Never real members.
    */
   sample?: ReactNode;
 }
@@ -140,7 +140,7 @@ export default function FeatureTeaser({
               </p>
               {sample}
               <p className="mt-2 max-w-[280px] text-center text-[11px] text-text-secondary">
-                Sample people, not real members.
+                A sample room, not a live one.
               </p>
             </div>
           )}

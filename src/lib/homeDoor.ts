@@ -32,13 +32,18 @@ export function homeBook(seriesId: string, title: string): HomeBook | null {
   return cover && href ? { title: book.title, cover, href } : null;
 }
 
-/** Pip's animated story, read from the books list so the link has one home. */
-export function pipVideoUrl(): string | null {
-  const pip = BOOK_SERIES.find((s) => s.id === "melori-band")?.books.find(
-    (b) => b.title === "Pip Speaks Up",
-  );
-  return pip?.watch?.href ?? null;
-}
+/** "Start here": the Plus One animated story (Karl, 26 Dec 2026), the full
+ *  2560x1440 film in Melori's own storage, the same file as on Mirror. */
+const STORE = "https://ouvovhwizsuhjxxmccex.supabase.co/storage/v1/object/public";
+export const START_HERE = {
+  seriesId: "say-it-out-loud",
+  title: "Plus One",
+  clip: {
+    src: `${STORE}/social-videos/ad930dea-5192-48ed-b4ae-cfeefd43e01f/plus-one-say-it-out-loud-book-2-karl-ray-2560x1440.mp4`,
+    poster: `${STORE}/covers/social/ad930dea-5192-48ed-b4ae-cfeefd43e01f/plus-one-say-it-out-loud-book-2-poster.jpg`,
+    label: "Plus One: the animated story",
+  },
+} as const;
 
 /** "1,234" — counts on the page are read live and can grow past 999. */
 export function formatCount(n: number): string {
@@ -52,18 +57,41 @@ export function formatCount(n: number): string {
 // pointing these at them is the planned follow-up.
 const HF = "https://d8j0ntlcm91z4.cloudfront.net/user_3C824MA2Eop0x7WxaEvQsGgjPws";
 export const HOME_PLACEHOLDERS = {
-  /** Replace with the RAH single cover or an album grid. */
-  music: `${HF}/hf_20261202_193355_52e3b9a6-42d4-443d-9747-bfc646620234.png`,
-  /** Backup only: the real radio cover is RADIO_COVER below. */
-  radio: `${HF}/hf_20261202_193355_abedc372-675a-408a-8a7b-68637fbb7b7b.png`,
-  /** Replace with a WOE chapter film still. */
-  cinema: `${HF}/hf_20261202_193356_d8b8a1cf-9bfc-4923-a234-2fc9e2db5c8a.png`,
-  /** Replace with a real MM Spaces room later (with consent). */
-  liveRooms: `${HF}/hf_20261202_193355_7a809c39-a58c-4012-95d7-4c43f2c630d3.png`,
   /** Replace with a frame from the WOE Chapter 27 film. */
   woeFilm: `${HF}/hf_20261202_193356_2c6d8c3f-0665-4022-bb19-cb0ac5e1dfc9.png`,
 } as const;
 
-/** The Radio door: Karl and Jade, the hosts (Karl, 2 Dec 2026). Cropped from
- *  the Show 2 cover without the show number, so it fits every show. */
-export const RADIO_COVER = "/radio/melori-radio-karl-jade.jpg";
+/** The Music door: covers by Karl and his artists, left to right (Karl's
+ *  brief, 26 Dec 2026). Covers are read live from the catalog, so a re-covered
+ *  album updates itself and an unpublished one drops out. RELAUNCH and School
+ *  Day Jams are Studio albums, so their covers live in studio_albums. */
+export const MUSIC_DOOR_ALBUMS = [
+  { from: "releases", slug: "life-with-u", artist: "RAH" },
+  { from: "releases", slug: "gloria-joy-rivers", artist: "Gloria Joy Rivers" },
+  { from: "releases", slug: "cuffin-season", artist: "Karl Ray" },
+  { from: "studio_albums", slug: "karl-ray-relaunch", artist: "Karl Ray" },
+  { from: "releases", slug: "remade", artist: "KAIEL R" },
+  { from: "releases", slug: "ride-the-wave", artist: "SHADAI" },
+  { from: "studio_albums", slug: "school-day-jams", artist: "The Melori Band" },
+] as const;
+
+export type DoorAlbum = { slug: string; title: string; artist: string; cover: string };
+
+/** Door photos (Karl, 26 Dec 2026), made in Higgsfield. The people are not
+ *  members. */
+export const DOOR_PHOTOS = {
+  /** Karl and Jade, and Karl with his camera: the pictures Karl picked (Tyrone). */
+  radio: "/images/home/jade-karl-radio.jpg",
+  portrait: "/images/home/karl-camera.jpg",
+  cinema: `${HF}/hf_20261227_013257_cb6a0dac-743f-475a-9798-680c19ee0bb6.png`,
+  /** People listening on their phones; shown beside the sample Space screen. */
+  listeners: [`${HF}/hf_20261227_001214_a50b0ddd-8952-4076-bf3d-f9bcf6f9e714.png`, `${HF}/hf_20261227_001532_61f2f593-e212-42d2-85bd-e13cbfd48ea1.png`, `${HF}/hf_20261227_001531_d3d66157-bf60-4821-ab48-daa6a5c83143.png`, `${HF}/hf_20261227_001533_7bdc6630-99c1-45ef-9d07-b8ca084e3487.png`],
+} as const;
+
+/** Sample cuts for the "New on Melori" single, by release slug. Karl's own
+ *  cuts, kept apart from the members-only master. A single with no cut here
+ *  links to its page instead, so the card can never play the wrong song. */
+export const FEATURED_SAMPLES: Record<string, string> = {
+  "life-with-u": "/audio/life-with-u-sample.mp3",
+  "im-still-here": "/audio/im-still-here-sample.mp3",
+};

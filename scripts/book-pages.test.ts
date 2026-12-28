@@ -26,6 +26,14 @@ for (const s of BOOK_SERIES) {
 }
 assert.ok(live.length >= 25, `most of the catalog has pages (${live.length})`);
 
+// Without The Blacks is the Complete Edition only (Karl, 27 Dec 2026), and the
+// old volume pages still land on it.
+const wtb = BOOK_SERIES.find((s) => s.id === "without-the-blacks")!;
+assert.deepEqual(wtb.books.map((b) => b.asin), ["B0HNDQHMZT"], "only the Complete Edition is listed");
+const config = fs.readFileSync(path.join(__dirname, "../next.config.js"), "utf8");
+assert.ok(config.includes("the-beginning|the-builders|the-rise|the-complete-edition"), "old volume links redirect");
+assert.ok(config.includes(`destination: '${bookPagePath(wtb, wtb.books[0]!)}'`), "to the Complete Edition's real page");
+
 // The page keeps Karl's rules: the cover links to the store, no Amazon branding,
 // structured data, its own link preview, no redirect.
 const page = fs.readFileSync(path.join(__dirname, "../src/app/books/[series]/[book]/page.tsx"), "utf8");

@@ -148,15 +148,14 @@ export default async function MeloriHomePage() {
 
   const books = {
     pip: homeBook("melori-band", "Pip Speaks Up"),
-    wtb: homeBook("without-the-blacks", "The Beginning"),
     wijb: homeBook("was-it-just-business", "Was It Just Business?"),
     table: homeBook("say-it-out-loud", "The Table"),
     woe: homeBook("woe", "WOE"),
-    wtbComplete: homeBook("without-the-blacks", "The Complete Edition"),
+    wtbComplete: homeBook("without-the-blacks", "Without The Blacks: The Complete Edition"),
     woe2: homeBook("woe", "WOE: Second Edition"),
     yarn: homeBook("yarn", "YARN"),
   };
-  const doorCovers = [books.pip, books.wtb, books.wijb, books.table].filter(
+  const doorCovers = [books.pip, books.wtbComplete, books.wijb, books.table].filter(
     (b): b is HomeBook => b !== null,
   );
   // WOE: Second Edition and YARN added (Karl, 6 Dec 2026).
@@ -646,7 +645,7 @@ export default async function MeloriHomePage() {
               <h2 className={H2}>Karl also wrote the book</h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#bbb]">
                 Karl Ray started Melori. He&apos;s a musician, photographer and author: the
-                Chicago novels WOE and YARN, the history series Without The Blacks, and
+                Chicago novels WOE and YARN, the history book Without The Blacks, and
                 Was It Just Business?
               </p>
               <div className="mt-5 grid max-w-2xl grid-cols-3 gap-3 sm:grid-cols-5">

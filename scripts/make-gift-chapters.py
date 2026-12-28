@@ -163,5 +163,5 @@ slice_pdf(f"{src}/rbms.pdf", [1, 2] + list(range(13, 18)), f"{out}/right-before-
 slice_pdf(f"{src}/denny.pdf", [1, 2, 4, 5, 6] + list(range(7, 12)), f"{out}/denny-opening-chapters.pdf",
           "Denny: Never Give Up", "Get the whole book:", "melorimusic.org/books/denny/denny-never-give-up")
 slice_pdf(f"{src}/wtb1.pdf", [2, 3] + list(range(7, 14)), f"{out}/without-the-blacks-chapter-one.pdf",
-          "Without the Blacks, Volume 1", "Get the whole book:", "melorimusic.org/books/without-the-blacks/the-beginning")
+          "Without the Blacks", "Get the Complete Edition, all three volumes in one book:", "melorimusic.org/books/without-the-blacks")
 print("ok")

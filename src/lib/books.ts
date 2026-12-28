@@ -167,35 +167,15 @@ export const BOOK_SERIES: BookSeries[] = [
     name: "Without The Blacks",
     audience: "History · teens, adults & schools",
     description:
-      "What Black people built, and how it made everyday life easier for everyone. A true history in three volumes. Facts only.",
+      "What Black people built, and how it made everyday life easier for everyone. A true history, all three volumes in one book. Facts only.",
     books: [
       {
-        title: "The Beginning",
-        badge: "Volume 1",
-        blurb: "From the forming of the continents and the kingdom of Kush to the Middle Passage.",
-        asin: "B0HKG8QLHX",
-        coverId: "61ziMZYkCNL",
-      },
-      {
-        title: "The Builders",
-        badge: "Volume 2",
-        blurb: "The inventors and builders whose work runs through daily life.",
-        asin: "B0HKG56KL5",
-        coverId: "61r8Fc8krnL",
-      },
-      {
-        title: "The Rise",
-        badge: "Volume 3",
-        asin: "B0HKG52HVD",
-        coverId: "61HhavW6U3L",
-      },
-      {
-        // Added 2026-10-17 (Karl). All three volumes in one Kindle eBook. Sits
-        // AFTER Volumes 1–3 (Karl): placed first, it split the joined cover
-        // spread across the three volumes.
-        title: "The Complete Edition",
+        // The only edition for sale (Karl, 27 Dec 2026: "just leave the
+        // complete"). Volumes 1–3 were unpublished on KDP; their old pages
+        // redirect here (next.config.js). The title carries the series name
+        // because a one-book series shows the title alone.
+        title: "Without The Blacks: The Complete Edition",
         badge: "Volumes 1–3",
-        blurb: "All three volumes in one book.",
         asin: "B0HNDQHMZT",
         coverId: "81CxMK6G4HL",
       },

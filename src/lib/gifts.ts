@@ -51,7 +51,7 @@ export const GIFTS: Gift[] = [
   },
   {
     id: "wtb-chapter-one",
-    title: "Without the Blacks, Vol. 1: Introduction & Chapter One",
+    title: "Without the Blacks: Introduction & Chapter One",
     forWho: "History · all ages",
     description: "Put the pages back: African history from the beginning, facts only.",
     file: "/gifts/without-the-blacks-chapter-one.pdf",

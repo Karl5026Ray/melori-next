@@ -27,8 +27,7 @@ check(liveBookCount([{ id: "x", name: "x", audience: "", description: "", books:
 
 const picks: [string, string][] = [
   ["melori-band", "Pip Speaks Up"],
-  ["without-the-blacks", "The Beginning"],
-  ["without-the-blacks", "The Complete Edition"],
+  ["without-the-blacks", "Without The Blacks: The Complete Edition"],
   ["was-it-just-business", "Was It Just Business?"],
   ["say-it-out-loud", "The Table"],
   ["woe", "WOE"],

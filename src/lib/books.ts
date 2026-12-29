@@ -163,6 +163,33 @@ export const BOOK_SERIES: BookSeries[] = [
     ],
   },
   {
+    // Added 28 Dec 2026 (Karl: "make sure all of my books are on melori
+    // books"). Its own shelf, so the picture books stay a set of ten.
+    id: "melori-band-activity",
+    name: "The Melori Band Activity Books",
+    audience: "Activity books · ages 3–8",
+    description:
+      "Learn and color with Pip, Roz and the whole band.",
+    books: [
+      {
+        title: "Study with the Band",
+        badge: "Workbook · ages 3–5",
+        blurb: "A preschool workbook: letters, counting, sight words and tracing, with 104 activity pages.",
+        asin: "B0HWD9VBWV",
+        coverSrc: "/images/books/study-with-the-band.jpg",
+      },
+      {
+        // In Amazon's review since 28 Dec 2026. When it is out, add its asin
+        // and remove `live: false`.
+        title: "The Melori Band Coloring Book",
+        badge: "Coloring Book",
+        blurb: "24 big, bold pictures of the whole band. Ages 4–8.",
+        coverSrc: "/images/books/melori-band-coloring-book.jpg",
+        live: false,
+      },
+    ],
+  },
+  {
     id: "without-the-blacks",
     name: "Without The Blacks",
     audience: "History · teens, adults & schools",
@@ -451,7 +478,7 @@ export const BOOK_GROUPS: BookGroup[] = [
     id: "kids",
     name: "Kids & Family",
     tagline: "Picture books and activity books for ages 3–8.",
-    seriesIds: ["melori-band", "hikari-discovers"],
+    seriesIds: ["melori-band", "melori-band-activity", "hikari-discovers"],
   },
   {
     id: "teens",

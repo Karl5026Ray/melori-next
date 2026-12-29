@@ -28,6 +28,11 @@ export type Book = {
    * Amazon. Used instead of the Amazon link when set.
    */
   url?: string;
+  /**
+   * A store link for the paperback, when the main link sells only the ebook.
+   * The book page then shows a button for each format.
+   */
+  paperback?: { url: string; label: string };
   coverId?: string;
   /**
    * A cover hosted on Melori itself (a path under /public), used before Amazon
@@ -438,6 +443,11 @@ export const BOOK_SERIES: BookSeries[] = [
         badge: "Expanded · 18+",
         blurb: "Adults only. New, explicit chapters that follow Carter past Jennifer and into the years after.",
         url: "https://play.google.com/store/books/details/Karl_Ray_WOE?id=YZAwEgAAQBAJ",
+        // IngramSpark paperback, sold through Bookshop.org (Karl, 2026-12-29).
+        paperback: {
+          url: "https://bookshop.org/p/books/woe/a016b1f3a306d855?ean=9798168241380",
+          label: "Get the paperback · 18+",
+        },
         coverSrc: "https://play.google.com/books/publisher/content/images/frontcover/YZAwEgAAQBAJ?fife=w600-h900",
       },
     ],

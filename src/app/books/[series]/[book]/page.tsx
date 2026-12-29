@@ -86,7 +86,7 @@ export default async function BookPage({ params }: Props) {
           ...(absCover ? { image: absCover } : {}),
           author: { "@type": "Person", name: "Karl Ray", url: `${SITE_URL}/karlray` },
           ...(multi ? { isPartOf: { "@type": "BookSeries", name: series.name } } : {}),
-          sameAs: store,
+          sameAs: book.paperback ? [store, book.paperback.url] : store,
         }}
       />
 
@@ -134,8 +134,19 @@ export default async function BookPage({ params }: Props) {
               data-testid="book-get"
               className="rounded-full bg-brand-primary px-5 py-2.5 font-semibold text-white transition-colors hover:bg-brand-primary-dark"
             >
-              Get the book
+              {book.paperback ? "Get the ebook" : "Get the book"}
             </a>
+            {book.paperback && (
+              <a
+                href={book.paperback.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="book-get-paperback"
+                className="rounded-full border border-brand-primary px-5 py-2.5 font-semibold text-brand-primary transition-colors hover:bg-brand-primary hover:text-white"
+              >
+                {book.paperback.label}
+              </a>
+            )}
             {book.watch && (
               <a
                 href={book.watch.href}

@@ -257,6 +257,8 @@ const nextConfig = {
       },
 
       { source: '/login',     destination: '/social/auth',   permanent: false },
+      // Short link for the welcome email, flyers and bios (Karl, 2026-12-29).
+      { source: '/mirror',    destination: '/social/mirror', permanent: false },
       { source: '/clubhouse', destination: '/social/spaces', permanent: false },
       { source: '/about',     destination: '/mission',       permanent: true  },
       { source: '/artist',    destination: '/artists',       permanent: true  },

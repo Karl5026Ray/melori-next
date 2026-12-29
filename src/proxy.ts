@@ -151,6 +151,13 @@ const PUBLIC_EXACT = new Set([
   // played on the door as advertising. Playing goes through
   // /api/shows/[id]/stream, which only ever signs a type='show' row.
   "/shows",
+  // Melori Mirror (Karl, 2026-12-29): "Make Melori Mirror public until we have
+  // a following, we currently have nothing." New visitors had never seen it:
+  // tapping Mirror signed out landed on the bare signup form. The FEED is
+  // public (watch, scroll); liking, commenting, posting, going live and the
+  // live-presence row still need an account. Exact path only — nothing else
+  // under /social opens.
+  "/social/mirror",
   "/spaces",
   "/support",
   "/terms",

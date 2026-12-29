@@ -31,6 +31,10 @@ const woe2 = all.find((b) => b.title === "WOE: Second Edition");
 const yarn = all.find((b) => b.title === "YARN");
 assert.match(woe2?.url ?? "", /^https:\/\/play\.google\.com\/store\/books\/details\/.*id=YZAwEgAAQBAJ$/, "WOE 2nd Edition links to Google Play");
 assert.match(woe2?.badge ?? "", /18\+/, "WOE 2nd Edition is marked adults only");
+// The 2nd Edition paperback (Karl, 29 Dec 2026). ISBN 9798168241380 is the
+// expanded edition; the original paperback is a different ISBN.
+assert.match(woe2?.paperback?.url ?? "", /^https:\/\/bookshop\.org\/.*ean=9798168241380$/, "WOE 2nd Edition paperback links to Bookshop.org");
+assert.match(woe2?.paperback?.label ?? "", /18\+/, "the paperback button is marked adults only");
 assert.match(yarn?.url ?? "", /^https:\/\/play\.google\.com\/store\/books\/details\/.*id=L1oyEgAAQBAJ$/, "YARN links to Google Play");
 
 const page = fs.readFileSync(path.join(__dirname, "../src/app/books/page.tsx"), "utf8");

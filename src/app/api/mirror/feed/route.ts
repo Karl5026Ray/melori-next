@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { requireAuth, isGuardFailure } from "@/lib/membership-server";
 import { fetchPinnedMirrorPosts } from "@/lib/mirrorPinned";
 
 export const runtime = "nodejs";
@@ -22,7 +21,12 @@ export const dynamic = "force-dynamic";
 // social_videos_archive every 10 min, so even between sweeps an expired post is
 // never shown here.
 //
-// Sign-in required: anonymous callers get a 401.
+// Public (Karl, 2026-12-29): the Mirror page is open to signed-out visitors
+// until Melori has a following, so its next pages must be too, or a stranger's
+// scroll would stop after the first 10 posts. It returns exactly what the
+// server-rendered page already shows: post fields plus the poster's public
+// name, username and avatar. Likes, comments, posting and /api/mirror/live
+// (the live-presence row) stay sign-in only.
 const MIRROR_SELECT = `id, user_id, title, description, video_url, thumbnail_url,
          likes_count, comments_count, created_at, media_type,
          source, youtube_id, is_vertical,
@@ -33,8 +37,6 @@ const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 30;
 
 export async function GET(req: NextRequest) {
-  const guard = await requireAuth(req);
-  if (isGuardFailure(guard)) return guard;
   try {
     const supabase = getSupabaseAdmin();
     const url = new URL(req.url);

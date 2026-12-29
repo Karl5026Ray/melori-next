@@ -115,7 +115,8 @@ const GATED: string[] = [
   "/social/discover",
   "/social/radio",
   "/social/video",
-  "/social/mirror",
+  // /social/mirror is public as an exact path (2026-12-29), asserted below.
+  "/social/mirror/anything",
   "/social/blocked",
   // The catalog: since #353 every play button answers 401 to a stranger, so
   // showing it was showing a product they cannot use.
@@ -193,6 +194,19 @@ if (isPublicPath("/listen") && !isPublicPath("/listen/anything")) {
   ok("/listen is public without opening anything beneath it");
 } else {
   bad("/listen public status is wrong");
+}
+
+// Melori Mirror (Karl, 2026-12-29): the feed is public as an exact path only,
+// and it must not open the rest of /social with it.
+if (
+  isPublicPath("/social/mirror") &&
+  !isPublicPath("/social/mirror/anything") &&
+  !isPublicPath("/social") &&
+  !isPublicPath("/social/messages")
+) {
+  ok("/social/mirror is public without opening the rest of /social");
+} else {
+  bad("/social/mirror public status is wrong");
 }
 
 // The door only ever shows reasons it knows; a URL can't make it print text.

@@ -2,6 +2,7 @@ import { fetchPinnedMirrorPosts } from "@/lib/mirrorPinned";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import MirrorFeed from "@/components/social/mirror/MirrorFeed";
 import CreatePostButton from "@/components/social/video/CreatePostButton";
+import MirrorJoinPill from "@/components/social/mirror/MirrorJoinPill";
 import type { Metadata } from "next";
 
 // Runtime-only (queries Supabase per request); never statically prerendered.
@@ -67,6 +68,7 @@ export default async function MirrorPage() {
         initialCursor={nextCursor}
       />
       <CreatePostButton placement="mirror" />
+      <MirrorJoinPill />
     </div>
   );
 }

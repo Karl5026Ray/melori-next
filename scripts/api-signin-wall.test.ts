@@ -73,8 +73,8 @@ async function main() {
       ((await import("@/app/api/mirror/live/route")).GET as AnyGet)(req("/api/mirror/live"))],
     ["GET /api/mirror/live?scope=friends", async () =>
       ((await import("@/app/api/mirror/live/route")).GET as AnyGet)(req("/api/mirror/live?scope=friends"))],
-    ["GET /api/mirror/feed", async () =>
-      ((await import("@/app/api/mirror/feed/route")).GET as AnyGet)(req("/api/mirror/feed"))],
+    // /api/mirror/feed is public since 2026-12-29 (Karl: "Make Melori Mirror
+    // public until we have a following"). The live row above stays guarded.
     ["GET /api/social/faces", async () =>
       ((await import("@/app/api/social/faces/route")).GET as AnyGet)(req("/api/social/faces"))],
     ["GET /api/profiles/feed", async () =>

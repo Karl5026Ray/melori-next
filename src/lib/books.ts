@@ -16,6 +16,11 @@
 //
 // Titles, subtitles and ASINs were read off Amazon's listing for Karl Ray on
 // 2026-10-03.
+//
+// Covers link to the PAPERBACK once one is out (Karl, 2026-12-29); its page on
+// Amazon offers the Kindle edition too. Still ebook-only here: Five Years From
+// Now (paperback pending) and Without The Blacks, whose print edition costs far
+// more than its ebook.
 
 export type Book = {
   title: string;
@@ -152,7 +157,7 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "A picture book about patience and practice",
         badge: "Book 7",
         blurb: "A story about patience and practice.",
-        asin: "B0HL3XN74J",
+        asin: "B0HLZ3853Q",
         coverId: "91Pq-aC9wsL",
       },
       {
@@ -160,7 +165,7 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "A picture book about loving your hair and yourself",
         badge: "Book 8",
         blurb: "A story about self-love and respect.",
-        asin: "B0HL6CCHXV",
+        asin: "B0HRRYS88T",
         coverId: "91cNhjkJhrL",
       },
       {
@@ -168,8 +173,7 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "A picture book about listening and teamwork",
         badge: "Book 9",
         blurb: "A story about listening and teamwork.",
-        // Kindle eBook (Karl, 2026-10-06: these two link to the ebooks).
-        asin: "B0HLXYG57H",
+        asin: "B0HRRTFBGW",
         coverId: "51e+s5kB2HL",
       },
       {
@@ -177,8 +181,7 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "A picture book about leadership and sharing",
         badge: "Book 10",
         blurb: "A story about leadership and sharing.",
-        // Kindle eBook.
-        asin: "B0HFDPJXKQ",
+        asin: "B0HSL7WJZ4",
         coverId: "51amB0TN7NL",
       },
     ],
@@ -290,11 +293,11 @@ export const BOOK_SERIES: BookSeries[] = [
         },
         badge: "Book 2",
         blurb: "Kai and Sol, and the best friend who still calls her Sunny.",
-        asin: "B0HL6NP6VB",
+        asin: "B0HQZR5TGZ",
         coverId: "81Q3SCxPEDL",
       },
       {
-        // Added 2026-10-26: Kindle eBook, live since 2026-10-21 (no paperback yet).
+        // Added 2026-10-26.
         title: "The Difference",
         subject: "An illustrated teen love story about money",
         // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
@@ -305,10 +308,10 @@ export const BOOK_SERIES: BookSeries[] = [
         },
         badge: "Book 3",
         blurb: "Dre and Imani, and what money was doing to them.",
-        asin: "B0HNRBTP7W",
+        asin: "B0HR4RJSQJ",
         coverId: "81jRAgwbtLL",
       },
-      // Books 4–7 added 2026-11-08 (Karl): Kindle eBooks, live Nov 7–8. Covers
+      // Books 4–7 added 2026-11-08 (Karl). Covers
       // hosted on Melori (from Karl's Kindle cover files) until Amazon has
       // its own cover images to point at.
       {
@@ -322,7 +325,7 @@ export const BOOK_SERIES: BookSeries[] = [
         },
         badge: "Book 4",
         blurb: "Zion and Jas, and what's happening in their messages.",
-        asin: "B0HQTV5VDS",
+        asin: "B0HV45ZQ9K",
         coverSrc: "/images/books/read-receipts.jpg",
       },
       {
@@ -330,7 +333,7 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "An illustrated teen love story about a fight that went public",
         badge: "Book 5",
         blurb: "Rome and Nia, and a fight that went public.",
-        asin: "B0HQV21PPR",
+        asin: "B0HT8HYJS1",
         coverSrc: "/images/books/the-post.jpg",
       },
       {
@@ -338,7 +341,7 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "An illustrated teen love story about taking a break",
         badge: "Book 6",
         blurb: "Kai and Sol, and what happened while they were apart.",
-        asin: "B0HQY3JDFB",
+        asin: "B0HT8KZPJT",
         coverSrc: "/images/books/the-break.jpg",
       },
       {
@@ -346,16 +349,16 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "An illustrated teen love story",
         badge: "Book 7",
         blurb: "Tobi and Dae are back.",
-        asin: "B0HQY6GYQT",
+        asin: "B0HV44JZJ9",
         coverSrc: "/images/books/first-try.jpg",
       },
-      // Books 8–10 (Karl, 6 Dec 2026): Kindle eBooks, live on Amazon ($9.99).
+      // Books 8–10 (Karl, 6 Dec 2026).
       {
         title: "One Hour Ahead",
         subject: "An illustrated teen love story about long distance",
         badge: "Book 8",
         blurb: "Dre and Imani, a summer apart, and all the guessing.",
-        asin: "B0HSLVVZM1",
+        asin: "B0HW231MP1",
         coverSrc: "/images/books/one-hour-ahead.jpg",
       },
       {
@@ -363,7 +366,7 @@ export const BOOK_SERIES: BookSeries[] = [
         subject: "An illustrated teen love story about an artist and his mural",
         badge: "Book 9",
         blurb: "Rome and Nia, and the morning his mural got painted over.",
-        asin: "B0HJT1BGT3",
+        asin: "B0HY3MGHCN",
         coverSrc: "/images/books/blank-wall.jpg",
       },
       {
@@ -407,7 +410,7 @@ export const BOOK_SERIES: BookSeries[] = [
         title: "Denny: Never Give Up",
         subject: "A true story about never giving up",
         blurb: "One Day in the Life of Denzel Maurice Henderson.",
-        asin: "B0HMSBNGRR",
+        asin: "B0HP8YKBPS",
         coverId: "71Jb+pOxWSL",
       },
     ],

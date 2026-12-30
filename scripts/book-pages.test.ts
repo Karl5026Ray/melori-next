@@ -34,6 +34,14 @@ const config = fs.readFileSync(path.join(__dirname, "../next.config.js"), "utf8"
 assert.ok(config.includes("the-beginning|the-builders|the-rise|the-complete-edition"), "old volume links redirect");
 assert.ok(config.includes(`destination: '${bookPagePath(wtb, wtb.books[0]!)}'`), "to the Complete Edition's real page");
 
+// Every live book says what it is in a buyer's words, once, and no two match
+// word for word within a series (Google drops near-identical titles).
+for (const { series, book } of live) {
+  assert.ok(book.subject, `${book.title} has a search subject`);
+  assert.ok(book.subject!.length <= 70, `${book.title}: subject fits a search result`);
+  assert.equal(series.books.filter((b) => b.subject === book.subject).length, 1, `${book.title}: subject is its own`);
+}
+
 // The page keeps Karl's rules: the cover links to the store, no Amazon branding,
 // structured data, its own link preview, no redirect.
 const page = fs.readFileSync(path.join(__dirname, "../src/app/books/[series]/[book]/page.tsx"), "utf8");

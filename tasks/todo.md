@@ -885,9 +885,9 @@ Karl, 2026-12-27: members don't know they have a page or that Melori is more
 than music; send new members a "found your new home" message; the Add button
 should say "Add your profile picture and bio here".
 
-- [x] Welcome-home email ~10 minutes after sign-up (cron + migration 123).
+- [x] Welcome-home email ~10 minutes after sign-up (cron + migration 124).
 - [x] Add button on your own page; the edit window repeats the prompt.
 - [x] /social/profile?edit=1 opens the edit window (email links).
 - [x] Google sign-ups now see their own page once too (their Google photo
       had counted as "set up").
-- [ ] Apply 123 to production (needs Karl's OK) BEFORE merging the PR.
+- [ ] Apply 124 to production (needs Karl's OK) BEFORE merging the PR.

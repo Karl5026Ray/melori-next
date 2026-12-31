@@ -16,11 +16,22 @@
 //
 // Titles, subtitles and ASINs were read off Amazon's listing for Karl Ray on
 // 2026-10-03.
+//
+// Covers link to the PAPERBACK once one is out (Karl, 2026-12-29); its page on
+// Amazon offers the Kindle edition too. Still ebook-only here: Five Years From
+// Now (paperback pending) and Without The Blacks, whose print edition costs far
+// more than its ebook.
 
 export type Book = {
   title: string;
   /** e.g. "Book 1" — shown as a small badge. */
   badge?: string;
+  /**
+   * What the book is, in the words a buyer would search ("A picture book for
+   * shy kids about finding your voice"). Shown under the title and used in the
+   * page title Google reads. Must be true of the book: no stuffing.
+   */
+  subject?: string;
   blurb?: string;
   asin?: string;
   /**
@@ -92,6 +103,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Pip Speaks Up",
+        subject: "A picture book for shy kids about finding your voice",
         // Karl's own narration (2 Dec 2026: "I want the Pip with my voice").
         watch: { label: "Watch the animated story", href: "https://youtu.be/vWB5nN3beKk" },
         badge: "Book 1",
@@ -102,6 +114,7 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Luna and the Perfect Song",
+        subject: "A picture book about learning from mistakes",
         badge: "Book 2",
         blurb: "A story about learning from mistakes.",
         asin: "B0HKCJSCMX",
@@ -109,6 +122,7 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Bao and the Tough Look",
+        subject: "A picture book about courage and family",
         badge: "Book 3",
         blurb: "A story about courage and family.",
         asin: "B0HKCSNB74",
@@ -116,6 +130,7 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Biscuit's Big Secret",
+        subject: "A picture book about getting glasses and asking for help",
         badge: "Book 4",
         blurb: "A story about asking for help.",
         asin: "B0HKD4WDY3",
@@ -123,6 +138,7 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Fern's Five-String Guitar",
+        subject: "A picture book about finding your own sound",
         badge: "Book 5",
         blurb: "A story about finding your own sound.",
         asin: "B0HKDF8653",
@@ -130,6 +146,7 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Nix and the Missing Music",
+        subject: "A picture book about fairness and finding the truth",
         badge: "Book 6",
         blurb: "A story about fairness and finding the truth.",
         asin: "B0HKVQST5V",
@@ -137,32 +154,34 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Juno Skips Ahead",
+        subject: "A picture book about patience and practice",
         badge: "Book 7",
         blurb: "A story about patience and practice.",
-        asin: "B0HL3XN74J",
+        asin: "B0HLZ3853Q",
         coverId: "91Pq-aC9wsL",
       },
       {
         title: "Clover's Big, Beautiful Hair",
+        subject: "A picture book about loving your hair and yourself",
         badge: "Book 8",
         blurb: "A story about self-love and respect.",
-        asin: "B0HL6CCHXV",
+        asin: "B0HRRYS88T",
         coverId: "91cNhjkJhrL",
       },
       {
         title: "Tempo Finds the Beat",
+        subject: "A picture book about listening and teamwork",
         badge: "Book 9",
         blurb: "A story about listening and teamwork.",
-        // Kindle eBook (Karl, 2026-10-06: these two link to the ebooks).
-        asin: "B0HLXYG57H",
+        asin: "B0HRRTFBGW",
         coverId: "51e+s5kB2HL",
       },
       {
         title: "Roz and All Ten",
+        subject: "A picture book about leadership and sharing",
         badge: "Book 10",
         blurb: "A story about leadership and sharing.",
-        // Kindle eBook.
-        asin: "B0HFDPJXKQ",
+        asin: "B0HSL7WJZ4",
         coverId: "51amB0TN7NL",
       },
     ],
@@ -178,19 +197,20 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Study with the Band",
+        subject: "A preschool workbook for ages 3–5",
         badge: "Workbook · ages 3–5",
         blurb: "A preschool workbook: letters, counting, sight words and tracing, with 104 activity pages.",
         asin: "B0HWD9VBWV",
         coverSrc: "/images/books/study-with-the-band.jpg",
       },
       {
-        // In Amazon's review since 28 Dec 2026. When it is out, add its asin
-        // and remove `live: false`.
+        // Live on KDP since 29 Dec 2026.
         title: "The Melori Band Coloring Book",
+        subject: "A music coloring book for kids ages 4–8",
         badge: "Coloring Book",
         blurb: "24 big, bold pictures of the whole band. Ages 4–8.",
+        asin: "B0HY6CSTQ7",
         coverSrc: "/images/books/melori-band-coloring-book.jpg",
-        live: false,
       },
     ],
   },
@@ -207,6 +227,7 @@ export const BOOK_SERIES: BookSeries[] = [
         // redirect here (next.config.js). The title carries the series name
         // because a one-book series shows the title alone.
         title: "Without The Blacks: The Complete Edition",
+        subject: "A Black history book about inventors and builders",
         badge: "Volumes 1–3",
         asin: "B0HNDQHMZT",
         coverId: "81CxMK6G4HL",
@@ -225,6 +246,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Was It Just Business?",
+        subject: "A history book about slavery and its legacy in America",
         badge: "New",
         blurb: "Slavery, the American ledger, and the account that was never settled.",
         asin: "B0HP8XX7VG",
@@ -247,6 +269,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "The Table",
+        subject: "An illustrated teen love story about a family that disapproves",
         // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
         clip: {
           src: "/video/say-it-out-loud-the-table-trailer.mp4",
@@ -261,6 +284,7 @@ export const BOOK_SERIES: BookSeries[] = [
       },
       {
         title: "Plus One",
+        subject: "An illustrated teen love story about jealousy and a best friend",
         // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
         clip: {
           src: "/video/say-it-out-loud-plus-one-trailer.mp4",
@@ -269,12 +293,13 @@ export const BOOK_SERIES: BookSeries[] = [
         },
         badge: "Book 2",
         blurb: "Kai and Sol, and the best friend who still calls her Sunny.",
-        asin: "B0HL6NP6VB",
+        asin: "B0HQZR5TGZ",
         coverId: "81Q3SCxPEDL",
       },
       {
-        // Added 2026-10-26: Kindle eBook, live since 2026-10-21 (no paperback yet).
+        // Added 2026-10-26.
         title: "The Difference",
+        subject: "An illustrated teen love story about money",
         // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
         clip: {
           src: "/video/say-it-out-loud-the-difference-trailer.mp4",
@@ -283,14 +308,15 @@ export const BOOK_SERIES: BookSeries[] = [
         },
         badge: "Book 3",
         blurb: "Dre and Imani, and what money was doing to them.",
-        asin: "B0HNRBTP7W",
+        asin: "B0HR4RJSQJ",
         coverId: "81jRAgwbtLL",
       },
-      // Books 4–7 added 2026-11-08 (Karl): Kindle eBooks, live Nov 7–8. Covers
+      // Books 4–7 added 2026-11-08 (Karl). Covers
       // hosted on Melori (from Karl's Kindle cover files) until Amazon has
       // its own cover images to point at.
       {
         title: "Read Receipts",
+        subject: "An illustrated teen love story about trust and texting",
         // Trailer (Karl, 8 Dec 2026): linked under "About this book" on /books.
         clip: {
           src: "/video/say-it-out-loud-read-receipts-trailer.mp4",
@@ -299,47 +325,53 @@ export const BOOK_SERIES: BookSeries[] = [
         },
         badge: "Book 4",
         blurb: "Zion and Jas, and what's happening in their messages.",
-        asin: "B0HQTV5VDS",
+        asin: "B0HV45ZQ9K",
         coverSrc: "/images/books/read-receipts.jpg",
       },
       {
         title: "The Post",
+        subject: "An illustrated teen love story about a fight that went public",
         badge: "Book 5",
         blurb: "Rome and Nia, and a fight that went public.",
-        asin: "B0HQV21PPR",
+        asin: "B0HT8HYJS1",
         coverSrc: "/images/books/the-post.jpg",
       },
       {
         title: "The Break",
+        subject: "An illustrated teen love story about taking a break",
         badge: "Book 6",
         blurb: "Kai and Sol, and what happened while they were apart.",
-        asin: "B0HQY3JDFB",
+        asin: "B0HT8KZPJT",
         coverSrc: "/images/books/the-break.jpg",
       },
       {
         title: "First Try",
+        subject: "An illustrated teen love story",
         badge: "Book 7",
         blurb: "Tobi and Dae are back.",
-        asin: "B0HQY6GYQT",
+        asin: "B0HV44JZJ9",
         coverSrc: "/images/books/first-try.jpg",
       },
-      // Books 8–10 (Karl, 6 Dec 2026): Kindle eBooks, live on Amazon ($9.99).
+      // Books 8–10 (Karl, 6 Dec 2026).
       {
         title: "One Hour Ahead",
+        subject: "An illustrated teen love story about long distance",
         badge: "Book 8",
         blurb: "Dre and Imani, a summer apart, and all the guessing.",
-        asin: "B0HSLVVZM1",
+        asin: "B0HW231MP1",
         coverSrc: "/images/books/one-hour-ahead.jpg",
       },
       {
         title: "Blank Wall",
+        subject: "An illustrated teen love story about an artist and his mural",
         badge: "Book 9",
         blurb: "Rome and Nia, and the morning his mural got painted over.",
-        asin: "B0HJT1BGT3",
+        asin: "B0HY3MGHCN",
         coverSrc: "/images/books/blank-wall.jpg",
       },
       {
         title: "Five Years From Now",
+        subject: "An illustrated teen love story about planning a future",
         badge: "Book 10",
         blurb: "Zion and Jas finally say their five years out loud.",
         asin: "B0HHKRDN55",
@@ -356,6 +388,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Right Before My Song",
+        subject: "A book about stress for the one who takes care of everyone",
         asin: "B0HKVBQ21F",
         coverId: "611H+xWS+WL",
       },
@@ -375,8 +408,9 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Denny: Never Give Up",
+        subject: "A true story about never giving up",
         blurb: "One Day in the Life of Denzel Maurice Henderson.",
-        asin: "B0HMSBNGRR",
+        asin: "B0HP8YKBPS",
         coverId: "71Jb+pOxWSL",
       },
     ],
@@ -390,6 +424,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "Hikari Discovers",
+        subject: "A preschool workbook for ages 3–5",
         badge: "Workbook",
         asin: "B0HK3CLFHB",
         coverId: "71wl8VtQLlL",
@@ -397,6 +432,7 @@ export const BOOK_SERIES: BookSeries[] = [
       {
         // Added 2026-10-15 (Karl).
         title: "How Things Work",
+        subject: "A coloring book for ages 3–5 about how things work",
         badge: "Coloring Book",
         blurb: "A big coloring book: color Hikari and friends as they find out how things work.",
         asin: "B0HK539PD5",
@@ -406,6 +442,7 @@ export const BOOK_SERIES: BookSeries[] = [
         // Added 2026-11-08 (Karl). Hardcover, live since 2026-10-27. Cover is
         // the front panel of Karl's hardcover wrap, hosted on Melori.
         title: "The Hikari Advanced Coloring Book",
+        subject: "A detailed coloring book with mystery challenges",
         badge: "Hardcover",
         blurb: "50 detailed designs and mystery challenges.",
         asin: "B0HPFDL9C4",
@@ -422,6 +459,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "WOE",
+        subject: "A Chicago novel about a photographer who is being watched",
         blurb: "Carter Wilson has spent fifteen years reading faces. He has never turned the lens on himself.",
         asin: "B0HK7M9M97",
         coverId: "61Lr8Sv4XHL",
@@ -440,6 +478,7 @@ export const BOOK_SERIES: BookSeries[] = [
         // ($7.99). Never on Kindle (explicit chapters), so the cover links to
         // Google Play. Cover served by Google Play itself.
         title: "WOE: Second Edition",
+        subject: "The expanded 18+ edition of the Chicago novel",
         badge: "Expanded · 18+",
         blurb: "Adults only. New, explicit chapters that follow Carter past Jennifer and into the years after.",
         url: "https://play.google.com/store/books/details/Karl_Ray_WOE?id=YZAwEgAAQBAJ",
@@ -463,6 +502,7 @@ export const BOOK_SERIES: BookSeries[] = [
     books: [
       {
         title: "YARN",
+        subject: "A Chicago thriller about contagious yawns",
         blurb: "A yawn is a doorway. Some stories catch.",
         url: "https://play.google.com/store/books/details/Karl_Ray_YARN?id=L1oyEgAAQBAJ",
         coverSrc: "https://play.google.com/books/publisher/content/images/frontcover/L1oyEgAAQBAJ?fife=w600-h900",

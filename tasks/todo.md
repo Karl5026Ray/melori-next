@@ -891,3 +891,13 @@ should say "Add your profile picture and bio here".
 - [x] Google sign-ups now see their own page once too (their Google photo
       had counted as "set up").
 - [ ] Apply 124 to production (needs Karl's OK) BEFORE merging the PR.
+
+# Book pages say what each book is, in search words (branch `seo/book-search-subjects`)
+
+Karl, 2026-12-29: make the changes that help his books show up in searches.
+
+- [x] `subject` on every book in src/lib/books.ts, shown on its page, in the
+      page title and in the schema.org data.
+- [x] The Melori Band Coloring Book is live on KDP, so it links out (B0HY6CSTQ7).
+- [x] scripts/book-pages.test.ts checks every live book has its own subject.
+- [ ] Merge needs Karl's OK.

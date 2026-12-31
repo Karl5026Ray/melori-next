@@ -46,6 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {};
   const { series, book } = found;
   const title = `${book.title} by Karl Ray`;
+  // The <title> also says what the book is, so a search by subject can match it.
+  const searchTitle = book.subject ? `${book.title}: ${book.subject}` : title;
   const description = metaText(describe(book.blurb, series.description));
   const path = bookPagePath(series, book);
   const cover = coverUrlFor(book);
@@ -53,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // series' collection image from ../opengraph-image.tsx.
   const images = cover ? [{ url: cover, alt: `Cover of ${book.title}` }] : undefined;
   return {
-    title,
+    title: searchTitle,
     description,
     alternates: { canonical: path },
     openGraph: { title, description, url: path, type: "book", images },
@@ -82,11 +84,12 @@ export default async function BookPage({ params }: Props) {
           "@type": "Book",
           name: book.title,
           description,
+          ...(book.subject ? { about: book.subject } : {}),
           url: `${SITE_URL}${bookPagePath(series, book)}`,
           ...(absCover ? { image: absCover } : {}),
           author: { "@type": "Person", name: "Karl Ray", url: `${SITE_URL}/karlray` },
           ...(multi ? { isPartOf: { "@type": "BookSeries", name: series.name } } : {}),
-          sameAs: store,
+          sameAs: book.paperback ? [store, book.paperback.url] : store,
         }}
       />
 
@@ -121,6 +124,11 @@ export default async function BookPage({ params }: Props) {
           </p>
           <h1 className="mt-1 text-3xl font-bold leading-tight md:text-4xl">{book.title}</h1>
           <p className="mt-1 text-text-secondary">by Karl Ray</p>
+          {book.subject && (
+            <h2 data-testid="book-subject" className="mt-3 text-lg font-semibold">
+              {book.subject}
+            </h2>
+          )}
           {multi && <p className="mt-1 text-sm text-text-secondary">{series.audience}</p>}
 
           {book.blurb && <p className="mt-5 text-lg leading-relaxed">{book.blurb}</p>}
@@ -134,8 +142,19 @@ export default async function BookPage({ params }: Props) {
               data-testid="book-get"
               className="rounded-full bg-brand-primary px-5 py-2.5 font-semibold text-white transition-colors hover:bg-brand-primary-dark"
             >
-              Get the book
+              {book.paperback ? "Get the ebook" : "Get the book"}
             </a>
+            {book.paperback && (
+              <a
+                href={book.paperback.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="book-get-paperback"
+                className="rounded-full border border-brand-primary px-5 py-2.5 font-semibold text-brand-primary transition-colors hover:bg-brand-primary hover:text-white"
+              >
+                {book.paperback.label}
+              </a>
+            )}
             {book.watch && (
               <a
                 href={book.watch.href}

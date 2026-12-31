@@ -257,6 +257,8 @@ const nextConfig = {
       },
 
       { source: '/login',     destination: '/social/auth',   permanent: false },
+      // Short link for the welcome email, flyers and bios (Karl, 2026-12-29).
+      { source: '/mirror',    destination: '/social/mirror', permanent: false },
       { source: '/clubhouse', destination: '/social/spaces', permanent: false },
       { source: '/about',     destination: '/mission',       permanent: true  },
       { source: '/artist',    destination: '/artists',       permanent: true  },
@@ -284,6 +286,14 @@ const nextConfig = {
       { source: '/members',    destination: '/', permanent: true },
       { source: '/pricing',    destination: '/', permanent: true },
       { source: '/store',      destination: '/', permanent: true },
+
+      // Without The Blacks is sold as the Complete Edition only (Karl, 27 Dec
+      // 2026). The single volumes' pages, and its old short address, go there.
+      {
+        source: '/books/without-the-blacks/:old(the-beginning|the-builders|the-rise|the-complete-edition)',
+        destination: '/books/without-the-blacks/without-the-blacks-the-complete-edition',
+        permanent: true,
+      },
 
       // Retired for lack of use (Karl, 26 Dec 2026): Melori Connect (dating)
       // and the Community comments page.

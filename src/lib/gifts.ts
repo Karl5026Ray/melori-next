@@ -28,7 +28,7 @@ export const GIFTS: Gift[] = [
     forWho: "For kids 3–8",
     description: "Four printable pages from Hikari Discovers. Print as many as you like.",
     file: "/gifts/hikari-coloring-pages.pdf",
-    seriesIds: ["hikari-discovers", "melori-band"],
+    seriesIds: ["hikari-discovers", "melori-band", "melori-band-activity"],
   },
   {
     id: "woe-chapter-one",
@@ -51,7 +51,7 @@ export const GIFTS: Gift[] = [
   },
   {
     id: "wtb-chapter-one",
-    title: "Without the Blacks, Vol. 1: Introduction & Chapter One",
+    title: "Without the Blacks: Introduction & Chapter One",
     forWho: "History · all ages",
     description: "Put the pages back: African history from the beginning, facts only.",
     file: "/gifts/without-the-blacks-chapter-one.pdf",

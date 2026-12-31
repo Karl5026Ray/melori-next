@@ -9,6 +9,11 @@
 --   2. handle_new_user() copied `role` from the sign-up metadata, which the
 --      person signing up controls.
 --
+-- The same guard covers the other fields only the server sets: verified badge,
+-- account status, phone check, moderation result, payment ids.
+-- Follower counts are left out on purpose: the on_follow_change trigger on
+-- public.follows updates them as the caller.
+--
 -- Members keep editing the rest of their profile. The server (service_role)
 -- and the SQL editor are not affected.
 
@@ -25,7 +30,17 @@ begin
   if new.role is distinct from old.role
      or new.verified is distinct from old.verified
      or new.status is distinct from old.status
-     or new.is_internal_test is distinct from old.is_internal_test then
+     or new.is_internal_test is distinct from old.is_internal_test
+     or new.phone is distinct from old.phone
+     or new.phone_verified_at is distinct from old.phone_verified_at
+     or new.deleted_at is distinct from old.deleted_at
+     or new.deleted_reason is distinct from old.deleted_reason
+     or new.suspended_reason is distinct from old.suspended_reason
+     or new.bio_moderation_status is distinct from old.bio_moderation_status
+     or new.bio_moderation_reason is distinct from old.bio_moderation_reason
+     or new.stripe_customer_id is distinct from old.stripe_customer_id
+     or new.stripe_subscription_id is distinct from old.stripe_subscription_id
+     or new.apple_original_transaction_id is distinct from old.apple_original_transaction_id then
     raise exception 'This profile field can only be changed by Melori'
       using errcode = '42501';
   end if;

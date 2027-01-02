@@ -33,12 +33,44 @@ export const WELCOME_VISIBLE_MS = 6000;
 
 const filled = (value: string | null | undefined) => Boolean(value && value.trim());
 
-/** A blank page: no profile photo and no line about you. */
+/**
+ * A photo the member chose, as opposed to one Google handed over at sign-in.
+ * Google sign-ups arrive with a picture already filled in, so counting it as
+ * "set up" meant they were never shown their own page (27 Dec 2026).
+ */
+function choseOwnPhoto(avatarUrl: string | null | undefined): boolean {
+  return filled(avatarUrl) && !/^https?:\/\/[^/]*\.googleusercontent\.com\//i.test(avatarUrl!.trim());
+}
+
+/** A blank page: no profile photo of their own and no line about you. */
 export function isBlankPage(input: {
   avatarUrl: string | null | undefined;
   bio: string | null | undefined;
 }): boolean {
-  return !filled(input.avatarUrl) && !filled(input.bio);
+  return !choseOwnPhoto(input.avatarUrl) && !filled(input.bio);
+}
+
+/** Opens the edit window as the page loads; the emails link here. */
+export const EDIT_PROFILE_PARAM = "edit";
+export const EDIT_OWN_PROFILE_PATH = `${OWN_PROFILE_PATH}?${EDIT_PROFILE_PARAM}=1`;
+
+/** What the Add button asks for (Karl, 27 Dec 2026). */
+export const ADD_PHOTO_AND_BIO = "Add your profile picture and bio here";
+
+/**
+ * The Add prompt for a member's own page, or null once both are there. It asks
+ * only for what is missing, and any picture counts, a Google one included.
+ */
+export function addPrompt(input: {
+  avatarUrl: string | null | undefined;
+  bio: string | null | undefined;
+}): string | null {
+  const photo = filled(input.avatarUrl);
+  const bio = filled(input.bio);
+  if (photo && bio) return null;
+  if (photo) return "Add your bio here";
+  if (bio) return "Add your profile picture here";
+  return ADD_PHOTO_AND_BIO;
 }
 
 /**

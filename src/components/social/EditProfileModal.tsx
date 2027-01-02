@@ -1,5 +1,6 @@
 "use client";
 
+import { addPrompt } from "@/lib/profileSetup";
 import { useEffect, useRef, useState } from "react";
 import { X, Camera, Link2 } from "lucide-react";
 import { authFetch } from "@/lib/authClient";
@@ -50,6 +51,7 @@ export default function EditProfileModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const prompt = addPrompt({ avatarUrl, bio });
 
   // Close on Escape.
   useEffect(() => {
@@ -179,6 +181,13 @@ export default function EditProfileModal({
           </button>
         </div>
 
+        {/* Says what to do while the photo or bio is still missing. */}
+        {prompt && (
+          <p className="mb-5 rounded-xl border border-melori-purple/40 bg-melori-purple/15 px-4 py-3 text-center text-sm font-semibold">
+            {prompt}
+          </p>
+        )}
+
         {/* Avatar */}
         <div className="flex flex-col items-center gap-3 mb-6">
           <button
@@ -203,7 +212,7 @@ export default function EditProfileModal({
             disabled={uploading}
             className="text-sm text-melori-purple hover:underline disabled:opacity-50"
           >
-            {uploading ? "Uploading…" : "Change photo"}
+            {uploading ? "Uploading…" : avatarUrl ? "Change photo" : "Add photo"}
           </button>
           <input
             ref={fileInputRef}

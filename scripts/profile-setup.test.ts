@@ -9,6 +9,7 @@ import {
   START_PATH,
   WELCOME_FLAG_KEY,
   WELCOME_VISIBLE_MS,
+  addPrompt,
   isBlankPage,
   startDestination,
   welcomeName,
@@ -35,7 +36,15 @@ console.log("blank page");
 assertEq("no photo, no bio is blank", isBlankPage({ avatarUrl: null, bio: "" }), true);
 assertEq("whitespace bio is still blank", isBlankPage({ avatarUrl: "", bio: "   " }), true);
 assertEq("a photo alone is not blank", isBlankPage({ avatarUrl: "https://x/a.jpg", bio: null }), false);
+assertEq("a Google sign-in photo is still blank", isBlankPage({ avatarUrl: "https://lh3.googleusercontent.com/a/x=s96-c", bio: null }), true);
+assertEq("a Google photo plus a bio is not blank", isBlankPage({ avatarUrl: "https://lh3.googleusercontent.com/a/x", bio: "Producer" }), false);
 assertEq("a bio alone is not blank", isBlankPage({ avatarUrl: null, bio: "Producer" }), false);
+
+console.log("the Add button asks only for what is missing");
+assertEq("nothing yet", addPrompt({ avatarUrl: null, bio: "" }), "Add your profile picture and bio here");
+assertEq("photo only", addPrompt({ avatarUrl: "https://x/a.jpg", bio: " " }), "Add your bio here");
+assertEq("bio only", addPrompt({ avatarUrl: "", bio: "Producer" }), "Add your profile picture here");
+assertEq("both there", addPrompt({ avatarUrl: "https://x/a.jpg", bio: "Producer" }), null);
 
 console.log("where sign-in lands");
 assertEq("signed out goes to the catalog", startDestination({ signedIn: false, blank: true, introSeen: false }), DEFAULT_LANDING);

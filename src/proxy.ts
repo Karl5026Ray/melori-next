@@ -127,6 +127,10 @@ const PUBLIC_EXACT = new Set([
   // Karl's channel links (2026-10-22): the one link on his Facebook profile.
   "/links",
   "/gallery",
+  // Taste & Grace (2027-01-01): Grace's page and her free meal planner (a
+  // static page, rewritten in next.config.js). Shared from her YouTube channel.
+  "/grace",
+  "/grace/meal-planner",
   "/listen",
   "/login",
   "/mission",

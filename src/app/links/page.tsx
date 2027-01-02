@@ -4,6 +4,7 @@ import ChannelLinks from "@/components/ChannelLinks";
 import ShareButton from "@/components/ShareButton";
 import { LINKS_PATH } from "@/lib/channels";
 import { BOOKS_URL, KARL_PROFILE_PATH } from "@/lib/karlray";
+import { GRACE_PATH } from "@/lib/grace";
 import { SITE_URL } from "@/lib/site";
 
 // Karl's channel links (2026-10-22). Public on purpose (PUBLIC_EXACT in
@@ -52,6 +53,12 @@ export default function LinksPage() {
             className="rounded-2xl border border-brand-border bg-brand-surface px-5 py-4 text-center font-bold hover:border-brand-primary"
           >
             About Karl Ray
+          </Link>
+          <Link
+            href={GRACE_PATH}
+            className="rounded-2xl border border-brand-border bg-brand-surface px-5 py-4 text-center font-bold hover:border-brand-primary sm:col-span-2"
+          >
+            Grace&apos;s Kitchen and Free Meal Planner
           </Link>
         </div>
       </div>

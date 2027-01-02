@@ -36,7 +36,7 @@ check("cron is locked", route.includes("provided !== secret"));
 check("send is idempotent", route.includes("idempotencyKey"));
 check("scheduled", read("vercel.json").includes("/api/cron/member-welcome"));
 
-const sql = read("supabase/migrations/124_member_welcome.sql");
+const sql = read("supabase/migrations/125_member_welcome.sql");
 check("respects email opt-out", sql.includes("notifications_email is not false"));
 check("existing members are seeded", sql.includes("seeded at launch"));
 check("clients cannot call it", sql.includes("from public, anon, authenticated"));

@@ -13,7 +13,7 @@ import {
 //
 // Same shape as creator-welcome: a sweep instead of a hook, because accounts
 // are created by email, Google, Apple and the native app. A row in
-// member_welcome_sent (migration 124) is written only after Resend accepts the
+// member_welcome_sent (migration 125) is written only after Resend accepts the
 // email, and the idempotency key stops a double send if two runs overlap.
 //
 // Auth mirrors the other crons: shared CRON_SECRET via x-cron-secret or
@@ -45,7 +45,7 @@ async function handle(req: NextRequest) {
   const db = getSupabaseAdmin();
   const { data, error } = await db.rpc("member_welcome_pending", { p_limit: BATCH });
   if (error) {
-    // Migration 124 not applied yet: do nothing rather than email everyone.
+    // Migration 125 not applied yet: do nothing rather than email everyone.
     console.error("member-welcome: pending list unavailable", error.message);
     return NextResponse.json({ error: "ledger unavailable" }, { status: 503 });
   }

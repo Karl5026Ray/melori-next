@@ -55,6 +55,12 @@ const script = html.slice(html.lastIndexOf("<script>") + 8, html.lastIndexOf("</
 const { ITEMS, R } = new Function(`${script.slice(0, script.indexOf("\n{\n"))};return {ITEMS,R}`)();
 expect(R.every((r: { i: object }) => Object.keys(r.i).every((k) => ITEMS[k])), "every ingredient has a price and allergen entry");
 
+const slow = R.filter((r: { a: string }) => r.a.split("|").includes("slow"));
+expect(
+  slow.every((r: { s: string[] }) => /Slow cooker: \d+ hours/.test(r.s.join(" "))),
+  "every slow cooker dish says its hours (the time filter reads them)",
+);
+
 const sql = readFileSync("supabase/migrations/124_grace_episodes.sql", "utf8");
 expect(/enable row level security/.test(sql) && !/create policy/.test(sql), "the episode queue is server-side only");
 

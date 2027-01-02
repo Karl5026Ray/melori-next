@@ -23,6 +23,7 @@ export const APP_SEGMENTS: ReadonlySet<string> = new Set([
   "forgot-password",
   "gallery",
   "go",
+  "grace",
   "karlray",
   "links",
   "listen",

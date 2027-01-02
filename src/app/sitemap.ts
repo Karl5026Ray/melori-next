@@ -52,6 +52,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The Mirror feed itself is public (2026-12-29), not just a description.
     { url: `${SITE_URL}/social/mirror`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/second-sense`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/grace`,     lastModified: now, changeFrequency: "daily",   priority: 0.8 },
+    { url: `${SITE_URL}/grace/meal-planner`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/register`,  lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/android`,   lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/support`,   lastModified: now, changeFrequency: "monthly", priority: 0.5 },

@@ -219,10 +219,15 @@ const nextConfig = {
       // Second Sense (2026-12-25): Karl's free song checker. One self-contained
       // page; the audio is measured on the visitor's device and never uploaded.
       { source: "/second-sense", destination: "/second-sense.html" },
+      // Taste & Grace meal planner (2027-01-01): one self-contained page. The
+      // visitor's plan is saved only on their own device.
+      { source: "/grace/meal-planner", destination: "/grace-meal-planner.html" },
     ];
   },
   async redirects() {
     return [
+      // The show's name is what people type; Grace's page is /grace.
+      { source: "/taste-and-grace", destination: "/grace", permanent: false },
       // ── Canonical origin: force www.melorimusic.org → melorimusic.org (apex).
       //
       // WHY: Supabase auth (browser client, PKCE flow) stores the OAuth
